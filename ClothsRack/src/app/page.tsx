@@ -7,7 +7,7 @@ const RACK = {
   gap: 7, // space between garments, % of a garment's width
   activeScale: 1, // how much the facing garment grows (1 to 1.2)
   swing: 0, // how far a pushed hanger tilts (degrees)
-  duration: 0.25, // seconds to turn and face you
+  duration: 0.5, // seconds to turn and face you
   flow: 1, // how loose the fabric is (0 stiff, 2 very loose)
   breeze: 0, // idle draught along the rail (0 off, 1 gentle)
   rail: "chrome" as const,
