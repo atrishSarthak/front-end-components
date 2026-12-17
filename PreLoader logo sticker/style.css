@@ -1,0 +1,320 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #034102;
+  color: #013900;
+  font-family: "Sofia Sans Condensed", sans-serif;
+}
+
+.curve-bottom {
+  --curve-height: 10.336vw;
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1456 150.5' preserveAspectRatio='none'%3E%3Cpath d='M1456 0C801.9 272 212.833 113.333 0 0Z'/%3E%3C/svg%3E");
+  mask-size: 100% calc(100% - var(--curve-height) + 1px), 100% var(--curve-height);
+  mask-position: 0 0, 0 100%;
+  mask-repeat: no-repeat;
+}
+
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/assets/paper.webp) top / 100% auto repeat-y;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 10.336vw);
+}
+
+.sheet {
+  display: grid;
+  place-items: center;
+  padding-bottom: 10.336vw;
+  background: #c8102e; /* Christmas red (was lime #b6fe00) */
+}
+
+.sticker-box {
+  position: relative;
+  width: 15vw;
+  aspect-ratio: 191 / 118;
+  perspective: 99vw;
+}
+
+.sticker {
+  --shine: 0;
+  --width: 15vw;
+  --height: calc(15vw * 118 / 191);
+  --strip: calc(15vw / 64);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  perspective: inherit;
+  transform-style: flat;
+}
+
+.strip {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * var(--strip));
+  width: calc(var(--strip) + 4px);
+  height: 100%;
+  transform-origin: calc(var(--width) / 2 - var(--i) * var(--strip)) 25%;
+}
+
+.strip div {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: var(--width) var(--height);
+  background-position: calc(var(--i) * var(--strip) * -1) 0;
+  mask-image: url(/assets/logo.png);
+  mask-repeat: no-repeat;
+  mask-size: var(--width) var(--height);
+  mask-position: calc(var(--i) * var(--strip) * -1) 0;
+}
+
+.strip .ink {
+  background-image: url(/assets/logo.png);
+  filter: brightness(var(--light, 1));
+}
+
+.strip .shine {
+  background-image: linear-gradient(118deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 80%);
+  background-position: calc(var(--i) * var(--strip) * -1 + (var(--shine) * 2 - 1) * var(--width)) 0;
+  mix-blend-mode: screen;
+}
+
+.strip .back {
+  background: #60a000;
+  filter: brightness(var(--light, 1));
+  opacity: 0;
+}
+
+.strip.flipped .ink,
+.strip.flipped .shine {
+  opacity: 0;
+}
+
+.strip.flipped .back {
+  opacity: 1;
+}
+
+.hero {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.lime {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 52.083vw;
+  background: #c8102e; /* Christmas red (was lime #b6fe00) */
+}
+
+.mask {
+  display: block;
+  flex: none;
+  margin: -0.2em -0.12em 0;
+  padding: 0.2em 0.12em 0;
+  overflow: hidden;
+}
+
+.char {
+  display: block;
+}
+
+.corner-note {
+  position: absolute;
+  top: 0.9vw;
+  left: 0.65vw;
+  padding-left: 0.85vw;
+  font-size: 1.389vw;
+  font-weight: 700;
+  line-height: 1.25vw;
+  letter-spacing: -0.042vw;
+}
+
+.corner-note .line {
+  display: flex;
+  align-items: flex-end;
+}
+
+.dots {
+  position: absolute;
+  top: 0.12vw;
+  bottom: 0.12vw;
+  left: 0;
+  width: 0.2vw;
+  background: radial-gradient(circle, currentColor 42%, transparent 45%) 0 0 / 100% 0.35vw repeat-y;
+  opacity: 0.9;
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+.title {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.8px;
+  padding-top: 5.056vw;
+}
+
+.kicker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8.194vw;
+  font-family: "Sofia Sans", sans-serif; /* wider than the condensed cut */
+  font-size: 2.347vw;
+  font-weight: 900;
+  line-height: 0.71;
+  letter-spacing: -0.094vw;
+}
+
+.kicker .half {
+  display: flex;
+  align-items: flex-end;
+}
+
+.logo-slot {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.hero-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12.7vw;
+  margin-left: -6.35vw;
+  margin-top: calc(12.7vw * 118 / 191 / -2 - 0.5vw);
+  z-index: 1;
+}
+
+.headline {
+  font-family: "Sofia Sans", sans-serif; /* wider than the condensed cut */
+  font-size: 10.9vw; /* sized so "CHRISTMAS" fits the screen */
+  font-weight: 900;
+  line-height: 0.73;
+  word-spacing: 0.08em;
+}
+
+.headline .line {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.headline.pokeable .mask {
+  overflow: visible;
+}
+
+.headline .mask {
+  --u: calc(2 * var(--i) / (var(--letters) - 1) - 1);
+  transform-origin: 50% 100%;
+  transform: translateY(calc(1.2vw * (1 - var(--u) * var(--u)))) rotate(calc(-7deg * var(--u)));
+}
+
+.tape {
+  position: absolute;
+  top: 38.4vw;
+  left: 50%;
+  width: 27.2vw;
+  margin-left: -13.6vw;
+  z-index: 2;
+}
+
+@media (max-width: 743px) {
+  .sticker-box {
+    width: 46vw;
+    perspective: 303.6vw;
+  }
+
+  .sticker {
+    --width: 46vw;
+    --height: calc(46vw * 118 / 191);
+    --strip: calc(46vw / 64);
+  }
+
+  .lime {
+    height: 155vw;
+  }
+
+  .corner-note {
+    top: 3vw;
+    left: 2.4vw;
+    padding-left: 2.8vw;
+    font-size: 3.8vw;
+    line-height: 3.6vw;
+    letter-spacing: -0.12vw;
+  }
+
+  .dots {
+    top: 0.4vw;
+    bottom: 0.4vw;
+    width: 0.62vw;
+    background-size: 100% 1.15vw;
+  }
+
+  .title {
+    gap: 6.1vw;
+    padding-top: 51.5vw;
+  }
+
+  .kicker {
+    position: relative;
+    gap: 21.5vw;
+    font-size: 6.4vw;
+    letter-spacing: -0.24vw;
+  }
+
+  .logo-slot {
+    position: static;
+  }
+
+  .hero-logo {
+    width: 37vw;
+    margin-left: -18.5vw;
+    margin-top: calc(37vw * 118 / 191 / -2 + 0.5vw);
+  }
+
+  .headline {
+    font-size: 11.5vw; /* sized so "CHRISTMAS" fits the screen */
+    line-height: 0.72;
+  }
+
+  .headline .mask {
+    transform: translateY(calc(2vw * (1 - var(--u) * var(--u)))) rotate(calc(-5deg * var(--u)));
+  }
+
+  .tape {
+    top: 111.02vw;
+    width: 57.96vw;
+    margin-left: -28.98vw;
+  }
+}
