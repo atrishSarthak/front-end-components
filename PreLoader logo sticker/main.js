@@ -1,4 +1,16 @@
 import gsap from "gsap";
+import { createPullMenu } from "./pull-menu.js";
+
+// Mounted before the intro timeline is built: the intro drops the tab in at the end.
+createPullMenu({
+  label: "PULL ME",
+  items: [
+    { label: "ABOUT", href: "#about" },
+    { label: "OUR FAMILY", href: "#family" },
+    { label: "NEWS", href: "#news" },
+    { label: "CONTACT", href: "#contact" },
+  ],
+});
 
 function splitLetters(element) {
   const letters = [...element.textContent.trim()];

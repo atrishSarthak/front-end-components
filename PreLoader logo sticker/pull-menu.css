@@ -1,0 +1,188 @@
+/* ---------- Pull menu: paper sheet that hangs from the top, with a PULL ME tab ---------- */
+
+.pull-menu {
+  --paper: #f4f3ef;
+  --ink: #013900;
+  --accent: #c8102e;
+  position: fixed;
+  top: 0;
+  right: 1.4vw;
+  z-index: 100;
+  width: 40vw;
+  color: var(--ink);
+  will-change: transform;
+}
+
+.pm-sheet {
+  position: relative;
+  padding: 1.6vw 1.8vw 2.2vw;
+  background: var(--paper);
+  border-bottom-left-radius: 1.2vw;
+}
+
+/* Paper continues above the screen edge, so overshooting down never shows a gap */
+.pm-sheet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 100vh;
+  background: var(--paper);
+}
+
+.pm-list {
+  list-style: none;
+}
+
+.pm-row {
+  position: relative;
+  padding-top: 1.1vw;
+}
+
+.pm-row + .pm-row {
+  margin-top: 1.5vw;
+}
+
+/* Dotted rule, same dots as the tab */
+.pm-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.208vw;
+  background: linear-gradient(to right, currentColor 0 0.208vw, transparent 0.208vw) 0 0 / 0.417vw 100% repeat-x;
+}
+
+.pm-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vw;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pm-mask {
+  display: block;
+  overflow: hidden;
+  padding-top: 0.08em;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pm-text {
+  display: block;
+  font: 800 5.2vw / 0.9 "Sofia Sans Condensed", sans-serif;
+  letter-spacing: -0.1vw;
+  white-space: nowrap;
+}
+
+.pm-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.3vw;
+  height: 2.3vw;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.pm-icon svg {
+  width: 55%;
+  height: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pm-link:hover .pm-mask,
+.pm-link:focus-visible .pm-mask {
+  transform: translateX(0.8vw);
+}
+
+.pm-link:hover .pm-icon svg,
+.pm-link:focus-visible .pm-icon svg {
+  transform: rotate(45deg);
+}
+
+/* ---------- The tab (moved here from style.css), now hanging off the sheet ---------- */
+
+.pull-tab {
+  position: absolute;
+  top: calc(100% - 1px); /* 1px overlap hides the sub-pixel seam with the sheet */
+  right: 0;
+  width: 9.3vw;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: 700 1.389vw / 0.8 "Sofia Sans Condensed", sans-serif;
+  letter-spacing: -0.042vw;
+  cursor: pointer;
+}
+
+.tab-paper {
+  position: relative;
+  display: block;
+  height: 6.081vw;
+  padding-top: 2.618vw;
+  background: var(--paper);
+  text-indent: 0.1em;
+  transform-origin: 50% 0%;
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 15' preserveAspectRatio='none'%3E%3Cpath d='M0 0L0 11Q0 15 4.29 12.43L20.71 2.57Q25 0 29.29 2.57L45.71 12.43Q50 15 54.29 12.43L70.71 2.57Q75 0 79.29 2.57L95.71 12.43Q100 15 100 11L100 0Z'/%3E%3C/svg%3E");
+  mask-size: 100% calc(100% - 1.4vw), 100% 1.4vw;
+  mask-position: 0 0, 0 calc(100% - 0.168vw);
+  mask-repeat: no-repeat;
+}
+
+.tab-paper::before {
+  content: "";
+  position: absolute;
+  top: 1.667vw;
+  left: 0.556vw;
+  right: 0.556vw;
+  height: 0.208vw;
+  background: linear-gradient(to right, currentColor 0 0.208vw, transparent 0.208vw) 0 0 / 0.417vw 100% repeat-x;
+}
+
+@media (max-width: 743px) {
+  .pull-menu {
+    right: 2.4vw;
+    width: calc(100vw - 4.8vw);
+  }
+
+  .pm-sheet {
+    padding: 5vw 5vw 6vw;
+    border-bottom-left-radius: 4vw;
+  }
+
+  .pm-row {
+    padding-top: 3.2vw;
+  }
+
+  .pm-row + .pm-row {
+    margin-top: 4vw;
+  }
+
+  .pm-line {
+    height: 0.62vw;
+    background-size: 1.24vw 100%;
+    background-image: linear-gradient(to right, currentColor 0 0.62vw, transparent 0.62vw);
+  }
+
+  .pm-text {
+    font-size: 14vw;
+  }
+
+  .pm-icon {
+    width: 7.5vw;
+    height: 7.5vw;
+  }
+
+  .pull-tab {
+    zoom: 2.6;
+  }
+}
