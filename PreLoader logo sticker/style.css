@@ -218,7 +218,7 @@ body {
 
 .headline {
   font-family: "Sofia Sans", sans-serif; /* wider than the condensed cut */
-  font-size: 20.361vw;
+  font-size: 10.9vw; /* sized so "CHRISTMAS" fits the screen */
   font-weight: 900;
   line-height: 0.73;
   word-spacing: 0.08em;
@@ -304,7 +304,7 @@ body {
   }
 
   .headline {
-    font-size: 25vw; /* wider font: smaller size keeps "BY YOU" on screen */
+    font-size: 11.5vw; /* sized so "CHRISTMAS" fits the screen */
     line-height: 0.72;
   }
 
