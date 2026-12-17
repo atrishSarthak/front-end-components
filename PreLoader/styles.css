@@ -1,0 +1,293 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Manrope:wght@200..800&display=swap");
+
+:root {
+  --base-100: #fff;
+  --base-200: #ff591f;
+  --base-300: #5c5c5c;
+  --base-400: #171717;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+h1 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(2rem, 4vw, 5rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+p {
+  font-family: "Manrope", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 550;
+  line-height: 1;
+}
+
+p.btn,
+a.btn {
+  text-decoration: none;
+  text-transform: uppercase;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 1rem 1.5rem;
+  border-radius: 2px;
+  background-color: var(--base-200);
+  color: var(--base-400);
+  display: block;
+  width: max-content;
+}
+
+.preloader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--base-200);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  z-index: 100;
+  --wipe: 0deg;
+  -webkit-mask: conic-gradient(
+    from 0deg at 0% 100%,
+    transparent var(--wipe),
+    var(--base-400) var(--wipe)
+  );
+  mask: conic-gradient(
+    from 0deg at 0% 100%,
+    transparent var(--wipe),
+    var(--base-400) var(--wipe)
+  );
+}
+
+.preloader-copy p {
+  text-transform: uppercase;
+  font-family: "Manrope";
+  font-size: 1.05rem;
+  font-weight: 550;
+  line-height: 1;
+  color: var(--base-400);
+}
+
+.preloader-copy p .char {
+  opacity: 0;
+}
+
+.preloader {
+  position: relative;
+  width: 70px;
+  height: 16px;
+  overflow: visible;
+}
+
+.preloader-block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  background-color: var(--base-400);
+}
+
+.preloader-block .preloader-block {
+  left: calc(100% + 2px);
+  transform-origin: left center;
+}
+
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  transform: translateY(-300px);
+  will-change: transform;
+  z-index: 10;
+}
+
+.nav-logo,
+.nav-toggler,
+.nav-cta {
+  flex: 1;
+}
+
+.nav-logo img {
+  width: 6rem;
+}
+
+.nav-toggler {
+  display: flex;
+  justify-content: center;
+}
+
+.nav-toggler p {
+  background-color: var(--base-400);
+  color: var(--base-100);
+}
+
+.nav-cta {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  background-color: var(--base-400);
+  overflow: hidden;
+  display: flex;
+  gap: 2rem;
+  z-index: 1;
+}
+
+.hero-copy,
+.hero-media {
+  flex: 1;
+}
+
+.hero-copy {
+  padding: 2rem;
+  color: var(--base-100);
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.hero-copy h1 .block-line-wrapper {
+  position: relative;
+  width: max-content;
+  display: block;
+}
+
+.hero-copy h1 .block-line {
+  position: relative;
+  display: block;
+}
+
+.hero-copy h1 .block-revealer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 101%;
+  height: 101%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-copy h1 .block-revealer.block-orange {
+  background-color: var(--base-200);
+  z-index: 2;
+}
+
+.hero-copy h1 .block-revealer.block-white {
+  background-color: var(--base-100);
+  z-index: 1;
+}
+
+.hero-copy a.btn {
+  position: relative;
+  transform: translateY(40px);
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.hero-media {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.hero-media .hero-img {
+  position: relative;
+  width: 85%;
+  aspect-ratio: 5/7;
+}
+
+.hero-media .hero-img img {
+  opacity: 0;
+}
+
+.hero-footer {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+}
+
+.hero-footer p {
+  color: var(--base-300);
+}
+
+.hero-footer p .word {
+  position: relative;
+  transform: translateY(100%);
+  will-change: transform;
+}
+
+.ascii-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: "JetBrains Mono", monospace;
+  line-height: 0.8;
+  white-space: pre;
+  user-select: none;
+}
+
+.ascii-grid .ascii-char {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--base-100);
+  will-change: opacity, color;
+  opacity: 0;
+}
+
+@media (max-width: 1000px) {
+  p.btn,
+  a.btn {
+    font-size: 0.65rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .hero {
+    padding-top: 10svh;
+    flex-direction: column;
+  }
+
+  .hero-media {
+    justify-content: flex-end;
+  }
+
+  .hero-media .hero-img {
+    width: 75%;
+    aspect-ratio: 1;
+  }
+
+  .hero-footer p {
+    color: var(--base-100);
+  }
+}

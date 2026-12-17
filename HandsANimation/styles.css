@@ -1,0 +1,249 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Instrument Sans";
+}
+
+section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100svh;
+  background-color: #1a1a1a;
+  color: #ff6a00;
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+section h1 {
+  font-size: clamp(2rem, 5vw, 8rem);
+  font-weight: 500;
+  letter-spacing: -2%;
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  padding: 2.25vw;
+  background-color: #000;
+}
+
+/* Text stays hidden until fonts load and SplitText has wrapped it. */
+.hero.is-loading :is(.hero-nav, .hero-center, .hero-bottom) {
+  visibility: hidden;
+}
+
+.hero-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 50% 0%,
+      rgba(255, 255, 255, 0.07),
+      transparent 70%
+    ),
+    radial-gradient(ellipse 80% 70% at 50% 50%, #232323 0%, #161616 60%, #0c0c0c 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.hero-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-rings span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  transform: translate(-50%, -50%);
+}
+
+.hero-rings span:nth-child(1) {
+  width: 38vw;
+}
+
+.hero-rings span:nth-child(2) {
+  width: 68vw;
+}
+
+.hero-images {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-hand-img {
+  position: absolute;
+  will-change: transform;
+}
+
+.hero-hand-img.hand-top {
+  top: 3%;
+  right: -2%;
+  width: 41%;
+}
+
+.hero-hand-img.hand-bottom {
+  left: -2%;
+  bottom: -3%;
+  width: 38%;
+}
+
+.hero-hand-img img {
+  display: block;
+  width: 100%;
+  opacity: 0;
+}
+
+.hero-hand-img canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-nav {
+  position: absolute;
+  top: 1.5rem;
+  left: 3rem;
+  right: 3rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0.75rem 0.75rem 2rem;
+  border-radius: 0.75rem;
+  background: rgba(18, 18, 18, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.hero-nav a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+
+.hero-nav .hero-logo {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+  font-size: 1.75rem;
+  color: #fff;
+}
+
+.hero-links {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  gap: 2.5rem;
+  transform: translateX(-50%);
+}
+
+.hero-nav .hero-cta {
+  padding: 0.6rem 1.75rem;
+  border-radius: 0.5rem;
+  background: #ececec;
+  color: #111;
+}
+
+.hero-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(90%, 52rem);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-header {
+  display: flex;
+  justify-content: center;
+  gap: 0.25em;
+  font-size: clamp(3.5rem, 8vw, 9rem);
+}
+
+.hero-header h1 {
+  font-family: "Instrument Serif", serif;
+  font-size: 1em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -1%;
+  overflow: hidden;
+}
+
+.hero-text {
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+}
+
+.hero-text p {
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.hero-bottom {
+  position: absolute;
+  left: 2rem;
+  right: 2rem;
+  bottom: 1.5rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.hero-bottom a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 1000px) {
+  .hero-links {
+    display: none;
+  }
+
+  .hero-nav {
+    left: 1rem;
+    right: 1rem;
+    padding-left: 1.25rem;
+  }
+
+  .hero-hand-img.hand-top {
+    top: 12%;
+    width: 75%;
+  }
+
+  .hero-hand-img.hand-bottom {
+    width: 70%;
+  }
+
+  .hero-header {
+    font-size: 3.5rem;
+  }
+
+  .hero-text p {
+    font-size: 1rem;
+  }
+}

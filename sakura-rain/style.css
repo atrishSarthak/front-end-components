@@ -1,0 +1,82 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  font-family: "Inter", system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 85%, #ffb36b 0%, transparent 55%),
+    linear-gradient(180deg, #6b4fa0 0%, #c46fb0 38%, #f2909a 68%, #ffc58a 100%);
+}
+
+.sun {
+  position: fixed;
+  left: 50%;
+  bottom: -18vh;
+  width: 60vmin;
+  height: 60vmin;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d1 0%, #ffd08a 40%, transparent 70%);
+  filter: blur(8px);
+  opacity: 0.85;
+}
+
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 2rem;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 1.2rem;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  line-height: 1;
+  color: #eaf4ff;
+  text-shadow: 0 6px 40px rgba(120, 40, 100, 0.35);
+}
+h1 span { font-style: italic; color: #ffb7c9; }
+
+.sub {
+  margin: 1.6rem auto 2rem;
+  max-width: 34rem;
+  line-height: 1.6;
+  opacity: 0.92;
+}
+
+.cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.8rem 0.8rem 1.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(30, 15, 40, 0.55);
+  backdrop-filter: blur(10px);
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.cmd:hover { transform: translateY(-2px); }
+.prompt { color: #ff8fb1; }
+code { font-family: ui-monospace, Menlo, monospace; font-size: 1rem; }
+.badge {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.85rem;
+}
+
+.hint { margin-top: 1.6rem; font-size: 0.85rem; opacity: 0.7; }

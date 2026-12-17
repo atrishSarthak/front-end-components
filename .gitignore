@@ -8,3 +8,7 @@ dist-ssr
 .idea
 logs
 *.log
+.gstack/
+
+# large archives (GitHub rejects files > 100 MB)
+*.zip
