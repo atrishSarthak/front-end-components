@@ -1,0 +1,34 @@
+.li-opening {
+  --li-letter-paper: #fffcf3;
+}
+
+/* The readable source of the letter: drawn onto the paper, and kept for screen readers. */
+.li-letter {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--li-letter-width);
+  height: var(--li-letter-height);
+  padding: 0 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  background: var(--li-letter-paper);
+  color: #1d1b17;
+  font: 400 27px/1.2 "Instrument Serif", Georgia, serif;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.li-letter p {
+  margin: 0;
+}
+
+.li-letter-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
