@@ -1,16 +1,14 @@
 import * as THREE from "three";
-import { shadeByWindow } from "./lighting";
 import type { Materials } from "./materials";
 import { PoseSpring, ScalarSpring } from "./springs";
 
-const THICKNESS = 0.032;
-export const REST_CURL = 0.0022;
-
-/** One photographic print: a thin sheet that bows, with a picture side and a paper side. */
+/** A sheet of paper that bows: a glossy photo strip, or the matte card. */
 export class Print {
   readonly group = new THREE.Group();
   readonly pose = new PoseSpring(8.5, 0.92);
-  readonly curl = new ScalarSpring(REST_CURL, 16, 0.42);
+  readonly curl: ScalarSpring;
+  /** Curvature at rest. Booth strips curl along their length. */
+  readonly restCurl: number;
   readonly mesh: THREE.Mesh;
   private readonly flat: Float32Array;
   private readonly flatNormals: Float32Array;
@@ -24,18 +22,21 @@ export class Print {
     private readonly front: THREE.Texture,
     private readonly back: THREE.Texture,
     materials: Materials,
+    finish: "gloss" | "matte",
   ) {
-    const geometry = new THREE.BoxGeometry(width, height, THICKNESS, 24, 20, 1);
+    const gloss = finish === "gloss";
+    this.restCurl = gloss ? (height > width ? 0.0065 : 0.0022) : 0.0012;
+    this.curl = new ScalarSpring(this.restCurl, 16, 0.42);
+    const geometry = new THREE.BoxGeometry(width, height, gloss ? 0.03 : 0.05, 16, 28, 1);
     this.flat = geometry.attributes.position.array.slice() as Float32Array;
     this.flatNormals = geometry.attributes.normal.array.slice() as Float32Array;
     // Each sheet bows along its own slightly diagonal grain.
-    const grain = Math.sin(index * 5.3) * 0.5 + (width > height ? 0 : Math.PI / 2);
+    const grain = Math.sin(index * 5.3) * 0.25 + (width > height ? 0 : Math.PI / 2);
     this.bend = { x: Math.cos(grain), y: Math.sin(grain) };
-    const picture = new THREE.MeshPhysicalMaterial({
-      map: front, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.26, envMapIntensity: 0.6,
-    });
+    const picture = gloss
+      ? new THREE.MeshPhysicalMaterial({ map: front, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.26, envMapIntensity: 0.6 })
+      : new THREE.MeshStandardMaterial({ map: front, roughness: 0.88, envMapIntensity: 0.25 });
     const paper = new THREE.MeshStandardMaterial({ map: back, roughness: 0.88, envMapIntensity: 0.25 });
-    picture.onBeforeCompile = paper.onBeforeCompile = shadeByWindow;
     const edge = materials.paperEdge;
     this.mesh = new THREE.Mesh(geometry, [edge, edge, edge, edge, picture, paper]);
     this.mesh.castShadow = this.mesh.receiveShadow = true;

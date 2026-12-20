@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { shadeByWindow } from "./lighting";
 
 export type Materials = Awaited<ReturnType<typeof loadMaterials>>;
 
@@ -22,27 +21,33 @@ export async function loadMaterials(anisotropy: number) {
     normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.92, envMapIntensity: 0.7,
   });
   const cloth = new THREE.MeshStandardMaterial({
-    color: 0x46666b, normalMap: clothNormal, roughnessMap: clothArm, aoMap: clothArm, aoMapIntensity: 1,
+    color: 0x7c2223, normalMap: clothNormal, roughnessMap: clothArm, aoMap: clothArm, aoMapIntensity: 1,
     normalScale: new THREE.Vector2(1.5, 1.5), envMapIntensity: 0.9,
   });
   // Dye sits unevenly in woven cloth: the gaps between threads read darker.
   cloth.onBeforeCompile = (shader) => {
-    shadeByWindow(shader);
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <aomap_fragment>",
       "#include <aomap_fragment>\nreflectedLight.directDiffuse *= mix(0.45, 1.0, ambientOcclusion);",
     );
   };
-  const liner = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.95, envMapIntensity: 0.2 });
+  // Cotton grosgrain: the same kind of weave, much finer.
+  const rib = clothNormal.clone();
+  rib.repeat.set(2.5, 2.5);
+  const ribbon = new THREE.MeshPhysicalMaterial({
+    color: 0xf1e7d4, normalMap: rib, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.62,
+    sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xfff1dc), envMapIntensity: 0.5,
+  });
+  const twine = new THREE.MeshStandardMaterial({ color: 0xc9b48e, roughness: 0.95, envMapIntensity: 0.2 });
+  const kraftEdge = new THREE.MeshStandardMaterial({ color: 0x9a7650, roughness: 0.95, envMapIntensity: 0.2 });
+  const liner = new THREE.MeshStandardMaterial({ color: 0xd8cdb8, roughness: 0.95, envMapIntensity: 0.2 });
   const paperEdge = new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: 0.9, envMapIntensity: 0.2 });
 
-  for (const material of [table, liner, paperEdge]) material.onBeforeCompile = shadeByWindow;
-
   return {
-    table, cloth, liner, paperEdge,
+    table, cloth, ribbon, twine, kraftEdge, liner, paperEdge,
     dispose() {
-      [table, cloth, liner, paperEdge].forEach((m) => m.dispose());
-      [tableColor, tableNormal, tableArm, clothNormal, clothArm].forEach((t) => t.dispose());
+      [table, cloth, ribbon, twine, kraftEdge, liner, paperEdge].forEach((m) => m.dispose());
+      [tableColor, tableNormal, tableArm, clothNormal, clothArm, rib].forEach((t) => t.dispose());
     },
   };
 }

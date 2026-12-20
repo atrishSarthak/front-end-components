@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import type { Photo } from "../types";
+import type { Letter, Strip } from "../types";
 import { Accumulator } from "./accumulator";
-import { drawBack, drawLabel, drawPrint, loadFonts } from "./artwork";
-import { BOX, LID, LID_SEAT, STACK_TOP, createBase, createLid, createStack } from "./box";
+import { CARD, STRIP, drawCard, drawCardBack, drawStrip, drawStripBack, drawTag, loadFonts } from "./artwork";
+import { BOX, LID, LID_SEAT, STACK_TOP, createBase, createLid } from "./box";
+import { loadCandle, type Candle } from "./candle";
 import { layoutFor, separate, type Layout, type Spot } from "./layout";
 import { createLighting, createRoom } from "./lighting";
 import { loadMaterials, type Materials } from "./materials";
-import { Print, REST_CURL } from "./print";
+import { Print } from "./print";
 import { PoseSpring, STEP, ScalarSpring } from "./springs";
 
 export type SceneState = { open: boolean; viewing: number | null; turned: boolean; hovered: number | null };
@@ -31,6 +32,7 @@ const CLEARANCE = BOX.height + 3.2;
 const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const UP = new THREE.Vector3(0, 1, 0);
 const rad = THREE.MathUtils.degToRad;
+const BACK = new THREE.Vector3(), RIGHT = new THREE.Vector3(), UP_VIEW = new THREE.Vector3(), POINT = new THREE.Vector3();
 
 export class PhotoBoxScene {
   private readonly scene = new THREE.Scene();
@@ -67,25 +69,29 @@ export class PhotoBoxScene {
   private slowFrames = 0;
 
   static async create(canvas: HTMLCanvasElement, options: {
-    photos: Photo[]; title: string; subtitle: string; reducedMotion: boolean; onChange: (state: SceneState) => void;
-    cancelled: () => boolean;
+    strips: Strip[]; letter: Letter; stamp: string; reducedMotion: boolean;
+    onChange: (state: SceneState) => void; cancelled: () => boolean;
   }) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    const photos = options.photos.slice(0, 8);
-    const size = (p: Photo): [number, number] => (p.orientation === "portrait" ? [10, 15] : [15, 10]);
+    const strips = options.strips.slice(0, 8);
     try {
-      const [materials] = await Promise.all([loadMaterials(anisotropy), loadFonts()]);
-      const fronts = await Promise.all(photos.map((p, i) => drawPrint(p, ...size(p), anisotropy, i + 1)));
+      const [materials, candle] = await Promise.all([loadMaterials(anisotropy), loadCandle(anisotropy), loadFonts()]);
+      const fronts = await Promise.all(strips.map((s, i) => drawStrip(s, options.stamp, anisotropy, i + 1)));
       if (options.cancelled()) {
         materials.dispose();
+        candle.dispose();
         fronts.forEach((t) => t.dispose());
         renderer.dispose();
         return null;
       }
-      const prints = photos.map((p, i) => new Print(i, ...size(p), fronts[i], drawBack(p, i, ...size(p), anisotropy), materials));
-      const label = drawLabel(options.title, options.subtitle, anisotropy);
-      return new PhotoBoxScene(canvas, renderer, materials, prints, label, options.reducedMotion, options.onChange);
+      const prints = [
+        new Print(0, CARD.width, CARD.height, drawCard(options.letter, anisotropy), drawCardBack(anisotropy), materials, "matte"),
+        ...strips.map((s, i) =>
+          new Print(i + 1, STRIP.width, STRIP.height, fronts[i], drawStripBack(s, i, anisotropy), materials, "gloss")),
+      ];
+      const tag = drawTag(options.letter, anisotropy);
+      return new PhotoBoxScene(canvas, renderer, materials, prints, tag, candle, options.reducedMotion, options.onChange);
     } catch (error) {
       renderer.dispose();
       throw error;
@@ -97,7 +103,8 @@ export class PhotoBoxScene {
     private readonly renderer: THREE.WebGLRenderer,
     private readonly materials: Materials,
     prints: Print[],
-    private readonly label: THREE.Texture,
+    private readonly tag: THREE.Texture,
+    private readonly candle: Candle,
     private readonly reducedMotion: boolean,
     private readonly onChange: (state: SceneState) => void,
   ) {
@@ -109,7 +116,7 @@ export class PhotoBoxScene {
     this.room = createRoom(renderer);
     this.scene.environment = this.room.texture;
     this.scene.environmentIntensity = 0.6;
-    this.scene.background = new THREE.Color(0x0d0907);
+    this.scene.background = new THREE.Color(0x0a0605);
     this.lighting = createLighting(this.scene);
 
     const top = new THREE.PlaneGeometry(330, 330);
@@ -121,9 +128,8 @@ export class PhotoBoxScene {
     this.scene.add(table);
 
     this.base = createBase(materials);
-    this.base.add(createStack(materials));
-    this.lid = createLid(materials, label);
-    this.scene.add(this.base, this.lid);
+        this.lid = createLid(materials, tag);
+    this.scene.add(this.base, this.lid, candle.group);
 
     // Falls between the print in hand and everything left on the table.
     this.shade = new THREE.Mesh(
@@ -244,6 +250,8 @@ export class PhotoBoxScene {
     this.camera.updateProjectionMatrix();
     this.base.position.set(this.layout.box.x, 0, this.layout.box.z);
     this.base.rotation.y = rad(this.layout.box.rot);
+    this.candle.group.position.set(this.layout.candle.x, 0, this.layout.candle.z);
+    this.lighting.placeFlame(this.candle.flame.clone().add(this.candle.group.position));
     this.lighting.frame(Math.max(this.layout.open.width, this.layout.open.depth) * 0.56);
     this.aim();
     this.snap();
@@ -269,15 +277,46 @@ export class PhotoBoxScene {
     });
   }
 
+  /** Pulls the camera back until everything that matters is in view, above the caption. */
   private aim() {
-    const { open, closed, box } = this.layout;
-    const tan = Math.tan(rad(FOV / 2));
+    const { open, closed, box, candle } = this.layout;
     const o = this.state.open;
-    const w = o ? open.width : closed.width, d = o ? open.depth : closed.depth;
-    const elevation = o ? open.elevation : closed.elevation;
-    const tall = d * Math.sin(rad(elevation)) + (o ? 0 : 7);
-    const distance = Math.max(w / this.camera.aspect, tall) / 2 / tan + (d / 2) * Math.cos(rad(elevation));
-    const targets = [o ? open.x : box.x, o ? open.z : box.z, elevation, o ? 0 : closed.azimuth, distance];
+    let tx = o ? open.x : box.x + closed.dx, tz = o ? open.z : box.z + closed.dz;
+    const elevation = o ? open.elevation : closed.elevation, azimuth = o ? 0 : closed.azimuth;
+    const e = rad(elevation), a = rad(azimuth);
+    BACK.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
+    RIGHT.set(Math.cos(a), 0, -Math.sin(a));
+    UP_VIEW.crossVectors(BACK, RIGHT);
+    const points: [number, number, number][] = [
+      [candle.x - 5, 0, candle.z + 5], [candle.x + 5, 0, candle.z + 5], [candle.x, 24.5, candle.z],
+    ];
+    if (o) {
+      for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) points.push([open.x + sx * open.width, 0, open.z + sz * open.depth]);
+    } else {
+      for (const sx of [-10, 10]) for (const sz of [-7.5, 7.5]) for (const y of [0, 9]) points.push([box.x + sx, y, box.z + sz]);
+      // Table in front of the box, so it sits clear of the caption.
+      points.push([box.x - 10, 0, box.z + 11], [box.x + 10, 0, box.z + 11]);
+    }
+    const tanV = Math.tan(rad(FOV / 2)) * 0.84, tanH = Math.tan(rad(FOV / 2)) * this.camera.aspect * 0.94;
+    // Centre on what is there: shift the aim across the table until the view is balanced.
+    for (let pass = 0; pass < 2; pass++) {
+      let minR = Infinity, maxR = -Infinity, minU = Infinity, maxU = -Infinity;
+      for (const [x, y, z] of points) {
+        POINT.set(x - tx, y, z - tz);
+        const r = POINT.dot(RIGHT), u = POINT.dot(UP_VIEW);
+        minR = Math.min(minR, r); maxR = Math.max(maxR, r); minU = Math.min(minU, u); maxU = Math.max(maxU, u);
+      }
+      const across = (minR + maxR) / 2, along = (minU + maxU) / 2 / Math.sin(e);
+      tx += RIGHT.x * across - Math.sin(a) * along;
+      tz += RIGHT.z * across - Math.cos(a) * along;
+    }
+    let distance = 0;
+    for (const [x, y, z] of points) {
+      POINT.set(x - tx, y, z - tz);
+      const depth = POINT.dot(BACK);
+      distance = Math.max(distance, depth + Math.abs(POINT.dot(UP_VIEW)) / tanV, depth + Math.abs(POINT.dot(RIGHT)) / tanH);
+    }
+    const targets = [tx, tz, elevation, azimuth, distance];
     this.view.forEach((s, i) => (s.target = targets[i]));
   }
 
@@ -318,7 +357,7 @@ export class PhotoBoxScene {
         continue;
       }
       if (this.drag?.item === item && this.drag.moved) {
-        curl.target = REST_CURL + THREE.MathUtils.clamp(-pose.velocity.y * 0.0005, -0.02, 0.02) + pose.velocity.length() * 0.00012;
+        curl.target = item.print.restCurl + THREE.MathUtils.clamp(-pose.velocity.y * 0.0005, -0.02, 0.02) + pose.velocity.length() * 0.00012;
         continue;
       }
       let rest: number;
@@ -361,7 +400,7 @@ export class PhotoBoxScene {
       if (hovered === index && away < 2 && item.place === "table") {
         pose.targetRotation.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.07));
       }
-      curl.target = REST_CURL + THREE.MathUtils.clamp(-pose.velocity.y * 0.0006, -0.022, 0.022);
+      curl.target = item.print.restCurl + THREE.MathUtils.clamp(-pose.velocity.y * 0.0006, -0.022, 0.022);
     }
 
     // The lid
@@ -611,7 +650,7 @@ export class PhotoBoxScene {
     item.place = "table";
     const spot = { x, z, rot: item.spot.rot, w: width + 0.4, d: height + 0.4 };
     for (let i = 0; i < 4; i++) {
-      for (const solid of [{ ...box, w: BOX.width, d: BOX.depth }, { ...lid, w: LID.width, d: LID.depth }]) {
+      for (const solid of [{ ...box, w: BOX.width, d: BOX.depth }, { ...lid, w: LID.width, d: LID.depth }, { ...this.layout.candle, rot: 0, w: 10, d: 10 }]) {
         const push = separate(spot, solid);
         if (push) {
           spot.x += push[0];
@@ -635,7 +674,9 @@ export class PhotoBoxScene {
     });
     this.lighting.dispose();
     this.room.dispose();
-    this.label.dispose();
+    this.tag.dispose();
+    this.lid.userData.dispose?.();
+    this.candle.dispose();
     this.materials.dispose();
     this.accumulator.dispose();
     this.renderer.dispose();

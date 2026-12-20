@@ -3,47 +3,48 @@ export type Spot = { x: number; z: number; rot: number };
 export type Layout = {
   box: Spot;
   lid: Spot;
+  candle: { x: number; z: number };
+  /** The card first, then the strips. Strips without a spot stay in the box. */
   prints: Spot[];
   /** Area the open view must contain. */
   open: { x: number; z: number; width: number; depth: number; elevation: number };
-  closed: { width: number; depth: number; elevation: number; azimuth: number };
+  /** The closed view, centred this far from the box. */
+  closed: { dx: number; dz: number; elevation: number; azimuth: number };
 };
 
 const landscape: Layout = {
   box: { x: -3, z: 2.5, rot: -4 },
-  lid: { x: -25.5, z: -8, rot: 7 },
+  lid: { x: -26, z: -6, rot: 8 },
+  candle: { x: 8, z: -11 },
   prints: [
-    { x: -19.5, z: 9.5, rot: -6 },
-    { x: -34, z: 8.5, rot: 5 },
-    { x: -5.5, z: -13, rot: 4 },
-    { x: 12.5, z: -12, rot: -5 },
-    { x: 17.5, z: 2.2, rot: 3 },
-    { x: 30, z: -8.5, rot: -9 },
-    { x: 31, z: 9.5, rot: 6 },
+    { x: -22.5, z: 12, rot: -5 },
+    { x: 10.5, z: 3.5, rot: -7 },
+    { x: 17.5, z: 2, rot: 4 },
+    { x: 24.5, z: 4.5, rot: -4 },
+    { x: 31.5, z: 1.5, rot: 6 },
   ],
-  open: { x: -1.5, z: 0.5, width: 84, depth: 42, elevation: 74 },
-  closed: { width: 44, depth: 22, elevation: 40, azimuth: 16 },
+  open: { x: -1, z: 1, width: 80, depth: 42, elevation: 72 },
+  closed: { dx: 0, dz: 0, elevation: 30, azimuth: 16 },
 };
 
 const portrait: Layout = {
-  box: { x: -1, z: 1, rot: -4 },
-  lid: { x: -7, z: -15.5, rot: 6 },
+  box: { x: -1, z: 0, rot: -4 },
+  lid: { x: -6, z: -16.5, rot: 6 },
+  candle: { x: 10.5, z: -16 },
   prints: [
-    { x: -12, z: 18, rot: -5 },
-    { x: -8.5, z: -29, rot: 5 },
-    { x: 9.5, z: -27.5, rot: -7 },
-    { x: 12.5, z: -13, rot: 5 },
-    { x: 6.5, z: 15.5, rot: 4 },
-    { x: 8, z: 27, rot: -6 },
-    { x: -9, z: 32, rot: 5 },
+    { x: 0, z: 15.5, rot: -4 },
+    { x: -13.5, z: 33, rot: -5 },
+    { x: -4.5, z: 34, rot: 4 },
+    { x: 4.5, z: 33, rot: -3 },
+    { x: 13.5, z: 34, rot: 6 },
   ],
-  open: { x: 0, z: 4.5, width: 41, depth: 86, elevation: 78 },
-  closed: { width: 25, depth: 24, elevation: 46, azimuth: 14 },
+  open: { x: 0, z: 9, width: 41, depth: 76, elevation: 78 },
+  closed: { dx: 0, dz: 0, elevation: 44, azimuth: 12 },
 };
 
 export const layoutFor = (aspect: number) => (aspect < 0.95 ? portrait : landscape);
 
-/** Corners of a rotated rectangle's overlap test: the shortest way to slide `a` clear of `b`. */
+/** Overlap test of two rotated rectangles: the shortest way to slide `a` clear of `b`. */
 export function separate(a: Spot & { w: number; d: number }, b: Spot & { w: number; d: number }) {
   const axes = (s: Spot) => {
     const r = (s.rot * Math.PI) / 180;

@@ -1,2 +1,2 @@
 export { PhotoBox, type PhotoBoxProps } from "./PhotoBox";
-export type { Photo } from "./types";
+export type { Frame, Letter, Strip } from "./types";
