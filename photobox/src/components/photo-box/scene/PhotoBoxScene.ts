@@ -24,6 +24,14 @@ type Item = {
 
 const FOV = 24;
 const STILL_FRAMES = 72;
+/**
+ * While something moves slowly, as when a hovered print lifts, the rest of the picture keeps
+ * blending frames as if it held this many, so it stays sharp and soft-shadowed throughout. The
+ * moving object itself is drawn afresh each frame.
+ */
+const GENTLE_HISTORY = 8;
+/** Camera layer that marks objects in motion. */
+const MOVING = 1;
 const GAP = 0.11;
 /** A sheet held in the hand bows away from you at the edges. */
 const HELD_CURL = -0.0075;
@@ -31,6 +39,7 @@ const CLEARANCE = BOX.height + 3.2;
 const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 const UP = new THREE.Vector3(0, 1, 0);
 const rad = THREE.MathUtils.degToRad;
+const BOUNDS = new THREE.Box3(), AREA = new THREE.Vector4(), LAST_AREA = new THREE.Vector4(), CORNER = new THREE.Vector3();
 const BACK = new THREE.Vector3(), RIGHT = new THREE.Vector3(), UP_VIEW = new THREE.Vector3(), POINT = new THREE.Vector3();
 
 export class PhotoBoxScene {
@@ -62,6 +71,10 @@ export class PhotoBoxScene {
   private frameRequest = 0;
   private lastTime = 0;
   private stillCount = 0;
+  /** How many frames' worth the averaged picture holds. */
+  private history = 0;
+  private sample = 0;
+  private wasGentle = false;
   private debt = 0;
   /** Share of full resolution used while things move, tuned to the machine. */
   private motionDetail = 1;
@@ -235,6 +248,7 @@ export class PhotoBoxScene {
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(width, height, false);
     this.motionDetail = ratio > 1.5 ? 0.7 : 1;
+    this.history = 0;
     this.accumulator.setSize(Math.round(width * ratio), Math.round(height * ratio));
     this.camera.aspect = width / height;
     const next = layoutFor(this.camera.aspect);
@@ -470,12 +484,13 @@ export class PhotoBoxScene {
     this.steer(0); // a new target has to be known before asking whether anything is at rest
     const moving = !this.resting;
     if (moving) {
-      this.pace(now - this.lastTime);
       this.advance(Math.min(0.05, (now - this.lastTime) / 1000));
       this.stillCount = 0;
     }
+    const fast = moving && this.fast;
+    if (fast) this.pace(now - this.lastTime);
     this.lastTime = now;
-    this.draw(moving);
+    this.draw(moving, fast);
     if (this.stillCount < STILL_FRAMES) this.frameRequest = requestAnimationFrame(this.tick);
     else this.canvas.dataset.settled = "true";
   };
@@ -490,7 +505,55 @@ export class PhotoBoxScene {
     }
   }
 
-  private draw(moving: boolean) {
+  /**
+   * The part of the picture a slow movement can change: what moves, the table under it where
+   * its shadow falls, and wherever it was last frame. In drawing-buffer pixels.
+   */
+  private screenArea(joinLast: boolean) {
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    if (BOUNDS.isEmpty()) {
+      AREA.set(0, 0, 0, 0);
+    } else {
+      BOUNDS.min.set(BOUNDS.min.x - 4, 0, BOUNDS.min.z - 4);
+      BOUNDS.max.x += 4;
+      BOUNDS.max.z += 4;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < 8; i++) {
+        CORNER.set(i & 1 ? BOUNDS.max.x : BOUNDS.min.x, i & 2 ? BOUNDS.max.y : BOUNDS.min.y, i & 4 ? BOUNDS.max.z : BOUNDS.min.z)
+          .project(this.camera);
+        x0 = Math.min(x0, CORNER.x); x1 = Math.max(x1, CORNER.x);
+        y0 = Math.min(y0, CORNER.y); y1 = Math.max(y1, CORNER.y);
+      }
+      const left = Math.max(0, Math.floor(((x0 + 1) / 2) * size.x) - 8);
+      const bottom = Math.max(0, Math.floor(((y0 + 1) / 2) * size.y) - 8);
+      const right = Math.min(size.x, Math.ceil(((x1 + 1) / 2) * size.x) + 8);
+      const top = Math.min(size.y, Math.ceil(((y1 + 1) / 2) * size.y) + 8);
+      AREA.set(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
+    }
+    if (joinLast && LAST_AREA.z > 0) {
+      const right = Math.max(AREA.x + AREA.z, LAST_AREA.x + LAST_AREA.z), top = Math.max(AREA.y + AREA.w, LAST_AREA.y + LAST_AREA.w);
+      if (AREA.z > 0) {
+        AREA.x = Math.min(AREA.x, LAST_AREA.x);
+        AREA.y = Math.min(AREA.y, LAST_AREA.y);
+      } else AREA.copy(LAST_AREA);
+      AREA.z = right - AREA.x;
+      AREA.w = top - AREA.y;
+    }
+    LAST_AREA.copy(AREA);
+    return AREA;
+  }
+
+  /**
+   * Whether the view changes too much from frame to frame to blend frames. Only then is the
+   * picture drawn afresh each frame, at reduced detail if the machine needs it.
+   */
+  private get fast() {
+    if (this.drag?.moved || !this.shadeLevel.resting || !this.view.every((s) => s.resting)) return true;
+    const quick = (pose: PoseSpring) => pose.velocity.lengthSq() > 400 || pose.angular.lengthSq() > 4;
+    return quick(this.lidPose) || this.items.some((item) => quick(item.print.pose));
+  }
+
+  private draw(moving: boolean, fast: boolean) {
     this.placeCamera();
     this.lid.position.copy(this.lidPose.position);
     this.lid.quaternion.copy(this.lidPose.rotation);
@@ -504,14 +567,35 @@ export class PhotoBoxScene {
       this.shade.position.z = -this.camera.position.distanceTo(position) - 10;
     }
 
-    const n = this.stillCount++;
+    if (!moving) this.stillCount++;
+    // Fast frames keep one fixed set of light samples, so shadows do not flicker.
+    const n = fast ? 0 : ++this.sample;
+    this.history = fast ? 1 : moving ? Math.min(this.history + 1, GENTLE_HISTORY) : this.history + 1;
     this.lighting.sample(n);
     // Sub-pixel shifts smooth every edge as still frames are averaged.
     if (n) {
       const jx = ((n * 0.7548777) % 1) - 0.5, jy = ((n * 0.5698403) % 1) - 0.5;
       this.camera.setViewOffset(this.width, this.height, jx / 2, jy / 2, this.width, this.height);
     } else this.camera.clearViewOffset();
-    this.accumulator.render(this.scene, this.camera, n + 1, moving ? this.motionDetail : 1);
+    const gentle = moving && !fast;
+    let area: THREE.Vector4 | null = null;
+    if (gentle) {
+      BOUNDS.makeEmpty();
+      for (const { print } of this.items) {
+        const still = print.pose.resting && print.curl.resting;
+        if (still) print.mesh.layers.disable(MOVING);
+        else {
+          print.mesh.layers.enable(MOVING);
+          BOUNDS.expandByObject(print.mesh);
+        }
+      }
+      const lidMoving = !this.lidPose.resting;
+      this.lid.traverse((node) => (lidMoving ? node.layers.enable(MOVING) : node.layers.disable(MOVING)));
+      if (lidMoving) BOUNDS.expandByObject(this.lid);
+      area = this.screenArea(this.wasGentle);
+    }
+    this.wasGentle = gentle;
+    this.accumulator.render(this.scene, this.camera, 1 / this.history, fast ? this.motionDetail : 1, gentle ? MOVING : null, area);
   }
 
   /* -------------------------------- Pointer ------------------------------- */
