@@ -1,0 +1,35 @@
+@import "./envelope/envelope.css";
+@import "./letter/letter.css";
+
+.li-opening {
+  height: var(--li-scroll-height);
+}
+
+/* Reduced motion, or no WebGL: just the open letter. */
+.li-opening[data-static="true"] {
+  height: auto;
+}
+
+.li-opening[data-static="true"] .li-stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+}
+
+.li-opening[data-static="true"] .li-letter {
+  position: relative;
+  width: 100%;
+  max-width: var(--li-letter-width);
+  height: auto;
+  padding: clamp(48px, 12vw, 120px) clamp(24px, 8vw, 64px);
+  opacity: 1;
+  pointer-events: auto;
+  box-shadow: 0 2px 2px #65563820, 14px 26px 40px #65563817;
+}
+
+.li-opening[data-static="true"] :is(.li-envelope, .li-table-shadow, .li-stage-footer) {
+  display: none;
+}
