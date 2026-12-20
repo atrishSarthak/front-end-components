@@ -3,7 +3,6 @@ export type Spot = { x: number; z: number; rot: number };
 export type Layout = {
   box: Spot;
   lid: Spot;
-  candle: { x: number; z: number };
   /** The card first, then the strips. Strips without a spot stay in the box. */
   prints: Spot[];
   /** Area the open view must contain. */
@@ -15,7 +14,6 @@ export type Layout = {
 const landscape: Layout = {
   box: { x: -3, z: 2.5, rot: -4 },
   lid: { x: -26, z: -6, rot: 8 },
-  candle: { x: 8, z: -11 },
   prints: [
     { x: -22.5, z: 12, rot: -5 },
     { x: 10.5, z: 3.5, rot: -7 },
@@ -23,14 +21,13 @@ const landscape: Layout = {
     { x: 24.5, z: 4.5, rot: -4 },
     { x: 31.5, z: 1.5, rot: 6 },
   ],
-  open: { x: -1, z: 1, width: 80, depth: 42, elevation: 72 },
+  open: { x: -1, z: 2, width: 76, depth: 35, elevation: 72 },
   closed: { dx: 0, dz: 0, elevation: 30, azimuth: 16 },
 };
 
 const portrait: Layout = {
   box: { x: -1, z: 0, rot: -4 },
   lid: { x: -6, z: -16.5, rot: 6 },
-  candle: { x: 10.5, z: -16 },
   prints: [
     { x: 0, z: 15.5, rot: -4 },
     { x: -13.5, z: 33, rot: -5 },
@@ -38,7 +35,7 @@ const portrait: Layout = {
     { x: 4.5, z: 33, rot: -3 },
     { x: 13.5, z: 34, rot: 6 },
   ],
-  open: { x: 0, z: 9, width: 41, depth: 76, elevation: 78 },
+  open: { x: 0, z: 9, width: 41, depth: 70, elevation: 78 },
   closed: { dx: 0, dz: 0, elevation: 44, azimuth: 12 },
 };
 

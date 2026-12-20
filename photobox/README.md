@@ -1,7 +1,6 @@
 # Photo box
 
-A Christmas present on a table, in real 3D: a red cloth box tied with ribbon, a tag on a string,
-a candle burning beside it. Inside is a handwritten card and photo-booth strips. It is the box
+A Christmas present on a table, in real 3D: a red cloth box tied with ribbon, and a tag on a string. Inside is a handwritten card and photo-booth strips. It is the box
 that the photos from the photo booth end up in, sent from one friend to another.
 
 ```
@@ -50,11 +49,10 @@ The pictures in `public/booth` now are placeholders. Replace them with your own.
 | `PhotoBox.tsx` | React component: buttons, captions, keyboard, fallback without WebGL |
 | `scene/PhotoBoxScene.ts` | Movement, picking, dragging, camera and the render loop |
 | `scene/layout.ts` | Where everything lies, for wide and tall screens |
-| `scene/lighting.ts` | The lamp, the room and the candle light |
+| `scene/lighting.ts` | The lamp and the room |
 | `scene/accumulator.ts` | Averages still frames, which gives the soft shadows |
 | `scene/box.ts`, `ribbon.ts`, `sweep.ts` | The box, the ribbon, bow and tag |
 | `scene/print.ts`, `artwork.ts` | The bending strips and card, and what is printed and written on them |
-| `scene/candle.ts` | The candlestick and its flame |
 
 Rendering stops once the picture has settled. During movement the resolution drops if the machine
 cannot keep up.
@@ -62,8 +60,7 @@ cannot keep up.
 ## Credits
 
 From [Poly Haven](https://polyhaven.com), CC0: Wood Table Worn (Dimitrios Savva, Rico Cilliers),
-Book Pattern (Rob Tuytel) and Wooden Candlestick (Josh Dean). The candlestick was simplified and
-compressed for the web.
+and Book Pattern (Rob Tuytel).
 
 Placeholder photographs from [Unsplash](https://unsplash.com/license), under the Unsplash licence:
 London Scout ([1](https://unsplash.com/photos/4-gFGb12hFA), [2](https://unsplash.com/photos/mE9DC6I1_8I)),

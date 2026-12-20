@@ -3,7 +3,6 @@ import type { Letter, Strip } from "../types";
 import { Accumulator } from "./accumulator";
 import { CARD, STRIP, drawCard, drawCardBack, drawStrip, drawStripBack, drawTag, loadFonts } from "./artwork";
 import { BOX, LID, LID_SEAT, STACK_TOP, createBase, createLid } from "./box";
-import { loadCandle, type Candle } from "./candle";
 import { layoutFor, separate, type Layout, type Spot } from "./layout";
 import { createLighting, createRoom } from "./lighting";
 import { loadMaterials, type Materials } from "./materials";
@@ -76,11 +75,10 @@ export class PhotoBoxScene {
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const strips = options.strips.slice(0, 8);
     try {
-      const [materials, candle] = await Promise.all([loadMaterials(anisotropy), loadCandle(anisotropy), loadFonts()]);
+      const [materials] = await Promise.all([loadMaterials(anisotropy), loadFonts()]);
       const fronts = await Promise.all(strips.map((s, i) => drawStrip(s, options.stamp, anisotropy, i + 1)));
       if (options.cancelled()) {
         materials.dispose();
-        candle.dispose();
         fronts.forEach((t) => t.dispose());
         renderer.dispose();
         return null;
@@ -91,7 +89,7 @@ export class PhotoBoxScene {
           new Print(i + 1, STRIP.width, STRIP.height, fronts[i], drawStripBack(s, i, anisotropy), materials, "gloss")),
       ];
       const tag = drawTag(options.letter, anisotropy);
-      return new PhotoBoxScene(canvas, renderer, materials, prints, tag, candle, options.reducedMotion, options.onChange);
+      return new PhotoBoxScene(canvas, renderer, materials, prints, tag, options.reducedMotion, options.onChange);
     } catch (error) {
       renderer.dispose();
       throw error;
@@ -104,7 +102,6 @@ export class PhotoBoxScene {
     private readonly materials: Materials,
     prints: Print[],
     private readonly tag: THREE.Texture,
-    private readonly candle: Candle,
     private readonly reducedMotion: boolean,
     private readonly onChange: (state: SceneState) => void,
   ) {
@@ -129,7 +126,7 @@ export class PhotoBoxScene {
 
     this.base = createBase(materials);
         this.lid = createLid(materials, tag);
-    this.scene.add(this.base, this.lid, candle.group);
+    this.scene.add(this.base, this.lid);
 
     // Falls between the print in hand and everything left on the table.
     this.shade = new THREE.Mesh(
@@ -250,8 +247,6 @@ export class PhotoBoxScene {
     this.camera.updateProjectionMatrix();
     this.base.position.set(this.layout.box.x, 0, this.layout.box.z);
     this.base.rotation.y = rad(this.layout.box.rot);
-    this.candle.group.position.set(this.layout.candle.x, 0, this.layout.candle.z);
-    this.lighting.placeFlame(this.candle.flame.clone().add(this.candle.group.position));
     this.lighting.frame(Math.max(this.layout.open.width, this.layout.open.depth) * 0.56);
     this.aim();
     this.snap();
@@ -279,7 +274,7 @@ export class PhotoBoxScene {
 
   /** Pulls the camera back until everything that matters is in view, above the caption. */
   private aim() {
-    const { open, closed, box, candle } = this.layout;
+    const { open, closed, box } = this.layout;
     const o = this.state.open;
     let tx = o ? open.x : box.x + closed.dx, tz = o ? open.z : box.z + closed.dz;
     const elevation = o ? open.elevation : closed.elevation, azimuth = o ? 0 : closed.azimuth;
@@ -287,9 +282,7 @@ export class PhotoBoxScene {
     BACK.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e));
     RIGHT.set(Math.cos(a), 0, -Math.sin(a));
     UP_VIEW.crossVectors(BACK, RIGHT);
-    const points: [number, number, number][] = [
-      [candle.x - 5, 0, candle.z + 5], [candle.x + 5, 0, candle.z + 5], [candle.x, 24.5, candle.z],
-    ];
+    const points: [number, number, number][] = [];
     if (o) {
       for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) points.push([open.x + sx * open.width, 0, open.z + sz * open.depth]);
     } else {
@@ -650,7 +643,7 @@ export class PhotoBoxScene {
     item.place = "table";
     const spot = { x, z, rot: item.spot.rot, w: width + 0.4, d: height + 0.4 };
     for (let i = 0; i < 4; i++) {
-      for (const solid of [{ ...box, w: BOX.width, d: BOX.depth }, { ...lid, w: LID.width, d: LID.depth }, { ...this.layout.candle, rot: 0, w: 10, d: 10 }]) {
+      for (const solid of [{ ...box, w: BOX.width, d: BOX.depth }, { ...lid, w: LID.width, d: LID.depth }]) {
         const push = separate(spot, solid);
         if (push) {
           spot.x += push[0];
@@ -676,7 +669,6 @@ export class PhotoBoxScene {
     this.room.dispose();
     this.tag.dispose();
     this.lid.userData.dispose?.();
-    this.candle.dispose();
     this.materials.dispose();
     this.accumulator.dispose();
     this.renderer.dispose();

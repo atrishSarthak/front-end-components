@@ -12,7 +12,7 @@ const up = new THREE.Vector3().crossVectors(side, toLamp);
 const fract = (v: number) => v - Math.floor(v);
 
 /**
- * A lamp, the room and a candle. Several shadowed lights sample each area light, and every
+ * A lamp and the room. Several shadowed lights sample each area light, and every
  * still frame moves the samples, so averaging frames gives true soft shadows and occlusion.
  */
 export function createLighting(scene: THREE.Scene) {
@@ -35,16 +35,6 @@ export function createLighting(scene: THREE.Scene) {
   const bounce = new THREE.HemisphereLight(0x4e4c50, 0x7a5a44, 0.6);
   scene.add(bounce);
 
-  const flame = new THREE.PointLight(0xffa456, 200, 0, 2);
-  flame.castShadow = true;
-  flame.shadow.mapSize.set(1024, 1024);
-  flame.shadow.camera.near = 0.5;
-  flame.shadow.camera.far = 240;
-  flame.shadow.bias = -0.001;
-  flame.shadow.normalBias = 0.06;
-  flame.shadow.radius = 2;
-  scene.add(flame);
-  const flameAt = new THREE.Vector3();
 
   return {
     /** Fit the shadows to the part of the table in use. */
@@ -59,10 +49,6 @@ export function createLighting(scene: THREE.Scene) {
         light.shadow.normalBias = texel * light.shadow.radius * (keys.includes(light) ? 1.1 : 1.7);
         light.shadow.bias = -0.00012;
       }
-    },
-    placeFlame(at: THREE.Vector3) {
-      flameAt.copy(at);
-      flame.position.copy(at);
     },
     /** Sample set `n`. Set 0 is used for every moving frame. */
     sample(n: number) {
@@ -79,12 +65,9 @@ export function createLighting(scene: THREE.Scene) {
         light.position.set(Math.cos(a) * r - 0.12, Math.sqrt(1 - r * r), Math.sin(a) * r + 0.42)
           .normalize().multiplyScalar(DISTANCE);
       });
-      // The flame is about a centimetre across.
-      const a = fract(n * 0.618) * Math.PI * 2, r = Math.sqrt(fract(n * 0.7548 + 0.3)) * 0.3;
-      flame.position.set(flameAt.x + Math.cos(a) * r, flameAt.y + (fract(n * 0.5698) - 0.5) * 0.6, flameAt.z + Math.sin(a) * r);
     },
     dispose() {
-      [...keys, ...room, bounce, flame].forEach((l) => l.dispose());
+      [...keys, ...room, bounce].forEach((l) => l.dispose());
     },
   };
 }
