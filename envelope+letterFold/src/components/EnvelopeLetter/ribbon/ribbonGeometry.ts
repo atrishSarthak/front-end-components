@@ -1,8 +1,11 @@
 // @ts-nocheck
-// Retained unchanged from the envelope-open experiment to preserve the approved motion.
+// Retained from the envelope-open experiment; only its width now follows dimensions.ts.
 import * as THREE from "three";
+import { ENVELOPE } from "../dimensions";
 import { applyRibbonWithdrawal } from "./ribbonWithdrawal";
 
+// How far each side edge sits beyond the original 680-wide envelope.
+const WIDER=(ENVELOPE.width-680)/200;
 const X=-1.70,Y=-.20,WIDTH=.235;
 const SEGMENTS=1280,ACROSS=20,GUIDE_SAMPLES=3600;
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -21,9 +24,9 @@ bow(.08,-.08,.15,.55,.65);bow(.38,-.09,.14,.24,.12);bow(.70,-.02,.20,.40);bow(.8
 bow(.79,.37,.24,2.45);bow(.56,.39,.18,2.0);bow(.32,.24,.18,1.1,.12);bow(.03,.01,.16,.50,.60);
 bow(.04,-.015,.09,.15,.30);bow(.32,0,.045);
 // Right front course, around its edge onto the back.
-add(2.8,Y,.043);add(3.25,Y,.043);add(3.39,Y,.043);
-add(3.411,Y,.005,0,0,[.7,0,.7]);add(3.416,Y,-.045,0,0,[1,0,0]);add(3.408,Y,-.105,0,0,[.6,0,-.8]);
-add(3.28,Y,-.13,0,0,BACK);add(2.90,Y,-.13,0,0,BACK);
+add(2.8+WIDER,Y,.043);add(3.25+WIDER,Y,.043);add(3.39+WIDER,Y,.043);
+add(3.411+WIDER,Y,.005,0,0,[.7,0,.7]);add(3.416+WIDER,Y,-.045,0,0,[1,0,0]);add(3.408+WIDER,Y,-.105,0,0,[.6,0,-.8]);
+add(3.28+WIDER,Y,-.13,0,0,BACK);add(2.90+WIDER,Y,-.13,0,0,BACK);
 // Back connection to the top vertical course. Hidden by the actual envelope.
 add(1.80,.55,-.13,0,0,BACK);add(-.70,1.65,-.13,0,0,BACK);add(X,1.94,-.13,0,0,BACK);
 add(X,2.16,-.13,0,0,BACK);add(X,2.208,-.10,0,0,[0,.6,-.8]);add(X,2.216,-.045,0,0,[0,1,0]);
@@ -33,9 +36,9 @@ add(X,1.20,.036);add(X,Y,.036);add(X,-1.40,.036);add(X,-2.10,.036);add(X,-2.19,.
 add(X,-2.211,.015,0,0,[0,-.6,.8]);add(X,-2.216,-.045,0,0,[0,-1,0]);add(X,-2.208,-.10,0,0,[0,-.6,-.8]);
 add(X,-2.16,-.13,0,0,BACK);add(X,-1.93,-.13,0,0,BACK);
 // Back connection around the left edge.
-add(-2.65,-1.05,-.13,0,0,BACK);add(-3.14,Y,-.13,0,0,BACK);add(-3.32,Y,-.13,0,0,BACK);
-add(-3.408,Y,-.105,0,0,[-.6,0,-.8]);add(-3.416,Y,-.045,0,0,[-1,0,0]);add(-3.411,Y,.005,0,0,[-.7,0,.7]);
-add(-3.39,Y,.043);add(-3.15,Y,.043);add(X-.40,Y,.043);add(X-.12,Y-.01,.08,.2,.20);
+add(-2.65-WIDER,-1.05,-.13,0,0,BACK);add(-3.14-WIDER,Y,-.13,0,0,BACK);add(-3.32-WIDER,Y,-.13,0,0,BACK);
+add(-3.408-WIDER,Y,-.105,0,0,[-.6,0,-.8]);add(-3.416-WIDER,Y,-.045,0,0,[-1,0,0]);add(-3.411-WIDER,Y,.005,0,0,[-.7,0,.7]);
+add(-3.39-WIDER,Y,.043);add(-3.15-WIDER,Y,.043);add(X-.40,Y,.043);add(X-.12,Y-.01,.08,.2,.20);
 // Collar folds around depth (YZ), so its face is a soft flat band, not a ring.
 bow(-.06,-.12,.10,.05,.30);bow(-.04,-.16,.18,.05,.25);bow(.015,-.11,.30,.06,.25);
 bow(.025,.09,.30,.06,.22);bow(-.01,.145,.20,.05,.20);bow(-.045,.11,.085,.15,.35);bow(-.12,.00,.10,.35,.50);

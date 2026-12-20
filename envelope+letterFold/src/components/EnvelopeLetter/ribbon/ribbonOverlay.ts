@@ -1,8 +1,9 @@
 // @ts-nocheck
-// Retained unchanged from the envelope-open experiment to preserve the approved motion.
+// Retained from the envelope-open experiment; only its width now follows dimensions.ts.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ASSETS } from "../assets";
+import { ENVELOPE } from "../dimensions";
 import { createRibbonContact } from "./ribbonContact";
 import { createRibbonStrips } from "./ribbonGeometry";
 
@@ -43,7 +44,7 @@ function createRibbonOverlay(section) {
   room.dispose();pmrem.dispose();
   const key=new THREE.DirectionalLight(0xfff5e9,1.36);key.position.set(-4.5,6,4.2);scene.add(key);
   key.castShadow=true;key.shadow.mapSize.set(2048,2048);
-  Object.assign(key.shadow.camera,{left:-4,right:4,top:3,bottom:-3,near:.1,far:24});
+  Object.assign(key.shadow.camera,{left:-4.5,right:4.5,top:3,bottom:-3,near:.1,far:24});
   key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.00001;key.shadow.normalBias=.0015;key.shadow.radius=2;
   const fill=new THREE.DirectionalLight(0xf4f6ff,.17);fill.position.set(4,-2,6);scene.add(fill);
   let lastState,disposed=false;
@@ -66,7 +67,7 @@ function createRibbonOverlay(section) {
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`\nfloat roughnessFactor=roughness;\n#ifdef USE_ROUGHNESSMAP\nroughnessFactor=.34+.14*texture2D(roughnessMap,vRoughnessMapUv).g;\n#endif\n`);
   };
   const ribbon=createRibbonStrips(material);rig.add(ribbon.group);
-  const occluder=new THREE.Mesh(new THREE.PlaneGeometry(6.8,4.4),new THREE.MeshBasicMaterial({colorWrite:false}));
+  const occluder=new THREE.Mesh(new THREE.PlaneGeometry(ENVELOPE.width/100,4.4),new THREE.MeshBasicMaterial({colorWrite:false}));
   occluder.renderOrder=-1;rig.add(occluder);
   const contact=createRibbonContact(renderer,scene,rig,occluder);
   let width=0,height=0,lastProgress=-1;

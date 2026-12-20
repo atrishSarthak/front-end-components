@@ -1,7 +1,9 @@
 // @ts-nocheck
-// Retained unchanged from the envelope-open experiment to preserve the approved motion.
+// Retained from the envelope-open experiment; only its width now follows dimensions.ts.
 import * as THREE from "three";
+import { ENVELOPE } from "../dimensions";
 
+const COURSE=4.80+(ENVELOPE.width-680)/200;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t);};
 const previousT=new THREE.Vector3(),nextT=new THREE.Vector3(),plus=new THREE.Vector3(),minus=new THREE.Vector3(),displacement=new THREE.Vector3(),q=new THREE.Quaternion();
@@ -13,12 +15,12 @@ function offset(point,progress,target){
  const x=point.x,y=point.y,z=point.z;
  target.set(0,0,0);
  if(progress<=.72)return target;
- const u=clamp((x+1.38)/4.80);
+ const u=clamp((x+1.38)/COURSE);
  if(u<=0||u>=1)return target;
  const front=smooth(-.10,.025,z);
  const course=1-smooth(.18,.45,Math.abs(y+.20));
  const tension=smooth(.72,.88,progress);
- const advancing=-1.38+4.80*smooth(.725,.875,progress);
+ const advancing=-1.38+COURSE*smooth(.725,.875,progress);
  const reached=.35+.65*smooth(x-.85,x+.85,advancing);
  const bend=Math.pow(Math.sin(Math.PI*u),2)*front*course*tension*reached;
  target.set(-.055*bend,-.42*bend,.46*bend);

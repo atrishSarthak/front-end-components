@@ -73,6 +73,8 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
     const first = foldEase(STAGES.firstFold, p);
     const second = foldEase(STAGES.secondFold, p);
     const read = smooth(STAGES.read, p);
+    // Inside the envelope the letter sits near the top, 20px below the mouth.
+    const seat = (ENVELOPE.height / 2 - 20 - LETTER.panelHeight / 2) * s * (1 - settle);
     const raised = -145 * s * extract;
     // Same size as in the envelope; narrow screens ease to full width so it stays readable.
     const readingScale = width < 700 ? Math.max(s, Math.min(0.88, (width - 32) / LETTER.width)) : s;
@@ -82,7 +84,7 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
       height,
       visible: open > 0,
       x: mix(-Math.sin(envAngle * Math.PI / 180) * raised, 0, settle),
-      y: mix(-height * 0.06 - openOffset - raised, 0, settle) + readingPosition(scale, first, second, read),
+      y: mix(-height * 0.06 - openOffset - raised, 0, settle) + seat + readingPosition(scale, first, second, read),
       angle: mix(envAngle, 0, settle),
       scale,
       first,

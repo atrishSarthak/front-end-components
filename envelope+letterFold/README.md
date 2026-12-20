@@ -22,14 +22,14 @@ src/components/EnvelopeLetter/
   dimensions.ts        shared envelope and letter sizes
   assets.ts            textures and logo
   envelope/            paper layers and their styling
-  ribbon/              the ribbon, unchanged from envelope-open
+  ribbon/              the ribbon, from envelope-open
   letter/              text, fold rig, shaders and canvas
   timeline/            stage timings and the scroll sequence
 ```
 
 - **Timing:** `timeline/stages.ts`. Each stage is a `[from, to]` range.
 - **Letter text style and paper colour:** `letter/letter.css`.
-- The letter is one sheet of three 620 x 400 panels. Text must fit within 620 x 1200.
+- The letter is one sheet of three 700 x 320 panels. Text must fit within 700 x 960.
 - With reduced motion, or if the animation cannot start, the open letter is shown on its own.
 - Textures load from `cdn.21st.dev`. Credits are in `assets.ts`; the Le Invite name and logo belong
   to their owner.

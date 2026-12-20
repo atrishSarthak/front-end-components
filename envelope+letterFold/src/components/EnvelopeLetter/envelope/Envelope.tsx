@@ -26,7 +26,7 @@ export function Envelope() {
         <div className="li-side li-right li-paper" />
         <div className="li-pocket-shadow" />
         <div className="li-pocket li-paper" />
-        <svg className="li-seams" viewBox="0 0 680 440" fill="none">
+        <svg className="li-seams" viewBox="0 0 680 440" preserveAspectRatio="none" fill="none">
           <path d="M1 438 309 218Q340 199 371 218L679 438" stroke="#fffdf7" strokeOpacity=".8" />
           <path d="M1 435 309 215Q340 196 371 215L679 435" stroke="#87745b" strokeOpacity=".16" />
         </svg>

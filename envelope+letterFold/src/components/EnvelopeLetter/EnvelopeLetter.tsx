@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "@fontsource/instrument-serif/400.css";
-import { LETTER } from "./dimensions";
+import { ENVELOPE, LETTER } from "./dimensions";
 import { Envelope } from "./envelope/Envelope";
 import { preparePaperSurface } from "./envelope/paperSurface";
 import { useMediaQuery, useResolvedTheme, type Theme } from "./hooks";
@@ -21,6 +21,7 @@ export type EnvelopeLetterProps = {
 
 const layout = {
   "--li-scroll-height": SECTION_HEIGHT,
+  "--li-envelope-width": `${ENVELOPE.width}px`,
   "--li-letter-width": `${LETTER.width}px`,
   "--li-letter-height": `${LETTER.height}px`,
 } as CSSProperties;

@@ -1,6 +1,7 @@
 // @ts-nocheck
-// Retained unchanged from the envelope-open experiment to preserve the approved motion.
+// Retained from the envelope-open experiment; only its width now follows dimensions.ts.
 import * as THREE from "three";
+import { ENVELOPE } from "../dimensions";
 
 // Two projections preserve both the close contact and the shadow of raised silk.
 // The receiver remains exactly aligned with the paper, independent of its tilt.
@@ -19,7 +20,7 @@ function createRibbonContact(renderer,scene,rig,occluder){
         vec4 p=modelMatrix*vec4(position,1.);height=p.z;
         vec2 direction=mix(vec2(.12,-.16),vec2(.90,-1.20),castPass);
         vec2 xy=p.xy+direction*max(0.,p.z);
-        gl_Position=vec4(xy/vec2(3.4,2.2),clamp(p.z/4.,-.999,.999),1.);
+        gl_Position=vec4(xy/vec2(${(ENVELOPE.width/200).toFixed(3)},2.2),clamp(p.z/4.,-.999,.999),1.);
       }`,
     fragmentShader:`
       uniform float castPass;varying float height;
@@ -41,7 +42,7 @@ function createRibbonContact(renderer,scene,rig,occluder){
   const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),blur);blurScene.add(quad);
   const layers=[cast,contact].map((target,index)=>{
     const material=new THREE.MeshBasicMaterial({map:target.texture,transparent:true,depthWrite:false,toneMapped:false});
-    const plane=new THREE.Mesh(new THREE.PlaneGeometry(6.8,4.4),material);
+    const plane=new THREE.Mesh(new THREE.PlaneGeometry(ENVELOPE.width/100,4.4),material);
     plane.position.z=.001+index*.0002;plane.renderOrder=index;rig.add(plane);
     return plane;
   });
