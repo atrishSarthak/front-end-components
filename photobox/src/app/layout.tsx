@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Photo Box",
-  description: "A paper box of prints that slides open and fans out.",
+  description: "A cloth-covered box of photographs on a table. Open it, pick them up, turn them over.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
