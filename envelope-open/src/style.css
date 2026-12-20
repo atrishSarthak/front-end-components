@@ -1,0 +1,5 @@
+/* No overflow on html/body/#root: it would break the sticky, scroll-driven stage. */
+body {
+  margin: 0;
+  background: #f5f3e8;
+}
