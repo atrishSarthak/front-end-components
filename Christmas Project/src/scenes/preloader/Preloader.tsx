@@ -12,13 +12,15 @@ import './preloader.css';
  * towards the end. The last is the hero's own backdrop, so the reveal has no seam.
  */
 const SWEEP_PANELS = [
-  'var(--color-green) var(--bg-backdrop-green)',
+  // Gradients use the shared --backdrop-size, so they line up exactly with the
+  // first-paint cover (index.html) and with the page backdrop underneath.
+  'var(--color-green-deep) var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat',
   'var(--color-ivory)',
   'var(--color-gold)',
   'var(--color-red)',
   'var(--color-green)',
   'var(--color-burgundy)',
-  'var(--color-burgundy) var(--bg-backdrop)',
+  'var(--color-red-deep) var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat',
 ];
 
 type Props = {

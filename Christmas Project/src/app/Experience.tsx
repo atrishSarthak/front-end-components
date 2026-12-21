@@ -3,7 +3,7 @@ import { Atmosphere } from '@/components/Atmosphere';
 import { SnowFall } from '@/components/SnowFall';
 import { preloadFonts, preloadImages } from '@/lib/preload';
 import { Preloader } from '@/scenes/preloader';
-import { TreeScene, treeSceneAssets } from '@/scenes/tree';
+import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
 
 /**
  * boot   - the preloader is on screen; the scene is mounted and loading underneath
@@ -21,7 +21,6 @@ type Phase = 'boot' | 'ready';
  */
 export function Experience() {
   const [phase, setPhase] = useState<Phase>('boot');
-  const [revealed, setRevealed] = useState(false);
 
   // Everything the first scene needs before the preloader lets go of it.
   const sceneReady = useMemo(
@@ -45,8 +44,8 @@ export function Experience() {
     <>
       <Atmosphere />
       <SnowFall paused={!snowing} />
-      <TreeScene revealed={revealed} settled={ready} />
-      {!ready && <Preloader sceneReady={sceneReady} onReveal={() => setRevealed(true)} onDone={() => setPhase('ready')} />}
+      <TreeScene settled={ready} />
+      {!ready && <Preloader sceneReady={sceneReady} onReveal={revealTreeScene} onDone={() => setPhase('ready')} />}
     </>
   );
 }

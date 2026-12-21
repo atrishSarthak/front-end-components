@@ -13,6 +13,12 @@
     z-index: var(--z-scene);
   }
 
+  /* Entrance start state; revealTreeScene() animates it in. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
   /* Twinkling bulbs repaint their glow every frame: hold them still under the preloader. */
   &[data-settled='false'] .light-dot {
     animation-play-state: paused;

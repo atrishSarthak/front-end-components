@@ -20,6 +20,14 @@
   /* The same light, in green: the preloader's sticker sheet. */
   --bg-backdrop-green: radial-gradient(ellipse at 50% 32%, var(--color-green-glow) 0, #1b4a34 30%, var(--color-green) 55%, #10301f 80%, var(--color-green-deep) 100%);
 
+  /*
+   * Backdrop geometry shared by the first-paint cover, the preloader panels and the page:
+   * a panel is the viewport plus its curved edge tall, so every gradient is drawn on that
+   * same box. They then line up exactly and nothing shifts when one hands over to another.
+   */
+  --curve-height: 10.336vw;
+  --backdrop-size: 100% calc(100vh + var(--curve-height));
+
   /* Typography */
   --font-sans: 'DM Sans', system-ui, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;

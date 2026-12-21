@@ -17,8 +17,6 @@ type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; 
 type Tab = Asset['category'] | 'lights';
 
 type Props = {
-  /** False while the preloader still covers the scene; the entrance plays when it turns true. */
-  revealed: boolean;
   /** The preloader has fully left. Continuous effects (wind) wait for this, so the sweep stays smooth. */
   settled: boolean;
 };
@@ -27,7 +25,7 @@ type Props = {
  * Scene 1: the Christmas tree decorator, ported from the jollybox experiment.
  * Behaviour is the original's; the store header, shop sections and in-page snow were removed.
  */
-export function TreeScene({ revealed, settled }: Props) {
+export function TreeScene({ settled }: Props) {
   const [history, setHistory] = useState<Scene[]>(() => [load()]);
   const [index, setIndex] = useState(0);
   const scene = history[index];
@@ -331,18 +329,14 @@ export function TreeScene({ revealed, settled }: Props) {
       <WindFilter enabled={windAllowed} strength={scene.windStrength} wind={wind} />
 
       <main id="home">
-        <motion.section
-          className="intro"
-          initial={reduced ? false : { opacity: 0, y: 12 }}
-          animate={revealed ? { opacity: 1, y: 0 } : undefined}
-          transition={{ duration: 0.7 }}
-        >
+        {/* Hidden until the preloader's timeline plays the entrance (see revealTreeScene). */}
+        <section className="intro" data-reveal>
           <p className="eyebrow">{site.tree.eyebrow}</p>
           <h1>
             {site.tree.heading} <em>{site.tree.headingAccent}</em>
           </h1>
           <p>{site.tree.lede}</p>
-        </motion.section>
+        </section>
 
         <section className="studio" aria-label="Christmas tree decorator">
           <aside className="side left">

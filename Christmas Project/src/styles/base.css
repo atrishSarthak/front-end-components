@@ -12,13 +12,14 @@ html {
 
 body {
   margin: 0;
+  /* Same backdrop geometry as the preloader's panels (see --backdrop-size in tokens.css). */
   min-height: 100svh;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 400;
   font-synthesis: none;
   color: var(--color-ivory);
-  background: var(--color-burgundy) var(--bg-backdrop) fixed;
+  background: var(--color-red-deep) var(--bg-backdrop) fixed 0 0 / var(--backdrop-size) no-repeat;
   -webkit-font-smoothing: antialiased;
 }
 

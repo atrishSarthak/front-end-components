@@ -5,7 +5,6 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-preloader);
-  --curve-height: 10.336vw;
 }
 
 .preloader .curve-bottom {
