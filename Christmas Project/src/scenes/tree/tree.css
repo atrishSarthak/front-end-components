@@ -764,6 +764,14 @@
   .tree-stage[data-wind-enabled=true] .placed.selected .ornament-breeze, .tree-stage[data-wind-enabled=true] .placed:active .ornament-breeze {
     animation-play-state:paused!important;
   }
+  .tree-sway {
+    position:absolute;
+    inset:0;
+    transform-origin:50% 100%;
+  }
+  .tree-stage[data-wind-enabled=true] .tree-sway {
+    animation:tree-sway var(--wind-cycle,13s) ease-in-out infinite;
+  }
   .tree-stage[data-wind-gusty=true] .ornament-breeze {
     animation-name:ornament-breeze,ornament-flutter!important;
     animation-duration:var(--breeze-duration,9s),calc(var(--breeze-duration,9s)*.31)!important;
@@ -855,6 +863,14 @@
   24%{transform:rotate(var(--wind-angle))}
   49%{transform:rotate(var(--wind-settle))}
   73%{transform:rotate(var(--wind-return))}
+}
+/* A gust bends the tree from its base, it springs back a little past upright, then settles.
+   Same shape and cycle as the needle displacement (WindFilter) so they move together. */
+@keyframes tree-sway {
+  0%,100%{transform:skewX(0deg)}
+  28%{transform:skewX(calc(var(--wind-lean) * -1))}
+  52%{transform:skewX(calc(var(--wind-lean) * -.23))}
+  78%{transform:skewX(calc(var(--wind-lean) * .5))}
 }
 @keyframes ornament-flutter {
   0%,100%{rotate:0deg}

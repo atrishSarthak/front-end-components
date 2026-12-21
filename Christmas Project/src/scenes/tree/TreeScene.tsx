@@ -327,6 +327,8 @@ export function TreeScene({ settled }: Props) {
     '--wind-return': `${wind.back}deg`,
     '--wind-settle': `${wind.settle}deg`,
     '--wind-flutter': `${wind.flutter}deg`,
+    '--wind-lean': `${wind.lean}deg`,
+    '--wind-cycle': `${wind.branchCycle}s`,
   } as CSSProperties;
 
   return (
@@ -374,52 +376,56 @@ export function TreeScene({ settled }: Props) {
                 if (active) {
                   const r = e.currentTarget.getBoundingClientRect();
                   place((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-                } else if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains('tree-image')) setSelected(null);
+                } else if (e.target === e.currentTarget || ['tree-image', 'tree-sway'].some((c) => (e.target as HTMLElement).classList.contains(c))) setSelected(null);
               }}
             >
-              <img className="tree-image" src={treeSrc} alt="Lush green Christmas fir tree" draggable={false} />
-              <TreeLights scene={scene} />
-              {scene.ornaments.map((o, i) => {
-                const a = byId[o.assetId];
-                const origin = `${o.anchor.x * 100}% ${o.anchor.y * 100}%`;
-                return (
-                  <button
-                    key={o.id}
-                    aria-label={`Select ${a.name}`}
-                    className={`placed ${o.id === selected ? 'selected' : ''}`}
-                    style={{
-                      left: `${o.x * 100}%`,
-                      top: `${o.y * 100}%`,
-                      width: `${a.size * o.scale * 100}%`,
-                      zIndex: o.layer + 2,
-                      transform: `translate(${-o.anchor.x * 100}%,${-o.anchor.y * 100}%) rotate(${o.rotation}deg)`,
-                      transformOrigin: origin,
-                    }}
-                    onPointerDown={(e) => dragStart(e, o)}
-                    onPointerMove={dragMove}
-                    onPointerUp={() => dragEnd()}
-                    onPointerCancel={() => dragEnd(true)}
-                    onClick={(e) => {
-                      if (!active) {
-                        e.stopPropagation();
-                        setSelected(o.id);
-                      }
-                    }}
-                  >
-                    <span className="ornament-breeze" style={{ ...breezeTiming(o.id), transformOrigin: origin } as CSSProperties}>
-                      <motion.img
-                        initial={reduced ? false : { rotate: -9, scale: 0.8, opacity: 0 }}
-                        animate={{ rotate: [-9, 5, -2, 0], scale: 1, opacity: 1 }}
-                        transition={{ duration: reduced ? 0 : 0.6, delay: auto && !reduced ? i * 0.07 : 0 }}
-                        style={{ transformOrigin: origin }}
-                        src={a.src}
-                        alt=""
-                        draggable={false}
-                      />
-                    </span>
-                  </button>
-                );
-              })}
+              {/* Everything that bends with the wind. The stage itself never moves, so pointer
+                  maths against its rectangle stays exact. */}
+              <div className="tree-sway">
+                <img className="tree-image" src={treeSrc} alt="Lush green Christmas fir tree" draggable={false} />
+                <TreeLights scene={scene} />
+                {scene.ornaments.map((o, i) => {
+                  const a = byId[o.assetId];
+                  const origin = `${o.anchor.x * 100}% ${o.anchor.y * 100}%`;
+                  return (
+                    <button
+                      key={o.id}
+                      aria-label={`Select ${a.name}`}
+                      className={`placed ${o.id === selected ? 'selected' : ''}`}
+                      style={{
+                        left: `${o.x * 100}%`,
+                        top: `${o.y * 100}%`,
+                        width: `${a.size * o.scale * 100}%`,
+                        zIndex: o.layer + 2,
+                        transform: `translate(${-o.anchor.x * 100}%,${-o.anchor.y * 100}%) rotate(${o.rotation}deg)`,
+                        transformOrigin: origin,
+                      }}
+                      onPointerDown={(e) => dragStart(e, o)}
+                      onPointerMove={dragMove}
+                      onPointerUp={() => dragEnd()}
+                      onPointerCancel={() => dragEnd(true)}
+                      onClick={(e) => {
+                        if (!active) {
+                          e.stopPropagation();
+                          setSelected(o.id);
+                        }
+                      }}
+                    >
+                      <span className="ornament-breeze" style={{ ...breezeTiming(o.id), transformOrigin: origin } as CSSProperties}>
+                        <motion.img
+                          initial={reduced ? false : { rotate: -9, scale: 0.8, opacity: 0 }}
+                          animate={{ rotate: [-9, 5, -2, 0], scale: 1, opacity: 1 }}
+                          transition={{ duration: reduced ? 0 : 0.6, delay: auto && !reduced ? i * 0.07 : 0 }}
+                          style={{ transformOrigin: origin }}
+                          src={a.src}
+                          alt=""
+                          draggable={false}
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div className="tree-caption" data-reveal>
               <span className="live-dot" />

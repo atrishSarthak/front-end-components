@@ -71,12 +71,13 @@
 @media (min-width: 761px) {
   .tree-scene {
     /* Height left under the tree's top (which tucks into the title) for the tree and its caption. */
-    --tree-room: calc(100svh - var(--headline-size) * 1.07 - 112px);
+    --tree-room: calc(100svh - var(--headline-size) * 1.37 - 112px);
   }
 
-  /* The tree's tip rises into the lower part of "CHRISTMAS"; the letters stay readable around it. */
+  /* Only the tree's tip meets the foot of "CHRISTMAS" (in front of it), so a star on the
+     tip doesn't hide the letters. */
   .tree-scene main .studio {
-    margin-top: calc(var(--headline-size) * -0.8);
+    margin-top: calc(var(--headline-size) * -0.5);
   }
 
   .tree-scene .studio .tree-stage {
