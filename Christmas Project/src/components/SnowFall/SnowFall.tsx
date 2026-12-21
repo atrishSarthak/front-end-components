@@ -9,7 +9,8 @@ type Props = Partial<Omit<SnowFallOptions, 'container'>> & {
 
 /**
  * Two fixed canvases: far flakes behind the scene, near flakes in front of it.
- * Defaults match the snow-fall experiment. Re-created only when an option changes.
+ * Defaults match the snow-fall experiment, except a gentler cursor push (0.12, was 0.3).
+ * Re-created only when an option changes.
  */
 export function SnowFall({
   paused = false,
@@ -17,7 +18,7 @@ export function SnowFall({
   speed = 0.6,
   wind = 0.3,
   size = 1.2,
-  pointerStrength = 0.3,
+  pointerStrength = 0.12,
   interactive = true,
   backZ = 1,
   frontZ = 3,

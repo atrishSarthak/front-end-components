@@ -48,7 +48,6 @@
   opacity: 0;
   perspective: inherit;
   transform-style: flat;
-  filter: drop-shadow(0 calc(var(--sticker-size) * 0.04) calc(var(--sticker-size) * 0.05) rgb(60 4 16 / 0.35));
 }
 
 .preloader .strip {
