@@ -46,20 +46,10 @@ export function buildIntro({ box, sticker, strips, panels }: Elements, { beforeS
     .to(pose, { bend: -1.33, duration: 0.74, ease: 'sine.inOut' }, 1.24)
     .to(pose, { wave: 0, duration: 2, ease: 'elastic.out(1, 0.42)' }, 1.24)
     .to(pose, { bend: 0, duration: 0.4, ease: 'sine.inOut' }, 1.98)
-    .call(
-      () => {
-        gsap.ticker.remove(draw);
-        // The pose is now flat (no bend, fold, wave or tilt), so the strips can drop their
-        // 3D transforms: the sticker becomes ordinary flat content and the first panel
-        // sweeps as a single layer instead of 64 composited ones.
-        strips.forEach((strip) => {
-          strip.style.transform = 'none';
-          strip.classList.remove('flipped');
-        });
-      },
-      undefined,
-      TIMING.stickerSettled,
-    );
+    // As in the original, the strips keep their 3D transforms after settling: each strip
+    // stays its own composited layer, drawn once and only moved during the sweep. Flattening
+    // them, or putting a filter on the sticker, forces every masked strip to be redrawn per frame.
+    .call(() => gsap.ticker.remove(draw), undefined, TIMING.stickerSettled);
 
   // Hold here (sticker resting) if the next scene is still loading.
   let held = false;
