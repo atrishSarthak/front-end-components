@@ -47,7 +47,11 @@ export function TreeScene({ settled }: Props) {
   const drag = useRef<Drag | null>(null);
 
   const reduced = useReducedMotion();
-  const windAllowed = settled && scene.windStrength > 0 && (!reduced || scene.allowWindMotion);
+  // The wind filter is applied from the start, standing still (scale 0 looks identical), so
+  // the browser builds it while the preloader is still; once the entrance has landed
+  // (settled) it only has to start moving. Switching it on at that moment froze the page.
+  const windFilter = scene.windStrength > 0 && (!reduced || scene.allowWindMotion);
+  const windAllowed = settled && windFilter;
   const wind = windMotion(scene.windStrength);
   const chosen = scene.ornaments.find((o) => o.id === selected);
 
@@ -339,7 +343,7 @@ export function TreeScene({ settled }: Props) {
         </section>
 
         <section className="studio" aria-label="Christmas tree decorator">
-          <aside className="side left">
+          <aside className="side left" data-reveal>
             <span className="section-number">01 / THE SPARKLE</span>
             <h2>Christmas Baubles</h2>
             <p>A little sparkle goes a long way.</p>
@@ -350,9 +354,10 @@ export function TreeScene({ settled }: Props) {
             </div>
           </aside>
 
-          <div className="tree-column">
+          <div className="tree-column" data-rise>
             <div
               className="tree-stage"
+              data-wind-filter={windFilter}
               data-wind-enabled={windAllowed}
               data-wind-gusty={windAllowed && wind.gusty}
               style={stageStyle}
@@ -416,14 +421,14 @@ export function TreeScene({ settled }: Props) {
                 );
               })}
             </div>
-            <div className="tree-caption">
+            <div className="tree-caption" data-reveal>
               <span className="live-dot" />
               {scene.ornaments.length} ornament{scene.ornaments.length !== 1 ? 's' : ''} placed
               <span className="caption-divider">/</span>made with a little imagination
             </div>
           </div>
 
-          <aside className="side right">
+          <aside className="side right" data-reveal>
             <span className="section-number">02 / THE WONDER</span>
             <h2>Magical Ornaments</h2>
             <p>Find your favorite little treasures.</p>
@@ -506,7 +511,7 @@ export function TreeScene({ settled }: Props) {
           </div>
         )}
 
-        <section className="light-bar">
+        <section className="light-bar" data-reveal>
           <div>
             <h2>Light Up Your Tree</h2>
             <p>Choose a little extra magic.</p>

@@ -13,15 +13,22 @@
     z-index: var(--z-scene);
   }
 
-  /* Entrance start state; revealTreeScene() animates it in. */
+  /* Entrance start states; revealTreeScene() animates them in (as the sticker
+     experiment's hero: nothing on the page moves until the timeline brings it in). */
   [data-reveal] {
     opacity: 0;
     transform: translateY(12px);
   }
 
-  /* Twinkling bulbs repaint their glow every frame: hold them still under the preloader. */
+  .tree-column[data-rise] {
+    transform: translateY(14vh);
+  }
+
+  /* Twinkling bulbs repaint their glow every frame: hold them still until the entrance
+     has landed. !important because the .twinkle / .wave rules below use the animation
+     shorthand, which would otherwise reset the play state to running. */
   &[data-settled='false'] .light-dot {
-    animation-play-state: paused;
+    animation-play-state: paused !important;
   }
 
   .primary {
@@ -743,7 +750,7 @@
     display:block;
     pointer-events:none;
   }
-  .tree-stage[data-wind-enabled=true] .tree-image {
+  .tree-stage[data-wind-filter=true] .tree-image {
     filter:url(#branch-breeze) drop-shadow(0 16px 17px #25071245);
   }
   .tree-stage[data-wind-enabled=true] .ornament-breeze {
