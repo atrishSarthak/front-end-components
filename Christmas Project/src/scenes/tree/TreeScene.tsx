@@ -19,13 +19,15 @@ type Tab = Asset['category'] | 'lights';
 type Props = {
   /** False while the preloader still covers the scene; the entrance plays when it turns true. */
   revealed: boolean;
+  /** The preloader has fully left. Continuous effects (wind) wait for this, so the sweep stays smooth. */
+  settled: boolean;
 };
 
 /**
  * Scene 1: the Christmas tree decorator, ported from the jollybox experiment.
  * Behaviour is the original's; the store header, shop sections and in-page snow were removed.
  */
-export function TreeScene({ revealed }: Props) {
+export function TreeScene({ revealed, settled }: Props) {
   const [history, setHistory] = useState<Scene[]>(() => [load()]);
   const [index, setIndex] = useState(0);
   const scene = history[index];
@@ -46,7 +48,7 @@ export function TreeScene({ revealed }: Props) {
   const drag = useRef<Drag | null>(null);
 
   const reduced = useReducedMotion();
-  const windAllowed = scene.windStrength > 0 && (!reduced || scene.allowWindMotion);
+  const windAllowed = settled && scene.windStrength > 0 && (!reduced || scene.allowWindMotion);
   const wind = windMotion(scene.windStrength);
   const chosen = scene.ornaments.find((o) => o.id === selected);
 
@@ -325,7 +327,7 @@ export function TreeScene({ revealed }: Props) {
   } as CSSProperties;
 
   return (
-    <div className="tree-scene">
+    <div className="tree-scene" data-settled={settled}>
       <WindFilter enabled={windAllowed} strength={scene.windStrength} wind={wind} />
 
       <main id="home">

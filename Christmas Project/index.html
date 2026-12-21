@@ -7,8 +7,15 @@
     <meta name="description" content="A little Christmas, made with love." />
     <link rel="preload" as="image" href="/assets/brand/christmas-logo.webp" type="image/webp" />
     <title>Merry Christmas</title>
+    <!-- First paint, before any script or stylesheet: the preloader's green sheet. -->
+    <style>
+      html { background: #0a2217; }
+      #boot-cover { position: fixed; inset: 0; z-index: 499; background: #163f2c radial-gradient(ellipse at 50% 32%, #235a40 0, #1b4a34 30%, #163f2c 55%, #10301f 80%, #0a2217 100%); }
+    </style>
   </head>
-  <body>
+  <body data-phase="boot">
+    <!-- Removed by the preloader once its own sheet is on screen. -->
+    <div id="boot-cover" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

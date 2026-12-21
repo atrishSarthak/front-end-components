@@ -30,15 +30,6 @@
   padding-bottom: var(--curve-height);
 }
 
-/* Paper texture and soft light on the sticker sheet. */
-.preloader .sheet::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 42%, rgb(255 255 255 / 0.1), transparent 60%);
-  pointer-events: none;
-}
-
 .preloader .sticker-box {
   --sticker-size: 17vw;
   position: relative;

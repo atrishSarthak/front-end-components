@@ -13,6 +13,11 @@
     z-index: var(--z-scene);
   }
 
+  /* Twinkling bulbs repaint their glow every frame: hold them still under the preloader. */
+  &[data-settled='false'] .light-dot {
+    animation-play-state: paused;
+  }
+
   .primary {
     padding: 14px 21px;
     background: #f5e7d0;

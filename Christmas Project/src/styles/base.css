@@ -5,6 +5,7 @@
 }
 
 html {
+  background: var(--color-burgundy);
   scroll-behavior: smooth;
   scroll-padding-top: 30px;
 }
@@ -21,8 +22,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hold the page still while the preloader is on screen. */
-body[data-loading='true'] {
+/* Page phase on <body data-phase>: boot (preloader on screen) or ready. */
+body:not([data-phase='ready']) {
   overflow: hidden;
 }
 

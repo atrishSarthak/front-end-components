@@ -7,17 +7,18 @@ import { buildIntro } from './timeline';
 import './preloader.css';
 
 /**
- * Panels that sweep up after the sticker, top to bottom. The first carries the sticker;
- * the last matches the backdrop so the scene underneath is revealed without a seam.
+ * Panels that sweep up after the sticker, top to bottom. The first is the green sticker
+ * sheet; like the original, the one light band comes early and the colours deepen
+ * towards the end. The last is the hero's own backdrop, so the reveal has no seam.
  */
 const SWEEP_PANELS = [
-  'var(--color-red)',
-  'var(--color-white)',
-  'var(--color-gold)',
-  'var(--color-burgundy)',
-  'var(--color-green)',
+  'var(--color-green) var(--bg-backdrop-green)',
   'var(--color-ivory)',
-  '#8b142c',
+  'var(--color-gold)',
+  'var(--color-red)',
+  'var(--color-green)',
+  'var(--color-burgundy)',
+  'var(--color-burgundy) var(--bg-backdrop)',
 ];
 
 type Props = {
@@ -40,6 +41,8 @@ export function Preloader({ sceneReady, onReveal, onDone }: Props) {
   useLayoutEffect(() => {
     const element = root.current!;
     let cancelled = false;
+    // Our sheet is painted from here on; the static first-paint cover in index.html can go.
+    document.getElementById('boot-cover')?.remove();
 
     if (prefersReducedMotion()) {
       // No peel or sweep: show the sticker flat, then fade out once ready.

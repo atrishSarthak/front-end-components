@@ -15,6 +15,10 @@
   --color-red-glow: #b8283d;   /* lit centre of the backdrop */
   --color-red-deep: #5a0a1b;   /* backdrop edges */
   --bg-backdrop: radial-gradient(ellipse at 50% 32%, var(--color-red-glow) 0, var(--color-red) 30%, #8b142c 55%, var(--color-burgundy) 80%, var(--color-red-deep) 100%);
+  --color-green-glow: #235a40;
+  --color-green-deep: #0a2217;
+  /* The same light, in green: the preloader's sticker sheet. */
+  --bg-backdrop-green: radial-gradient(ellipse at 50% 32%, var(--color-green-glow) 0, #1b4a34 30%, var(--color-green) 55%, #10301f 80%, var(--color-green-deep) 100%);
 
   /* Typography */
   --font-sans: 'DM Sans', system-ui, sans-serif;
