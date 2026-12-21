@@ -5,7 +5,7 @@
  */
 .tree-scene {
   /* Shared by the title and by the tree's overlap of it. */
-  --headline-size: clamp(52px, 6.2vw, 104px);
+  --headline-size: clamp(60px, 7.2vw, 120px);
 }
 
 .tree-scene .headline {
@@ -56,12 +56,37 @@
 .tree-scene .studio {
   position: relative;
   z-index: 1;
-  margin-top: calc(var(--headline-size) * -0.42);
   pointer-events: none;
 }
 
 .tree-scene .studio > * {
   pointer-events: auto;
+}
+
+/*
+ * Desktop: the whole tree is visible on arrival. It takes whatever height is left under the
+ * title (and the caption under it), so short laptop screens get a smaller tree rather than
+ * a cut-off one. The side panels sit high, level with the title's second line.
+ */
+@media (min-width: 761px) {
+  .tree-scene {
+    /* Height left under the tree's top (which tucks into the title) for the tree and its caption. */
+    --tree-room: calc(100svh - var(--headline-size) * 1.07 - 112px);
+  }
+
+  /* The tree's tip rises into the lower part of "CHRISTMAS"; the letters stay readable around it. */
+  .tree-scene main .studio {
+    margin-top: calc(var(--headline-size) * -0.8);
+  }
+
+  .tree-scene .studio .tree-stage {
+    max-width: min(560px, 44vw, calc(var(--tree-room) * 1148 / 1371));
+  }
+
+  .tree-scene .studio .side {
+    align-self: start;
+    padding-top: calc(var(--headline-size) * 0.2);
+  }
 }
 
 @media (max-width: 760px) {
