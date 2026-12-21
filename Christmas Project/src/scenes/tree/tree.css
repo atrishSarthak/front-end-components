@@ -78,21 +78,6 @@
     color:#e8c794;
     font-weight:500;
   }
-  .intro h1 {
-    font:400 clamp(32px,3.8vw,58px)/1.2 var(--font-serif);
-    margin:13px 0 13px;
-    letter-spacing:-1.8px;
-  }
-  .intro h1 em {
-    color:#efcf9c;
-    font-weight:400;
-  }
-  .intro>p:last-child {
-    font-size:11px;
-    color:#e7c7c9;
-    line-height:1.8;
-    margin:0;
-  }
   .studio {
     max-width:1250px;
     margin:auto;
@@ -595,21 +580,6 @@
       font-size:8px;
       letter-spacing:2.5px;
     }
-    .intro h1 {
-      font-size:39px;
-      max-width:340px;
-      margin:12px auto;
-      letter-spacing:-1.3px;
-    }
-    .intro h1 em {
-      display:block;
-    }
-    .intro>p:last-child {
-      max-width:300px;
-      margin:auto;
-      font-size:10px;
-      line-height:1.7;
-    }
     .studio {
       display:block;
       padding:0 16px;
@@ -746,10 +716,6 @@
     }
   }
   @media(max-width:760px) {
-    .intro h1 {
-      font-size:32px;
-      max-width:350px;
-    }
     .intro {
       padding-top:20px;
       padding-bottom:8px;

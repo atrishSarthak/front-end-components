@@ -24,7 +24,7 @@ export function Experience() {
 
   // Everything the first scene needs before the preloader lets go of it.
   const sceneReady = useMemo(
-    () => Promise.all([preloadImages(treeSceneAssets), preloadFonts(['400 14px "DM Sans"', '500 14px "DM Sans"', '400 24px "Playfair Display"', 'italic 400 24px "Playfair Display"'])]).then(() => undefined),
+    () => Promise.all([preloadImages(treeSceneAssets), preloadFonts(['400 14px "DM Sans"', '500 14px "DM Sans"', '400 24px "Playfair Display"', 'italic 400 24px "Playfair Display"', '900 48px "Sofia Sans"'])]).then(() => undefined),
     [],
   );
 

@@ -10,9 +10,8 @@ export const site = {
   },
   tree: {
     eyebrow: 'A LITTLE CHRISTMAS MAGIC',
-    heading: 'Christmas looks better',
-    headingAccent: 'with you.',
-    lede: 'Pick your favorite ornaments, decorate the tree and make this Christmas a little more magical.',
+    /** One entry per line of the curved headline. */
+    headline: ['MERRY', 'CHRISTMAS'],
     exportTitle: 'MERRY CHRISTMAS',
     exportSubtitle: 'A little Christmas magic, made by you.',
     exportFooter: 'Made with love.',

@@ -7,6 +7,7 @@ import { breezeTiming, windMotion } from './lib/appearance';
 import { assets, byId, maskSrc, TREE_HEIGHT, TREE_WIDTH, treeSrc, type Asset } from './lib/assets';
 import { exportTree } from './lib/export';
 import { empty, load, make, save, surprise, type LightColor, type Ornament, type Scene } from './lib/model';
+import { Headline } from './components/Headline';
 import { Modal } from './components/Modal';
 import { SceneTuning } from './components/SceneTuning';
 import { TreeLights } from './components/TreeLights';
@@ -330,12 +331,11 @@ export function TreeScene({ settled }: Props) {
 
       <main id="home">
         {/* Hidden until the preloader's timeline plays the entrance (see revealTreeScene). */}
-        <section className="intro" data-reveal>
-          <p className="eyebrow">{site.tree.eyebrow}</p>
-          <h1>
-            {site.tree.heading} <em>{site.tree.headingAccent}</em>
-          </h1>
-          <p>{site.tree.lede}</p>
+        <section className="intro">
+          <p className="eyebrow" data-reveal>
+            {site.tree.eyebrow}
+          </p>
+          <Headline lines={site.tree.headline} />
         </section>
 
         <section className="studio" aria-label="Christmas tree decorator">

@@ -31,6 +31,7 @@
   /* Typography */
   --font-sans: 'DM Sans', system-ui, sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
+  --font-display: 'Sofia Sans', 'Arial Black', sans-serif; /* the sticker experiment's headline face */
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

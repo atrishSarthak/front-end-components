@@ -1,0 +1,77 @@
+/*
+ * "MERRY CHRISTMAS", from the PreLoader logo sticker experiment's hero title.
+ * Arc, masks and motion are the original's; sizes are in em so the arc scales with the
+ * smaller type (original: 10.9vw type with a 1.2vw rise = 0.11em, 11.5vw / 2vw on mobile).
+ */
+.tree-scene {
+  /* Shared by the title and by the tree's overlap of it. */
+  --headline-size: clamp(52px, 6.2vw, 104px);
+}
+
+.tree-scene .headline {
+  position: relative;
+  margin: 14px 0 0;
+  font: 900 var(--headline-size) / 0.73 var(--font-display);
+  word-spacing: 0.08em;
+  color: var(--color-ivory);
+  text-shadow: 0 0.03em 0.12em rgb(60 4 16 / 0.28);
+}
+
+.tree-scene .headline .line {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.tree-scene .headline .mask {
+  --u: calc(2 * var(--i) / (var(--letters) - 1) - 1);
+  display: block;
+  flex: none;
+  margin: -0.2em -0.12em 0;
+  padding: 0.2em 0.12em 0;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  transform: translateY(calc(0.11em * (1 - var(--u) * var(--u)))) rotate(calc(-7deg * var(--u)));
+}
+
+.tree-scene .headline.pokeable .mask {
+  overflow: visible;
+}
+
+.tree-scene .headline .char {
+  display: block;
+}
+
+/*
+ * The tree is the centre of attention: it overlaps the bottom of the title and sits in
+ * front of it. The studio passes pointer events through its empty space so the letters
+ * stay pokeable wherever they are visible.
+ */
+.tree-scene .intro {
+  z-index: 0;
+}
+
+.tree-scene .studio {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--headline-size) * -0.42);
+  pointer-events: none;
+}
+
+.tree-scene .studio > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 760px) {
+  .tree-scene {
+    --headline-size: 13vw;
+  }
+
+  .tree-scene .headline {
+    margin-top: 12px;
+  }
+
+  .tree-scene .headline .mask {
+    transform: translateY(calc(0.174em * (1 - var(--u) * var(--u)))) rotate(calc(-5deg * var(--u)));
+  }
+}
