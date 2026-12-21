@@ -75,16 +75,31 @@ export function Headline({ lines }: { lines: readonly string[] }) {
   );
 }
 
-/** The original's title entrance: letters pop up out of their masks in random order. */
-export function playHeadlineEntrance(delay = 0) {
+/**
+ * The original's title entrance: letters pop up out of their masks in random order.
+ * Resolves once every letter has landed.
+ */
+export function playHeadlineEntrance(delay = 0): Promise<void> {
   const headline = document.querySelector<HTMLElement>('.tree-scene .headline');
-  if (!headline) return;
+  if (!headline) return Promise.resolve();
   const chars = gsap.utils.toArray<HTMLElement>(headline.querySelectorAll('.char'));
   const pokeable = () => headline.classList.add('pokeable');
   if (prefersReducedMotion()) {
     gsap.set(chars, { yPercent: 0 });
     pokeable();
-    return;
+    return Promise.resolve();
   }
-  gsap.to(gsap.utils.shuffle([...chars]), { yPercent: 0, duration: 0.6, stagger: 0.025, ease: 'power3.out', delay, onComplete: pokeable });
+  return new Promise((resolve) => {
+    gsap.to(gsap.utils.shuffle([...chars]), {
+      yPercent: 0,
+      duration: 0.6,
+      stagger: 0.025,
+      ease: 'power3.out',
+      delay,
+      onComplete: () => {
+        pokeable();
+        resolve();
+      },
+    });
+  });
 }

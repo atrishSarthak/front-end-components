@@ -6,10 +6,12 @@ import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
 
 /**
- * boot   - the preloader is on screen; the scene is mounted and loading underneath
- * ready  - the preloader is gone; continuous effects (snow, wind) start
+ * boot     - the preloader is on screen (or just hidden); the scene is mounted underneath
+ * ready    - the entrance has landed: preloader unmounted, page scrolls, wind and snow run
  *
- * Nothing that repaints the whole page may change during the sweep, or it stutters.
+ * Continuous effects are heavy (the wind redraws the tree through a filter every frame),
+ * so they wait until the entrance has fully landed: sweep → headline → wind → snow.
+ * Nothing expensive may start while something is still animating in, or it stutters.
  */
 type Phase = 'boot' | 'ready';
 
@@ -28,15 +30,21 @@ export function Experience() {
     [],
   );
 
-  // Snow starts a beat after the wind, so the two first-frame costs never share a frame.
+  // The entrance has finished: start the wind, then the snow a beat later
+  // (so their first-frame costs never share a frame).
+  const [effects, setEffects] = useState(false);
   const [snowing, setSnowing] = useState(false);
 
   useEffect(() => {
     document.body.dataset.phase = phase;
-    if (phase !== 'ready') return;
+  }, [phase]);
+
+  useEffect(() => {
+    if (!effects) return;
+    setPhase('ready');
     const timer = window.setTimeout(() => setSnowing(true), 450);
     return () => window.clearTimeout(timer);
-  }, [phase]);
+  }, [effects]);
 
   const ready = phase === 'ready';
 
@@ -44,8 +52,8 @@ export function Experience() {
     <>
       <Atmosphere />
       <SnowFall paused={!snowing} />
-      <TreeScene settled={ready} />
-      {!ready && <Preloader sceneReady={sceneReady} onReveal={revealTreeScene} onDone={() => setPhase('ready')} />}
+      <TreeScene settled={effects} />
+      {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );
 }

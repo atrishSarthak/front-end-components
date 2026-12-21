@@ -28,8 +28,8 @@ type Props = {
   sceneReady: Promise<void>;
   /** The sweep is uncovering the scene: start its entrance. */
   onReveal: () => void;
-  /** The preloader is fully gone and can be unmounted. */
-  onDone: () => void;
+  /** The last panel has left the screen (the preloader is now hidden, as in the original). Unmounting can wait. */
+  onDone?: () => void;
 };
 
 export function Preloader({ sceneReady, onReveal, onDone }: Props) {
@@ -53,7 +53,7 @@ export function Preloader({ sceneReady, onReveal, onDone }: Props) {
         if (cancelled) return;
         hooks.current.onReveal();
         element.classList.add('is-leaving');
-        window.setTimeout(() => !cancelled && hooks.current.onDone(), 450);
+        window.setTimeout(() => !cancelled && hooks.current.onDone?.(), 450);
       });
       return () => void (cancelled = true);
     }
@@ -65,7 +65,12 @@ export function Preloader({ sceneReady, onReveal, onDone }: Props) {
       {
         beforeSweep: () => hooks.current.sceneReady,
         onReveal: () => hooks.current.onReveal(),
-        onDone: () => hooks.current.onDone(),
+        onDone: () => {
+          // As in the original: just hide it. Removing the DOM or unlocking scroll here would
+          // land layout work on the same frames as the hero's entrance.
+          element.style.display = 'none';
+          hooks.current.onDone?.();
+        },
       },
     );
 

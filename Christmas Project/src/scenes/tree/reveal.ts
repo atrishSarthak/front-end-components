@@ -8,10 +8,11 @@ import { playHeadlineEntrance } from './components/Headline';
  *  - small copy ([data-reveal]) rises 12px and fades in over 0.7s
  *  - the headline's letters pop out of their masks 0.56s later, the same offset the
  *    sticker experiment used between its reveal and its title
+ * Resolves when the entrance has finished, so heavy continuous effects can start after it.
  */
-export function revealTreeScene() {
+export function revealTreeScene(): Promise<void> {
   const targets = document.querySelectorAll<HTMLElement>('.tree-scene [data-reveal]');
   if (prefersReducedMotion()) gsap.set(targets, { opacity: 1, y: 0 });
   else gsap.fromTo(targets, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' });
-  playHeadlineEntrance(0.56);
+  return playHeadlineEntrance(0.56);
 }

@@ -10,6 +10,8 @@
 
 .tree-scene .headline {
   position: relative;
+  /* Own GPU layer: moving letters never make the browser redraw the tree that overlaps them. */
+  will-change: transform;
   margin: 14px 0 0;
   font: 900 var(--headline-size) / 0.73 var(--font-display);
   word-spacing: 0.08em;
