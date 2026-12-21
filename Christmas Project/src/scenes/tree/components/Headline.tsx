@@ -14,7 +14,7 @@ export function Headline({ lines }: { lines: readonly string[] }) {
   // Letters wait below their masks until the entrance plays.
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return;
-    gsap.set(ref.current!.querySelectorAll('.char'), { yPercent: 130 });
+    gsap.set(ref.current!.querySelectorAll('.char'), { yPercent: 130, force3D: false });
   }, []);
 
   // Poke: letters near the pointer rise, grow and tilt away from it (original values).
@@ -36,7 +36,7 @@ export function Headline({ lines }: { lines: readonly string[] }) {
         const closeness = gsap.utils.clamp(0, 1, 1 - Math.hypot(pointer!.x - centerX, pointer!.y - centerY) / reach);
         const pull = closeness * closeness * (3 - 2 * closeness);
         const side = gsap.utils.clamp(-1, 1, (pointer!.x - centerX) / (reach * 0.5));
-        gsap.to(char, { y: -0.08 * fontSize * pull, rotation: -11 * pull * side, scale: 1 + 0.08 * pull, transformOrigin: '50% 100%', duration: 0.45, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(char, { y: -0.08 * fontSize * pull, rotation: -11 * pull * side, scale: 1 + 0.08 * pull, transformOrigin: '50% 100%', duration: 0.45, ease: 'power3.out', overwrite: 'auto', force3D: false });
       });
     }
 
@@ -50,7 +50,7 @@ export function Headline({ lines }: { lines: readonly string[] }) {
     const leave = () => {
       pointer = null;
       if (!headline.classList.contains('pokeable')) return;
-      gsap.to(chars, { y: 0, rotation: 0, scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)', stagger: { each: 0.014, from: 'center' }, overwrite: 'auto' });
+      gsap.to(chars, { y: 0, rotation: 0, scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.45)', stagger: { each: 0.014, from: 'center' }, overwrite: 'auto', force3D: false });
     };
     headline.addEventListener('pointermove', move);
     headline.addEventListener('pointerleave', leave);
@@ -95,6 +95,11 @@ export function playHeadlineEntrance(delay = 0): Promise<void> {
       duration: 0.6,
       stagger: 0.025,
       ease: 'power3.out',
+      // Keep letters flat (2D). With GSAP's default, each letter is lifted onto its own GPU
+      // layer while it moves and dropped back when it lands, and that re-draw nudges it by a
+      // sub-pixel: 14 letters landing at random times read as a flicker. They already sit on
+      // the title's own layer, so moving them flat is cheap.
+      force3D: false,
       delay,
       onComplete: () => {
         pokeable();
