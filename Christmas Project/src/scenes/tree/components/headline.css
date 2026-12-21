@@ -71,7 +71,7 @@
 @media (min-width: 761px) {
   .tree-scene {
     /* Height left under the tree's top (which tucks into the title) for the tree and its caption. */
-    --tree-room: calc(100svh - var(--headline-size) * 1.37 - 112px);
+    --tree-room: calc(100svh - var(--headline-size) * 1.37 - 76px);
   }
 
   /* Only the tree's tip meets the foot of "CHRISTMAS" (in front of it), so a star on the
@@ -81,7 +81,7 @@
   }
 
   .tree-scene .studio .tree-stage {
-    max-width: min(560px, 44vw, calc(var(--tree-room) * 1148 / 1371));
+    max-width: min(600px, 46vw, calc(var(--tree-room) * 1148 / 1371));
   }
 
   .tree-scene .studio .side {
