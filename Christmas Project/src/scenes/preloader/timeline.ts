@@ -65,7 +65,14 @@ export function buildIntro({ box, sticker, strips, panels }: Elements, { beforeS
   );
 
   panels.forEach((panel, index) => {
-    intro.to(panel, { yPercent: -100, duration: 1.05 + index * 0.019, ease: 'power3.inOut' }, TIMING.sweep + SWEEP_DELAYS[index]);
+    const at = TIMING.sweep + SWEEP_DELAYS[index];
+    const motion = { duration: 1.05 + index * 0.019, ease: 'power3.inOut' };
+    intro.to(panel, { yPercent: -100, ...motion }, at);
+    // A panel's glow moves the opposite way in step, so it stays fixed on screen while the
+    // curve wipes across it. A dark gradient sliding over the screen makes its colour steps
+    // crawl, which reads as a shimmer; the original's panels were flat colours.
+    const glow = panel.querySelector<HTMLElement>(':scope > .panel-glow');
+    if (glow) intro.to(glow, { yPercent: 100, ...motion }, at);
   });
 
   intro.call(onReveal, undefined, TIMING.reveal).call(onDone, undefined, TIMING.done);

@@ -23,6 +23,12 @@
   will-change: transform;
 }
 
+.preloader .panel-glow {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
 .preloader .sheet {
   display: grid;
   place-items: center;

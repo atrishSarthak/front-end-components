@@ -11,16 +11,18 @@ import './preloader.css';
  * sheet; like the original, the one light band comes early and the colours deepen
  * towards the end. The last is the hero's own backdrop, so the reveal has no seam.
  */
-const SWEEP_PANELS = [
-  // Gradients use the shared --backdrop-size, so they line up exactly with the
+type SweepPanel = { color: string; glow?: string };
+
+const SWEEP_PANELS: SweepPanel[] = [
+  // Glows use the shared --backdrop-size, so they line up exactly with the
   // first-paint cover (index.html) and with the page backdrop underneath.
-  'var(--color-green-deep) var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat',
-  'var(--color-ivory)',
-  'var(--color-gold)',
-  'var(--color-red)',
-  'var(--color-green)',
-  'var(--color-burgundy)',
-  'var(--color-red-deep) var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat',
+  { color: 'var(--color-green-deep)', glow: 'var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat' },
+  { color: 'var(--color-ivory)' },
+  { color: 'var(--color-gold)' },
+  { color: 'var(--color-red)' },
+  { color: 'var(--color-green)' },
+  { color: 'var(--color-burgundy)' },
+  { color: 'var(--color-red-deep)', glow: 'var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat' },
 ];
 
 type Props = {
@@ -88,12 +90,14 @@ export function Preloader({ sceneReady, onReveal, onDone }: Props) {
   return (
     <div ref={root} className="preloader" role="status" aria-live="polite">
       <span className="visually-hidden">Loading. {site.logo.alt}</span>
-      {SWEEP_PANELS.map((color, index) => (
+      {SWEEP_PANELS.map(({ color, glow }, index) => (
         <div
           key={index}
           className={`panel curve-bottom${index === 0 ? ' sheet' : ''}`}
           style={{ zIndex: SWEEP_PANELS.length - index, background: color }}
         >
+          {/* Stays put while its panel slides (see timeline.ts): only the curved edge moves. */}
+          {glow && <div className="panel-glow" style={{ background: glow }} />}
           {index === 0 && (
             <div ref={box} className="sticker-box" aria-hidden="true">
               <div ref={sticker} className="sticker" style={{ ['--logo' as string]: `url(${site.logo.src})` }}>
