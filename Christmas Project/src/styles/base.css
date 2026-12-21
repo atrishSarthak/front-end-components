@@ -1,0 +1,54 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-burgundy);
+  scroll-behavior: smooth;
+  scroll-padding-top: 30px;
+}
+
+body {
+  margin: 0;
+  /* Same backdrop geometry as the preloader's panels (see --backdrop-size in tokens.css). */
+  min-height: 100svh;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  font-synthesis: none;
+  color: var(--color-ivory);
+  background: var(--color-red-deep) var(--bg-backdrop) fixed 0 0 / var(--backdrop-size) no-repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page phase on <body data-phase>: boot (preloader on screen) or ready. */
+body:not([data-phase='ready']) {
+  overflow: hidden;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
