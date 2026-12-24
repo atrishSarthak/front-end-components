@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
 import { SnowFall } from '@/components/SnowFall';
 import { preloadFonts, preloadImages } from '@/lib/preload';
+import { BoothScene } from '@/scenes/booth';
 import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
 
@@ -19,7 +20,7 @@ type Phase = 'boot' | 'ready';
  * Directs the experience. Persistent layers (atmosphere, snow) live here and never
  * remount; scenes mount underneath the preloader so they are ready when uncovered.
  *
- * Flow: preloader → tree → (booth → letter → gift box, coming next).
+ * Flow: preloader → tree → booth → (gift box, coming next).
  */
 export function Experience() {
   const [phase, setPhase] = useState<Phase>('boot');
@@ -34,6 +35,8 @@ export function Experience() {
   // (so their first-frame costs never share a frame).
   const [effects, setEffects] = useState(false);
   const [snowing, setSnowing] = useState(false);
+  // The booth film is on screen: the page's snow steps aside (it would fall "inside" the booth).
+  const [film, setFilm] = useState(false);
 
   useEffect(() => {
     document.body.dataset.phase = phase;
@@ -51,8 +54,9 @@ export function Experience() {
   return (
     <>
       <Atmosphere />
-      <SnowFall paused={!snowing} />
+      <SnowFall paused={!snowing || film} />
       <TreeScene settled={effects} />
+      <BoothScene enabled={ready} onFilmChange={setFilm} />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

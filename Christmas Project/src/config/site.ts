@@ -12,9 +12,12 @@ export const site = {
     eyebrow: 'A LITTLE CHRISTMAS MAGIC',
     /** One entry per line of the curved headline. */
     headline: ['MERRY', 'CHRISTMAS'],
-    exportTitle: 'MERRY CHRISTMAS',
-    exportSubtitle: 'A little Christmas magic, made by you.',
-    exportFooter: 'Made with love.',
-    exportFileName: 'My-Christmas-Tree.png',
+  },
+  booth: {
+    eyebrow: 'A LITTLE MEMORY',
+    /** Revealed one line at a time on the closed curtains; the last line is the accent. */
+    lines: ["Christmas isn't just about the tree.", "It's about the memories we share.", 'And memories mean clicking pictures, together.'],
+    /** Describes the film for screen readers. */
+    filmAlt: 'Two friends in Santa hats step up to a vintage Christmas photo booth, put an arm around each other and the flash goes off.',
   },
 } as const;

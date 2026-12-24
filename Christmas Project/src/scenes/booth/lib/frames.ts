@@ -1,0 +1,118 @@
+/**
+ * The booth film as a sequence of still frames, drawn on a canvas as the visitor scrolls
+ * (scrubbing a <video> by scroll position is jerky, Safari especially).
+ *
+ * Frames come from the AI clip: watermark painted out, the stretch where faces turn to
+ * profile thinned to every 6th frame so it passes quickly, every 2nd frame elsewhere,
+ * upscaled 4x with Real-ESRGAN. Two sizes: 2560px for large retina screens, 1920px for
+ * everything else (phones too: a portrait crop uses the frame's full height).
+ */
+export const FRAME_COUNT = 87;
+
+type FrameSet = '2560' | '1920';
+
+const frameSrc = (set: FrameSet, index: number) => `/assets/booth/frames/${set}/${String(index).padStart(3, '0')}.webp`;
+
+export const pickFrameSet = (): FrameSet => (window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 2100 ? '2560' : '1920');
+
+export class FrameSequence {
+  private readonly images: (HTMLImageElement | null)[] = Array(FRAME_COUNT).fill(null);
+  private started = false;
+
+  constructor(
+    private readonly set: FrameSet,
+    private readonly onLoad: (index: number) => void,
+  ) {}
+
+  /** First frame first (it is on screen the moment the curtains part), then the rest in order. */
+  load() {
+    if (this.started) return;
+    this.started = true;
+    let next = 1;
+    const fetchFrame = (index: number): Promise<void> =>
+      new Promise((resolve) => {
+        const image = new Image();
+        image.decoding = 'async';
+        image.src = frameSrc(this.set, index);
+        image
+          .decode()
+          .then(() => {
+            this.images[index] = image;
+            this.onLoad(index);
+          })
+          .catch(() => undefined)
+          .finally(resolve);
+      });
+    const worker = async () => {
+      while (next < FRAME_COUNT) await fetchFrame(next++);
+    };
+    void fetchFrame(0).then(() => Promise.all([worker(), worker(), worker(), worker()]));
+  }
+
+  /** The loaded frame closest to `index` (so a fast scroll never shows a blank). */
+  nearest(index: number): HTMLImageElement | null {
+    for (let offset = 0; offset < FRAME_COUNT; offset++) {
+      const before = this.images[index - offset];
+      if (before) return before;
+      const after = this.images[index + offset];
+      if (after) return after;
+    }
+    return null;
+  }
+
+  has(index: number) {
+    return !!this.images[index];
+  }
+}
+
+/** On portrait screens the film shows this share of its width, so both friends fit. */
+const PORTRAIT_VISIBLE_WIDTH = 0.5;
+/** Horizontal centre of the action in the frame (the two friends). */
+const FOCUS_X = 0.52;
+
+/**
+ * Where a frame sits on the canvas. Landscape screens: full bleed, like object-fit: cover.
+ * Portrait screens: a band across the middle wide enough for both friends; the space
+ * above and below is filled by the ambient glow (see drawAmbient).
+ */
+export function frameRect(canvasWidth: number, canvasHeight: number, imageWidth: number, imageHeight: number) {
+  const cover = Math.max(canvasWidth / imageWidth, canvasHeight / imageHeight);
+  const scale = canvasHeight > canvasWidth ? Math.min(cover, canvasWidth / (imageWidth * PORTRAIT_VISIBLE_WIDTH)) : cover;
+  const width = imageWidth * scale;
+  const height = imageHeight * scale;
+  const x = Math.min(0, Math.max(canvasWidth - width, canvasWidth / 2 - width * FOCUS_X));
+  return { x, y: (canvasHeight - height) / 2, width, height, banded: height < canvasHeight - 1 };
+}
+
+/** Draws one frame (or blends a second one over it with `alpha`). */
+export function drawFrame(ctx: CanvasRenderingContext2D, image: HTMLImageElement, alpha = 1) {
+  const r = frameRect(ctx.canvas.width, ctx.canvas.height, image.naturalWidth, image.naturalHeight);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(image, r.x, r.y, r.width, r.height);
+  ctx.globalAlpha = 1;
+  return r;
+}
+
+/** Feathers the band's top and bottom edges into the ambient glow behind it. */
+export function featherBand(ctx: CanvasRenderingContext2D, top: number, height: number) {
+  const feather = height * 0.16;
+  ctx.globalCompositeOperation = 'destination-out';
+  for (const [from, to] of [
+    [top, top + feather],
+    [top + height, top + height - feather],
+  ]) {
+    const gradient = ctx.createLinearGradient(0, from, 0, to);
+    gradient.addColorStop(0, 'rgba(0,0,0,1)');
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, Math.min(from, to), ctx.canvas.width, feather);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/** A tiny cover-fit copy of the frame; stretched by CSS it reads as a soft glow of the scene. */
+export function drawAmbient(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
+  const { width, height } = ctx.canvas;
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  ctx.drawImage(image, (width - image.naturalWidth * scale) / 2, (height - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale);
+}

@@ -29,6 +29,14 @@ export const empty = (): Scene => ({ ornaments: [], light: 'off', mode: 'steady'
 
 export const STORAGE_KEY = 'christmas-project.tree.v1';
 
+/**
+ * The tree's lighting and wind are set for the visitor (there are no controls): golden
+ * twinkling lights at 120% and the wind at 200%. Ornaments are still theirs to arrange.
+ */
+export const FIXED_LOOK = { light: 'gold', mode: 'twinkle', brightness: 120, windStrength: 200 } as const satisfies Partial<Scene>;
+
+export const withFixedLook = (scene: Scene): Scene => ({ ...scene, ...FIXED_LOOK });
+
 /** Restores the saved tree, discarding anything malformed. */
 export function load(): Scene {
   try {
