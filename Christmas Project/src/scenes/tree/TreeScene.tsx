@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUp, ChevronDown, Copy, Move, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Copy, Move, Trash2, X } from 'lucide-react';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { breezeTiming, windMotion } from './lib/appearance';
 import { assets, byId, maskSrc, TREE_HEIGHT, TREE_WIDTH, treeSrc, type Asset } from './lib/assets';
-import { hasSaved, load, make, save, starter, surprise, withFixedLook, type Ornament, type Scene } from './lib/model';
+import { hasSaved, load, make, save, starter, withFixedLook, type Ornament, type Scene } from './lib/model';
 import { Headline } from './components/Headline';
-import { Modal } from './components/Modal';
 import { TreeLights } from './components/TreeLights';
 import { WindFilter } from './components/WindFilter';
 import './tree.css';
@@ -35,9 +34,7 @@ export function TreeScene({ settled }: Props) {
   const [tab, setTab] = useState<Tab>('baubles');
   const [drawer, setDrawer] = useState(true);
   const [message, setMessage] = useState('Pick a little magic. Make it yours.');
-  const [dialog, setDialog] = useState<'surprise' | null>(null);
   const [ready, setReady] = useState(false);
-  const [auto, setAuto] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -149,7 +146,6 @@ export function TreeScene({ settled }: Props) {
     commit({ ...scene, ornaments: [...scene.ornaments, o] });
     setActive(null);
     setSelected(o.id);
-    setAuto(false);
     setMessage(scene.ornaments.length === 9 ? 'Looking magical already!' : `${active.name} placed. Beautiful choice.`);
   }
 
@@ -190,7 +186,6 @@ export function TreeScene({ settled }: Props) {
       if (e.key === 'Escape') {
         setActive(null);
         setSelected(null);
-        setDialog(null);
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
@@ -259,14 +254,6 @@ export function TreeScene({ settled }: Props) {
     drag.current = null;
   }
 
-  function runSurprise() {
-    setAuto(true);
-    commit(withFixedLook({ ...surprise(valid), allowWindMotion: scene.allowWindMotion }));
-    setSelected(null);
-    setActive(null);
-    setDialog(null);
-    setMessage('Looking magical already! A little surprise, just for you.');
-  }
 
   function palette(category: Asset['category']) {
     return (
@@ -342,7 +329,7 @@ export function TreeScene({ settled }: Props) {
               <div className="tree-sway">
                 <img className="tree-image" src={treeSrc} alt="Lush green Christmas fir tree" draggable={false} />
                 <TreeLights scene={scene} />
-                {scene.ornaments.map((o, i) => {
+                {scene.ornaments.map((o) => {
                   const a = byId[o.assetId];
                   const origin = `${o.anchor.x * 100}% ${o.anchor.y * 100}%`;
                   return (
@@ -373,7 +360,7 @@ export function TreeScene({ settled }: Props) {
                         <motion.img
                           initial={reduced ? false : { rotate: -9, scale: 0.8, opacity: 0 }}
                           animate={{ rotate: [-9, 5, -2, 0], scale: 1, opacity: 1 }}
-                          transition={{ duration: reduced ? 0 : 0.6, delay: auto && !reduced ? i * 0.07 : 0 }}
+                          transition={{ duration: reduced ? 0 : 0.6, delay: 0 }}
                           style={{ transformOrigin: origin }}
                           src={a.src}
                           alt=""
@@ -389,9 +376,6 @@ export function TreeScene({ settled }: Props) {
 
           <aside className="side right" data-reveal>
             {palette('ornaments')}
-            <button aria-label="Surprise Me" className="magic-button" disabled={!ready} onClick={() => (scene.ornaments.length ? setDialog('surprise') : runSurprise())}>
-              <Sparkles size={16} /> Surprise Me <span>↗</span>
-            </button>
           </aside>
         </section>
 
@@ -488,9 +472,6 @@ export function TreeScene({ settled }: Props) {
           </button>
         </div>
         {drawer && <div className="drawer-content">{palette(tab)}</div>}
-        <button className="mobile-surprise" onClick={() => (scene.ornaments.length ? setDialog('surprise') : runSurprise())} disabled={!ready}>
-          <Sparkles size={13} /> Surprise Me
-        </button>
       </section>
 
       {active && (
@@ -500,19 +481,6 @@ export function TreeScene({ settled }: Props) {
         </div>
       )}
 
-      {dialog && (
-        <Modal close={() => setDialog(null)}>
-          <span className="eyebrow">A LITTLE CHRISTMAS MAGIC</span>
-          <h2>A little Christmas surprise?</h2>
-          <p>Replace your decorations with a beautifully balanced surprise tree.</p>
-          <div className="dialog-actions">
-            <button onClick={() => setDialog(null)}>Keep Decorating</button>
-            <button className="primary" onClick={runSurprise}>
-              Surprise Me
-            </button>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }

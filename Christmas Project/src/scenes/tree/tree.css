@@ -7,6 +7,7 @@
    while the mobile drawer and the ornament being placed rise above the near snow. */
 .tree-scene {
   position: relative;
+  min-height: 100svh;
 
   /* The room the tree stands in (the gift scene's room, from the front), under the far snow. */
   &::before {
@@ -217,7 +218,7 @@
   .light-dot {
     transition:color 1s;
   }
-  /* A glint winks in, turns a little and is gone. */
+  /* A glint winks in and is gone. */
   .sparkle {
     fill: #fff6dc;
     transform-box: fill-box;
@@ -282,20 +283,6 @@
   .caption-divider {
     opacity:.4;
     margin:0 4px;
-  }
-  .magic-button {
-    border:1px solid #e5b68b50;
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:9px;
-    padding:13px;
-    margin-top:25px;
-    font-size:11px;
-  }
-  .magic-button span {
-    margin-left:25px;
   }
   .status {
     position:absolute;
@@ -589,13 +576,6 @@
       padding-bottom:10px;
       justify-content:center;
     }
-    .mobile-surprise {
-      display:flex;
-      align-items:center;
-      gap:5px;
-      font-size:8px;
-      margin:3px auto;
-    }
     .editing {
       margin:5px 15px 10px;
       gap:9px;
@@ -682,9 +662,9 @@
   }
 }
 @keyframes sparkle {
-  0%, 62%, 100% { opacity: 0; scale: 0.2; rotate: 0deg; }
-  74% { opacity: 1; scale: 1; rotate: 25deg; }
-  86% { opacity: 0.2; scale: 0.5; rotate: 45deg; }
+  0%, 62%, 100% { opacity: 0; scale: 0.2; }
+  74% { opacity: 1; scale: 1; }
+  86% { opacity: 0.2; scale: 0.5; }
 }
 @keyframes twinkle {
   0%, 100% {opacity:1}

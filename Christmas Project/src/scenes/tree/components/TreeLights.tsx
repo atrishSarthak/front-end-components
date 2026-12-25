@@ -35,13 +35,11 @@ export function TreeLights({ scene }: { scene: Scene }) {
         </g>
       ))}
       {sparkles.map((p, i) => (
-        <path
-          key={`s${i}`}
-          className="sparkle"
-          d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z"
-          transform={`translate(${p.x * TREE_WIDTH} ${p.y * TREE_HEIGHT}) scale(${p.size})`}
-          style={{ animationDelay: `${-p.delay}s`, animationDuration: `${p.duration}s` }}
-        />
+        // Positioned by the group, so the glint pulses about its own centre (with the position on
+        // the path itself, its CSS scale and turn pivoted elsewhere and it swung around in circles).
+        <g key={`s${i}`} transform={`translate(${p.x * TREE_WIDTH} ${p.y * TREE_HEIGHT}) scale(${p.size})`}>
+          <path className="sparkle" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" style={{ animationDelay: `${-p.delay}s`, animationDuration: `${p.duration}s` }} />
+        </g>
       ))}
     </svg>
   );

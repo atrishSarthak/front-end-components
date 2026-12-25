@@ -101,27 +101,6 @@ export const garlands = Array.from({ length: 6 }, (_, row) => {
   });
 });
 
-/** A balanced, randomly decorated tree. */
-export function surprise(valid: (x: number, y: number) => boolean): Scene {
-  const ornaments: Ornament[] = [];
-  for (let row = 0; row < 6; row++) {
-    const count = row + 2;
-    for (let col = 0; col < count; col++) {
-      let x = 0.5 + (col - (count - 1) / 2) * 0.113;
-      let y = 0.16 + row * 0.127 + (col % 2) * 0.035;
-      for (let k = 0; k < 20 && !valid(x, y); k++) {
-        x += (0.5 - x) * 0.1;
-        y += 0.004;
-      }
-      if (valid(x, y)) {
-        const asset = assets[Math.floor(Math.random() * assets.length)];
-        ornaments.push({ ...make(asset, x, y, ornaments.length), rotation: (Math.random() - 0.5) * 14, scale: 0.85 });
-      }
-    }
-  }
-  ornaments.push(topper(ornaments.length + 1));
-  return { ...empty(), ornaments, light: (['gold', 'snow', 'rainbow'] as const)[Math.floor(Math.random() * 3)], mode: 'twinkle' };
-}
 
 /** Where the star sits: on the tip of the tree (fractions of the tree image), standing on it. */
 const TOPPER = { x: 0.5, y: 0.035, anchor: { x: 0.5, y: 0.78 }, scale: 1.2 };
@@ -177,7 +156,7 @@ export const sparkles = (() => {
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   return Array.from({ length: 46 }, () => {
     const y = 0.1 + random() * 0.8;
-    const half = (0.04 + (y - 0.08) * 0.47) * 0.86;
+    const half = (0.03 + (y - 0.08) * 0.47) * 0.62;
     return { x: 0.5 + (random() * 2 - 1) * half, y, size: 1.3 + random() * 1.3, delay: random() * 4.5, duration: 2.6 + random() * 2.4 };
   });
 })();
