@@ -1,8 +1,8 @@
-/* The music switch: a small pill in the bottom left corner, on every scene. */
+/* The music switch: a small pill in the top right corner (left of the snowball's track), on every scene. */
 .music {
   position: fixed;
-  left: 22px;
-  bottom: 22px;
+  top: 22px;
+  right: 46px;
   z-index: 60;
   display: inline-flex;
   align-items: center;
@@ -59,4 +59,44 @@ body:not([data-phase='ready']) .music {
 
 @media (prefers-reduced-motion: reduce) {
   .music[data-on] .music__bars > span { animation: none; height: 9px; }
+}
+
+/* After the preloader: the corner is lit and a handwritten note points at the switch. */
+.music-cue {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out, ease);
+}
+
+.music-cue[data-shown] {
+  opacity: 1;
+}
+
+.music-cue__spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at calc(100% - 108px) 40px, transparent 0, transparent 70px, rgb(16 2 6 / 0.45) 220px, rgb(16 2 6 / 0.55));
+}
+
+.music-cue__note {
+  position: absolute;
+  top: 70px;
+  right: 150px;
+  font-size: 24px;
+  text-align: right;
+  line-height: 1.15;
+  color: #f3dcb4;
+  animation: music-cue-breathe 2.6s ease-in-out infinite;
+
+  & .hand-note__arrow {
+    width: 56px;
+    margin-top: -40px;
+  }
+}
+
+@keyframes music-cue-breathe {
+  50% { translate: 0 -3px; }
 }

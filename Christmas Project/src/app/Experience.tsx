@@ -78,7 +78,7 @@ export function Experience() {
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene onFocusChange={setGiftFocus} />
       <SnowScroll />
-      <Music />
+      <Music ready={phase === 'ready'} />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

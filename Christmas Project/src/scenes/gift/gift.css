@@ -142,7 +142,8 @@
 .gift__close {
   position: absolute;
   z-index: 5;
-  top: 34px;
+  /* Under the music switch, which sits in the top right. */
+  top: 78px;
   right: 44px;
   font-size: 24px;
 }
@@ -571,13 +572,16 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-sweep) - 1);
-  background: var(--color-red-deep) var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat;
+  /* The gift room, out of focus (blurred ahead of time: a live blur this size costs frames),
+     darkened toward the edges so the book or the letter is what holds the eye. */
+  background:
+    radial-gradient(ellipse 70% 75% at 50% 50%, rgb(20 2 6 / 0.25), rgb(14 1 4 / 0.72)),
+    #1c0306 url('/assets/gift/room-blur.jpg') 62% 50% / cover no-repeat;
 }
 
 .gift-screen[data-kind='photos'] {
   display: grid;
   place-items: center;
-  background: var(--color-green-deep) var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat;
 }
 
 /* Peeling away back to the gift: above the sweep's panels. */

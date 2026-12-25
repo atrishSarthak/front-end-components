@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { HandNote } from '@/components/HandNote';
 import './music.css';
 
 const SRC = '/assets/audio/christmas.m4a';
@@ -11,8 +12,22 @@ const KEY = 'music';
  * let sound start after a click or key press, so it begins on her first one. The choice is
  * remembered. Played through Web Audio so the loop has no gap; it fades in and out.
  */
-export function Music() {
+/** How long the note pointing at the switch stays, once the site has opened. */
+const CUE_MS = 6500;
+
+export function Music({ ready }: { ready: boolean }) {
   const [on, setOn] = useState(() => localStorage.getItem(KEY) !== 'off');
+  // A short note by the switch after the preloader: the music is here, and can be turned off.
+  const [cue, setCue] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    const show = window.setTimeout(() => setCue(true), 900);
+    const hide = window.setTimeout(() => setCue(false), 900 + CUE_MS);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, [ready]);
   const audio = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
   const loading = useRef<Promise<void> | null>(null);
 
@@ -84,14 +99,34 @@ export function Music() {
   }, [on]);
 
   return (
-    <button type="button" className="music" data-on={on ? '' : undefined} aria-pressed={on} aria-label={on ? 'Turn music off' : 'Turn music on'} onClick={() => setOn((v) => !v)}>
-      <span className="music__bars" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </span>
-      <span className="music__label">{on ? 'music on' : 'music off'}</span>
-    </button>
+    <>
+      <div className="music-cue" data-shown={cue ? '' : undefined} aria-hidden="true">
+        <span className="music-cue__spot" />
+        <HandNote className="music-cue__note" arrow="after" arrowTurn={-20}>
+          click anywhere for music,
+          <br />
+          turn it on or off here
+        </HandNote>
+      </div>
+      <button
+        type="button"
+        className="music"
+        data-on={on ? '' : undefined}
+        aria-pressed={on}
+        aria-label={on ? 'Turn music off' : 'Turn music on'}
+        onClick={() => {
+          setCue(false);
+          setOn((v) => !v);
+        }}
+      >
+        <span className="music__bars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="music__label">{on ? 'music on' : 'music off'}</span>
+      </button>
+    </>
   );
 }

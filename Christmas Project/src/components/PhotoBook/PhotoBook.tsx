@@ -48,7 +48,7 @@ function stack(count: number, side: -1 | 1) {
   }
   // The last sheet's darker edge, then the cover board (burgundy cloth) a little bigger than the paper.
   layers.push(`${side * (sheets * 1.6 + 1.5)}px ${sheets * 1.3 + 1.5}px 0 #bfa97c`);
-  layers.push(`${side * 7}px 4px 0 7px #5e1222`);
+  layers.push(`${side * 7}px 4px 0 7px #173a24`);
   return layers.join(', ');
 }
 
