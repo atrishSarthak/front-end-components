@@ -78,7 +78,8 @@ body:not([data-phase='ready']) .music {
 .music-cue__spot {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at calc(100% - 108px) 40px, transparent 0, transparent 70px, rgb(16 2 6 / 0.45) 220px, rgb(16 2 6 / 0.55));
+  /* Only a glow around the switch: the tree's own cue dims the rest of the screen at the same time. */
+  background: radial-gradient(circle at calc(100% - 108px) 40px, rgb(255 220 160 / 0.16), transparent 120px);
 }
 
 .music-cue__note {

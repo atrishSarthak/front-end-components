@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUp, ChevronDown, Copy, Move, Trash2, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { ScrollHint } from '@/components/ScrollHint';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -32,6 +32,21 @@ export function TreeScene({ settled }: Props) {
   const scene = history[index];
   const [active, setActive] = useState<Asset | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // After the entrance (with the music's note): the ornaments are lit and the rest dims, so
+  // the handwritten note reads as the invitation. Gone after a few seconds, on a pick, or a scroll.
+  const [cue, setCue] = useState(false);
+  useEffect(() => {
+    if (!settled) return;
+    const show = window.setTimeout(() => setCue(true), 900);
+    const hide = window.setTimeout(() => setCue(false), 7900);
+    const scrolled = () => scrollY > 24 && setCue(false);
+    window.addEventListener('scroll', scrolled, { passive: true });
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+      window.removeEventListener('scroll', scrolled);
+    };
+  }, [settled]);
   const [tab, setTab] = useState<Tab>('baubles');
   const [drawer, setDrawer] = useState(true);
   const [message, setMessage] = useState('Pick a little magic. Make it yours.');
@@ -133,6 +148,7 @@ export function TreeScene({ settled }: Props) {
     setActive(a);
     setSelected(null);
     keyPos.current = { x: 0.5, y: 0.45 };
+    setCue(false);
     setMessage(`${a.name} selected. Tap a branch, or use arrow keys and Enter.`);
     stage.current?.focus({ preventScroll: true });
   }
@@ -146,7 +162,6 @@ export function TreeScene({ settled }: Props) {
     const o = make(active, x, y, Math.max(-1, ...scene.ornaments.map((o) => o.layer)) + 1);
     commit({ ...scene, ornaments: [...scene.ornaments, o] });
     setActive(null);
-    setSelected(o.id);
     setMessage(scene.ornaments.length === 9 ? 'Looking magical already!' : `${active.name} placed. Beautiful choice.`);
   }
 
@@ -294,7 +309,9 @@ export function TreeScene({ settled }: Props) {
           <Headline lines={site.tree.headline} />
         </section>
 
-        <section className="studio" aria-label="Christmas tree decorator">
+        <section className="studio" data-cue={cue || undefined} aria-label="Christmas tree decorator">
+          {/* Inside the studio (its own layer): over the tree, under the two shelves. */}
+          <div className="tree-cue" data-shown={cue || undefined} aria-hidden="true" onClick={() => setCue(false)} />
           <aside className="side left" data-reveal>
             {palette('baubles')}
             <div className="handwritten">
@@ -352,10 +369,7 @@ export function TreeScene({ settled }: Props) {
                       onPointerUp={() => dragEnd()}
                       onPointerCancel={() => dragEnd(true)}
                       onClick={(e) => {
-                        if (!active) {
-                          e.stopPropagation();
-                          setSelected(o.id);
-                        }
+                        if (!active) e.stopPropagation();
                       }}
                     >
                       <span className="ornament-breeze" style={{ ...breezeTiming(o.id), transformOrigin: origin } as CSSProperties}>
@@ -391,67 +405,6 @@ export function TreeScene({ settled }: Props) {
           )}
         </div>
 
-        {chosen && (
-          <div className="editing" role="toolbar" aria-label="Edit selected ornament">
-            <span>{byId[chosen.assetId].name}</span>
-            <button
-              title="Move using arrow keys"
-              aria-label="Move ornament"
-              onClick={() => {
-                stage.current?.focus();
-                setMessage('Use arrow keys to move your selected ornament. Or drag it to a branch.');
-              }}
-            >
-              <Move size={16} />
-            </button>
-            <label>
-              Rotate
-              <input
-                aria-label="Ornament rotation"
-                type="range"
-                min={-byId[chosen.assetId].rotationLimit}
-                max={byId[chosen.assetId].rotationLimit}
-                value={chosen.rotation}
-                onChange={(e) => update({ rotation: +e.target.value })}
-              />
-            </label>
-            <label>
-              Size
-              <input aria-label="Ornament size" type="range" min=".5" max="1.8" step=".05" value={chosen.scale} onChange={(e) => update({ scale: +e.target.value })} />
-            </label>
-            <button
-              aria-label="Duplicate ornament"
-              title="Duplicate"
-              onClick={() => {
-                const nudged = valid(chosen.x + 0.025, chosen.y + 0.015);
-                const o = { ...chosen, id: crypto.randomUUID(), x: nudged ? chosen.x + 0.025 : chosen.x, y: nudged ? chosen.y + 0.015 : chosen.y, layer: Math.max(...scene.ornaments.map((o) => o.layer)) + 1 };
-                commit({ ...scene, ornaments: [...scene.ornaments, o] });
-                setSelected(o.id);
-              }}
-            >
-              <Copy size={16} />
-            </button>
-            <button aria-label="Bring Forward" title="Bring Forward" onClick={() => update({ layer: Math.max(...scene.ornaments.map((o) => o.layer)) + 1 })}>
-              <ArrowUp size={16} />
-            </button>
-            <button
-              aria-label="Send Backward"
-              title="Send Backward"
-              onClick={() => {
-                const order = [...scene.ornaments].sort((a, b) => a.layer - b.layer).filter((o) => o.id !== chosen.id);
-                commit({ ...scene, ornaments: [chosen, ...order].map((o, i) => ({ ...o, layer: i })) });
-              }}
-            >
-              <ArrowDown size={16} />
-            </button>
-            <button aria-label="Remove ornament" title="Remove" onClick={remove}>
-              <Trash2 size={16} />
-            </button>
-            <button aria-label="Close editing toolbar" onClick={() => setSelected(null)}>
-              <X size={16} />
-            </button>
-          </div>
-        )}
 
       </main>
 

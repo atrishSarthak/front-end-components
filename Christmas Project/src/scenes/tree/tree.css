@@ -162,12 +162,50 @@
   .asset.active {
     outline:1px solid #e3c18877;
   }
+  /* The ornaments' cue: everything but the two shelves of ornaments dims for a moment. */
+  .tree-cue {
+    position:fixed;
+    inset:0;
+    /* Over the tree's stage (z 1), under the shelves. */
+    z-index:2;
+    background:rgb(18 2 6 / 0.62);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.8s var(--ease-out, ease);
+  }
+  .tree-cue[data-shown] {
+    opacity:1;
+    pointer-events:auto;
+  }
+  .studio[data-cue] .side {
+    position:relative;
+    z-index:3;
+  }
+  .studio[data-cue] .handwritten {
+    opacity:1;
+    color:#f6dcae;
+    animation:tree-cue-note 2.4s ease-in-out infinite;
+  }
+  .studio[data-cue] .asset img {
+    filter:drop-shadow(0 0 8px rgb(255 214 150 / 0.45));
+  }
+  /* The headline is outside the studio's layer: dimmed on its own, in step. */
+  main .intro {
+    transition:filter .8s var(--ease-out, ease);
+  }
+  main:has(.studio[data-cue]) .intro {
+    filter:brightness(.38);
+  }
+  @keyframes tree-cue-note {
+    50% { translate:0 -3px; }
+  }
   .handwritten {
     font:italic 20px/1.2 var(--font-serif);
     color:#eac796;
     transform:rotate(-8deg);
     padding:17px 0 0 32px;
     opacity:.8;
+    transition:opacity .5s, color .5s;
   }
   .handwritten span {
     font-size:36px;
