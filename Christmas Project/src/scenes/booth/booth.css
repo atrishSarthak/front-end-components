@@ -1,0 +1,339 @@
+/*
+ * Scene 2: the photo booth. The scene is a tall scroll track; its stage stays pinned
+ * (sticky) while the copy, the curtains and the film play out over that scroll.
+ * Curtain colours are sampled from the booth film's own velvet, so the hand-off is seamless.
+ */
+.booth {
+  --velvet-deep: #1a0306;
+  --velvet: #3e070e;
+  --velvet-mid: #560b15;
+  --velvet-lit: #741520;
+  --velvet-sheen: #8c2129;
+
+  position: relative;
+  z-index: var(--z-scene);
+  /* The beats, plus a short tail after the film (see TAIL in BoothScene.tsx). */
+  height: calc(820svh + 45svh);
+  background: var(--velvet-deep);
+  /* The curtain wall sits in front of the page above it. */
+  box-shadow: 0 -30px 70px rgb(32 2 9 / 0.5);
+}
+
+.booth__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.booth__film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #1a0306;
+}
+
+/* Portrait screens: a soft glow of the scene fills the space around the film's band. */
+.booth__ambient {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  display: none;
+  filter: blur(28px) brightness(0.32) saturate(1.2);
+}
+
+.booth__pin[data-banded] .booth__ambient {
+  display: block;
+}
+
+.booth__pin[data-banded] .booth__film {
+  background: transparent;
+}
+
+/* The booth starts in shadow and comes up as the curtains part. */
+.booth__shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgb(26 3 7 / 0.55), rgb(14 1 4 / 0.95));
+  pointer-events: none;
+}
+
+/* ---- Curtains ------------------------------------------------------------- */
+
+.booth__curtains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.booth__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.6%;
+  will-change: transform;
+}
+
+.booth__curtain--left {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+.booth__curtain--right {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+/*
+ * The cloth itself (the velvet photo; the right panel is its mirror image). It hangs from
+ * the rod: every movement pivots at the top, so the hem swings the most, like real fabric.
+ * It reaches past the panel on both sides so a swing never opens a gap at the seam.
+ *  - the fabric element is swung by the scroll (BoothScene: it lags behind and springs back)
+ *  - ::before breathes on its own, slowly, so the curtains are never quite still
+ *  - ::after is the light: darker at the rod and the floor, shadow along the meeting edge
+ */
+.booth__fabric {
+  --flip: 1;
+  position: absolute;
+  inset: 0 -5%;
+  transform-origin: 50% 0;
+  will-change: transform;
+
+  .booth__curtain--right & {
+    --flip: -1;
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  &::before {
+    background: var(--velvet) url('/assets/booth/curtain.jpg') 50% 0 / cover no-repeat;
+    transform-origin: 50% 0;
+    transform: scaleX(var(--flip));
+    animation: booth-fabric-breathe 7.5s ease-in-out infinite;
+  }
+
+  .booth__curtain--right &::before {
+    animation-duration: 8.6s;
+    animation-delay: -3.1s;
+  }
+
+  &::after {
+    background:
+      linear-gradient(180deg, rgb(14 1 4 / 0.6) 0%, transparent 20%, transparent 62%, rgb(10 1 3 / 0.72) 100%),
+      linear-gradient(90deg, transparent 80%, rgb(10 0 2 / 0.45) 95%);
+    transform: scaleX(var(--flip));
+  }
+}
+
+/* A slow sway from the rod and a slight swell of the folds (the hem moves a few pixels). */
+@keyframes booth-fabric-breathe {
+  0%, 100% { transform: scaleX(var(--flip)) skewX(0deg) scaleY(1); }
+  30% { transform: scaleX(calc(var(--flip) * 1.006)) skewX(0.35deg) scaleY(1.003); }
+  65% { transform: scaleX(calc(var(--flip) * 0.997)) skewX(-0.25deg) scaleY(0.999); }
+}
+
+/* While the film plays, nothing behind the panels needs to move. */
+.booth__pin[data-film] .booth__fabric::before {
+  animation-play-state: paused;
+}
+
+/* Scalloped valance with a champagne-gold edge, like the top of a theatre curtain. */
+.booth__valance {
+  --scallop: clamp(64px, 7vw, 120px);
+  --drop: clamp(16px, 1.8vw, 28px);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(64px, 11svh, 120px);
+  will-change: transform;
+}
+
+.booth__valance::before,
+.booth__valance::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--drop)) no-repeat,
+    radial-gradient(ellipse 50% 100% at 50% 0, #000 98%, transparent 100%) bottom / var(--scallop) var(--drop) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--drop)) no-repeat,
+    radial-gradient(ellipse 50% 100% at 50% 0, #000 98%, transparent 100%) bottom / var(--scallop) var(--drop) repeat-x;
+}
+
+.booth__valance::before {
+  top: 3px;
+  bottom: -3px;
+  background: linear-gradient(90deg, #a98447, var(--color-gold) 30%, #f1dcab 50%, var(--color-gold) 70%, #a98447);
+}
+
+.booth__valance::after {
+  background:
+    linear-gradient(180deg, rgb(12 0 3 / 0.35), transparent 45%, rgb(12 0 3 / 0.55)),
+    url('/assets/booth/curtain.jpg') 50% 30% / 60% auto repeat-x,
+    var(--velvet);
+}
+
+/* A soft stage light on the closed curtains, under the copy. */
+.booth__spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 48% 42% at 50% 52%, rgb(255 205 160 / 0.22), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* ---- Copy ----------------------------------------------------------------- */
+
+.booth__copy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(18px, 2.4vw, 30px);
+  padding: 0 24px;
+  text-align: center;
+  color: var(--color-ivory);
+  pointer-events: none;
+}
+
+.booth__eyebrow {
+  margin: 0;
+  font: 500 12px / 1 var(--font-sans);
+  letter-spacing: 0.34em;
+  color: #e8c78f;
+  text-shadow: 0 1px 12px rgb(20 0 5 / 0.6);
+}
+
+.booth__copy h2 {
+  margin: 0;
+  display: grid;
+  gap: 0.32em;
+  font: 400 clamp(30px, 4.1vw, 66px) / 1.14 var(--font-serif);
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(20 0 5 / 0.55);
+}
+
+.booth__copy [data-line] {
+  display: block;
+}
+
+/* A word in its mask: the mask is padded so ascenders, descenders and the italic's lean
+   aren't clipped once the word has risen into place. */
+.booth__word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.14em 0.06em 0.2em;
+  margin: -0.14em -0.06em -0.2em;
+  vertical-align: top;
+
+  > span {
+    display: inline-block;
+    transform-origin: 0 100%;
+  }
+}
+
+/* The sentence's last line, inside the booth (over the film's first frames), in the accent. */
+.booth__inside {
+  position: absolute;
+  inset: auto 0 17%;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font: italic 400 clamp(40px, 5vw, 84px) / 1.12 var(--font-serif);
+  color: #f3dcae;
+
+  [data-line] {
+    display: block;
+  }
+  text-shadow: 0 2px 18px rgb(20 0 5 / 0.8), 0 0 50px rgb(20 0 5 / 0.5);
+  pointer-events: none;
+
+  /* A soft pool of shade behind the words, so they read over the film. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -60% 18%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(20 2 6 / 0.55), transparent);
+  }
+}
+
+/* Hidden until the scroll reveals them (see BoothScene); visible without JS animation. */
+.booth:not([data-static]) .booth__word > span,
+.booth:not([data-static]) .booth__inside,
+.booth:not([data-static]) .booth__eyebrow {
+  opacity: 0;
+}
+
+/* ---- The colour sweep (components/SceneSweep) ------------------------------ */
+
+/*
+ * The film is the sweep's first sheet, as the green sticker sheet is in the preloader:
+ * the stage is held on screen (fixed, where it was), above the sweep's panels, and peels
+ * up with the curved edge, which deepens as it lifts (--sweep-curve).
+ */
+.booth[data-sweep] {
+  z-index: calc(var(--z-sweep) + 1);
+  background: none;
+  box-shadow: none;
+}
+
+.booth[data-sweep] .booth__pin {
+  --sweep-curve: 0px;
+  position: fixed;
+  left: 0;
+  width: 100%;
+  will-change: transform;
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1456 150.5' preserveAspectRatio='none'%3E%3Cpath d='M1456 0C801.9 272 212.833 113.333 0 0Z'/%3E%3C/svg%3E");
+  mask-size: 100% calc(100% - var(--sweep-curve) + 1px), 100% var(--sweep-curve);
+  mask-position: 0 0, 0 100%;
+  mask-repeat: no-repeat;
+}
+
+/* ---- Reduced motion: a still scene, no scrubbing ---------------------------- */
+
+.booth[data-static] {
+  height: auto;
+}
+
+.booth[data-static] .booth__pin {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 70svh;
+}
+
+.booth[data-static] .booth__copy {
+  position: relative;
+  padding: 18svh 24px 12svh;
+  background: var(--velvet);
+}
+
+.booth[data-static] .booth__curtains,
+.booth[data-static] .booth__shade {
+  display: none;
+}
+
+.booth[data-static] .booth__film {
+  position: relative;
+  grid-row: 2;
+}
+
+@media (max-width: 760px) {
+  .booth {
+    height: calc(700svh + 45svh);
+  }
+
+}

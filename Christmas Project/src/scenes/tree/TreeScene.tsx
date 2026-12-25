@@ -1,21 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUp, ChevronDown, Copy, Download, Move, Redo2, RotateCcw, Sparkles, Trash2, Undo2, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
+import { ScrollHint } from '@/components/ScrollHint';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { breezeTiming, windMotion } from './lib/appearance';
 import { assets, byId, maskSrc, TREE_HEIGHT, TREE_WIDTH, treeSrc, type Asset } from './lib/assets';
-import { exportTree } from './lib/export';
-import { empty, load, make, save, surprise, type LightColor, type Ornament, type Scene } from './lib/model';
+import { hasSaved, load, make, save, starter, withFixedLook, type Ornament, type Scene } from './lib/model';
 import { Headline } from './components/Headline';
-import { Modal } from './components/Modal';
-import { SceneTuning } from './components/SceneTuning';
 import { TreeLights } from './components/TreeLights';
 import { WindFilter } from './components/WindFilter';
 import './tree.css';
+import { track } from '@/lib/track';
 
 type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; dy: number; x: number; y: number; moved: boolean };
-type Tab = Asset['category'] | 'lights';
+type Tab = Asset['category'];
 
 type Props = {
   /** The preloader has fully left. Continuous effects (wind) wait for this, so the sweep stays smooth. */
@@ -27,18 +26,32 @@ type Props = {
  * Behaviour is the original's; the store header, shop sections and in-page snow were removed.
  */
 export function TreeScene({ settled }: Props) {
-  const [history, setHistory] = useState<Scene[]>(() => [load()]);
+  const [history, setHistory] = useState<Scene[]>(() => [withFixedLook(load())]);
+  // A first visit (nothing saved): the tree is decorated to start with, once its branches are known.
+  const firstVisit = useRef(!hasSaved());
   const [index, setIndex] = useState(0);
   const scene = history[index];
   const [active, setActive] = useState<Asset | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // After the entrance (with the music's note): the ornaments are lit and the rest dims, so
+  // the handwritten note reads as the invitation. Gone after a few seconds, on a pick, or a scroll.
+  const [cue, setCue] = useState(false);
+  useEffect(() => {
+    if (!settled) return;
+    const show = window.setTimeout(() => setCue(true), 900);
+    const hide = window.setTimeout(() => setCue(false), 2900);
+    const scrolled = () => scrollY > 24 && setCue(false);
+    window.addEventListener('scroll', scrolled, { passive: true });
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+      window.removeEventListener('scroll', scrolled);
+    };
+  }, [settled]);
   const [tab, setTab] = useState<Tab>('baubles');
   const [drawer, setDrawer] = useState(true);
   const [message, setMessage] = useState('Pick a little magic. Make it yours.');
-  const [dialog, setDialog] = useState<'reset' | 'surprise' | null>(null);
-  const [saving, setSaving] = useState(false);
   const [ready, setReady] = useState(false);
-  const [auto, setAuto] = useState(false);
 
   const stage = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -71,7 +84,7 @@ export function TreeScene({ settled }: Props) {
     try {
       save(scene);
     } catch {
-      setMessage('Your browser cannot save locally. Use Save My Tree to keep a PNG.');
+      setMessage('Your browser cannot save locally, so your decorations will reset on reload.');
     }
   }, [scene]);
 
@@ -85,16 +98,28 @@ export function TreeScene({ settled }: Props) {
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(image, 0, 0);
       mask.current = ctx.getImageData(0, 0, TREE_WIDTH, TREE_HEIGHT).data;
+      if (firstVisit.current) {
+        firstVisit.current = false;
+        // Not an edit to undo: the tree simply starts this way.
+        setHistory((h) => (h.length === 1 && !h[0].ornaments.length ? [withFixedLook({ ...h[0], ornaments: starter(validAt) })] : h));
+      }
       setReady(true);
     };
     image.onerror = () => setMessage('Tree mask could not load. Please refresh to decorate.');
     image.src = maskSrc;
   }, []);
 
-  const valid = useCallback(
-    (x: number, y: number) => !!mask.current && x >= 0 && x < 1 && y >= 0 && y < 0.965 && mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120,
-    [],
-  );
+  const valid = useCallback((x: number, y: number) => validAt(x, y), []);
+  function validAt(x: number, y: number) {
+    return (
+      !!mask.current &&
+      x >= 0 &&
+      x < 1 &&
+      y >= 0 &&
+      y < 0.965 &&
+      mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120
+    );
+  }
 
   function showPreview(x: number, y: number) {
     const r = stage.current?.getBoundingClientRect();
@@ -127,10 +152,44 @@ export function TreeScene({ settled }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, valid]);
 
+  // Dragging straight from a shelf onto the tree: press an ornament, carry it over, let go on
+  // a branch. A press without moving is still a pick (then a click on the tree places it).
+  const shelfDrag = useRef<{ sx: number; sy: number; moved: boolean } | null>(null);
+  const placeAt = useRef<(clientX: number, clientY: number) => void>(() => {});
+  placeAt.current = (clientX, clientY) => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r) return;
+    const inside = clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+    if (inside && valid((clientX - r.left) / r.width, (clientY - r.top) / r.height))
+      place((clientX - r.left) / r.width, (clientY - r.top) / r.height);
+    else setActive(null);
+  };
+  function shelfDown(e: ReactPointerEvent<HTMLButtonElement>, a: Asset) {
+    if (e.button !== 0 || !ready) return;
+    choose(a);
+    const r = stage.current?.getBoundingClientRect();
+    if (r) keyPos.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    shelfDrag.current = { sx: e.clientX, sy: e.clientY, moved: false };
+    const move = (ev: PointerEvent) => {
+      const d = shelfDrag.current;
+      if (d && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 6) d.moved = true;
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      const d = shelfDrag.current;
+      shelfDrag.current = null;
+      if (d?.moved) placeAt.current(ev.clientX, ev.clientY);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
   function choose(a: Asset) {
     setActive(a);
     setSelected(null);
     keyPos.current = { x: 0.5, y: 0.45 };
+    setCue(false);
     setMessage(`${a.name} selected. Tap a branch, or use arrow keys and Enter.`);
     stage.current?.focus({ preventScroll: true });
   }
@@ -143,9 +202,8 @@ export function TreeScene({ settled }: Props) {
     }
     const o = make(active, x, y, Math.max(-1, ...scene.ornaments.map((o) => o.layer)) + 1);
     commit({ ...scene, ornaments: [...scene.ornaments, o] });
+    track('ornament_placed', { ornament: active.name });
     setActive(null);
-    setSelected(o.id);
-    setAuto(false);
     setMessage(scene.ornaments.length === 9 ? 'Looking magical already!' : `${active.name} placed. Beautiful choice.`);
   }
 
@@ -186,7 +244,6 @@ export function TreeScene({ settled }: Props) {
       if (e.key === 'Escape') {
         setActive(null);
         setSelected(null);
-        setDialog(null);
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
@@ -224,7 +281,17 @@ export function TreeScene({ settled }: Props) {
     e.stopPropagation();
     setSelected(o.id);
     const r = stage.current!.getBoundingClientRect();
-    drag.current = { o, el: e.currentTarget, sx: e.clientX, sy: e.clientY, dx: e.clientX - (r.left + o.x * r.width), dy: e.clientY - (r.top + o.y * r.height), x: o.x, y: o.y, moved: false };
+    drag.current = {
+      o,
+      el: e.currentTarget,
+      sx: e.clientX,
+      sy: e.clientY,
+      dx: e.clientX - (r.left + o.x * r.width),
+      dy: e.clientY - (r.top + o.y * r.height),
+      x: o.x,
+      y: o.y,
+      moved: false,
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
@@ -255,70 +322,26 @@ export function TreeScene({ settled }: Props) {
     drag.current = null;
   }
 
-  function runSurprise() {
-    setAuto(true);
-    commit({ ...surprise(valid), windStrength: scene.windStrength, brightness: scene.brightness, allowWindMotion: scene.allowWindMotion });
-    setSelected(null);
-    setActive(null);
-    setDialog(null);
-    setMessage('Looking magical already! A little surprise, just for you.');
-  }
-
-  function changeLight(light: LightColor) {
-    commit({ ...scene, light });
-  }
-
   function palette(category: Asset['category']) {
     return (
       <div className="palette">
         {assets
           .filter((a) => a.category === category)
           .map((a) => (
-            <button key={a.id} className={`asset ${active?.id === a.id ? 'active' : ''}`} aria-label={`Add ${a.name}`} title={a.name} onClick={() => choose(a)} disabled={!ready}>
+            <button
+              key={a.id}
+              className={`asset ${active?.id === a.id ? 'active' : ''}`}
+              aria-label={`Add ${a.name}`}
+              title={a.name}
+              onPointerDown={(e) => shelfDown(e, a)}
+              onClick={() => active?.id !== a.id && choose(a)}
+              disabled={!ready}
+            >
               <img src={a.src} alt="" draggable={false} />
               <span>{a.name}</span>
             </button>
           ))}
       </div>
-    );
-  }
-
-  function tuning() {
-    return (
-      <SceneTuning
-        scene={scene}
-        reduced={reduced}
-        onChange={(patch) => {
-          if ('windStrength' in patch || 'allowWindMotion' in patch) setSelected(null);
-          commit({ ...scene, ...patch });
-        }}
-      />
-    );
-  }
-
-  function lightControls() {
-    return (
-      <>
-        <div className="light-options">
-          {(['off', 'snow', 'gold', 'rainbow'] as const).map((v, i) => (
-            <button key={v} aria-pressed={scene.light === v} onClick={() => changeLight(v)}>
-              <span className={`bulb ${v}`} />
-              <span>
-                {['Off', 'Snow Glow', 'Golden Glow', 'Rainbow Magic'][i]}
-                <small>{['A natural beauty', 'Cool White', 'Warm White', 'Multicolor'][i]}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <label className="mode-label">
-          Lighting mode{' '}
-          <select aria-label="Lighting mode" value={scene.mode} onChange={(e) => commit({ ...scene, mode: e.target.value as Scene['mode'] })}>
-            <option value="steady">Steady</option>
-            <option value="twinkle">Twinkle</option>
-            <option value="wave">Slow Wave</option>
-          </select>
-        </label>
-      </>
     );
   }
 
@@ -334,6 +357,7 @@ export function TreeScene({ settled }: Props) {
   return (
     <div className="tree-scene" data-settled={settled}>
       <WindFilter enabled={windAllowed} strength={scene.windStrength} wind={wind} />
+      <ScrollHint active={settled} once />
 
       <main id="home">
         {/* Hidden until the preloader's timeline plays the entrance (see revealTreeScene). */}
@@ -344,15 +368,15 @@ export function TreeScene({ settled }: Props) {
           <Headline lines={site.tree.headline} />
         </section>
 
-        <section className="studio" aria-label="Christmas tree decorator">
+        <section className="studio" data-cue={cue || undefined} aria-label="Christmas tree decorator">
+          {/* Inside the studio (its own layer): over the tree, under the two shelves. */}
+          <div className="tree-cue" data-shown={cue || undefined} aria-hidden="true" onClick={() => setCue(false)} />
           <aside className="side left" data-reveal>
-            <span className="section-number">01 / THE SPARKLE</span>
-            <h2>Christmas Baubles</h2>
-            <p>A little sparkle goes a long way.</p>
             {palette('baubles')}
             <div className="handwritten">
-              a little sparkle,
-              <br />a lot of you <span>⤴</span>
+              add more sparkle
+              <br />
+              to the tree <span>⤴</span>
             </div>
           </aside>
 
@@ -376,7 +400,8 @@ export function TreeScene({ settled }: Props) {
                 if (active) {
                   const r = e.currentTarget.getBoundingClientRect();
                   place((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-                } else if (e.target === e.currentTarget || ['tree-image', 'tree-sway'].some((c) => (e.target as HTMLElement).classList.contains(c))) setSelected(null);
+                } else if (e.target === e.currentTarget || ['tree-image', 'tree-sway'].some((c) => (e.target as HTMLElement).classList.contains(c)))
+                  setSelected(null);
               }}
             >
               {/* Everything that bends with the wind. The stage itself never moves, so pointer
@@ -384,7 +409,7 @@ export function TreeScene({ settled }: Props) {
               <div className="tree-sway">
                 <img className="tree-image" src={treeSrc} alt="Lush green Christmas fir tree" draggable={false} />
                 <TreeLights scene={scene} />
-                {scene.ornaments.map((o, i) => {
+                {scene.ornaments.map((o) => {
                   const a = byId[o.assetId];
                   const origin = `${o.anchor.x * 100}% ${o.anchor.y * 100}%`;
                   return (
@@ -405,17 +430,14 @@ export function TreeScene({ settled }: Props) {
                       onPointerUp={() => dragEnd()}
                       onPointerCancel={() => dragEnd(true)}
                       onClick={(e) => {
-                        if (!active) {
-                          e.stopPropagation();
-                          setSelected(o.id);
-                        }
+                        if (!active) e.stopPropagation();
                       }}
                     >
                       <span className="ornament-breeze" style={{ ...breezeTiming(o.id), transformOrigin: origin } as CSSProperties}>
                         <motion.img
                           initial={reduced ? false : { rotate: -9, scale: 0.8, opacity: 0 }}
                           animate={{ rotate: [-9, 5, -2, 0], scale: 1, opacity: 1 }}
-                          transition={{ duration: reduced ? 0 : 0.6, delay: auto && !reduced ? i * 0.07 : 0 }}
+                          transition={{ duration: reduced ? 0 : 0.6, delay: 0 }}
                           style={{ transformOrigin: origin }}
                           src={a.src}
                           alt=""
@@ -427,25 +449,14 @@ export function TreeScene({ settled }: Props) {
                 })}
               </div>
             </div>
-            <div className="tree-caption" data-reveal>
-              <span className="live-dot" />
-              {scene.ornaments.length} ornament{scene.ornaments.length !== 1 ? 's' : ''} placed
-              <span className="caption-divider">/</span>made with a little imagination
-            </div>
           </div>
 
           <aside className="side right" data-reveal>
-            <span className="section-number">02 / THE WONDER</span>
-            <h2>Magical Ornaments</h2>
-            <p>Find your favorite little treasures.</p>
             {palette('ornaments')}
-            <button aria-label="Surprise Me" className="magic-button" disabled={!ready} onClick={() => (scene.ornaments.length ? setDialog('surprise') : runSurprise())}>
-              <Sparkles size={16} /> Surprise Me <span>↗</span>
-            </button>
-            <small className="surprise-note">Let a little magic take the lead.</small>
           </aside>
         </section>
 
+        {/* Read out to screen readers; not shown (the scene keeps its words to the handwritten note). */}
         <div className="status" role="status" aria-label="Decoration status" aria-live="polite">
           {message}
           {active && (
@@ -454,119 +465,11 @@ export function TreeScene({ settled }: Props) {
             </button>
           )}
         </div>
-
-        {chosen && (
-          <div className="editing" role="toolbar" aria-label="Edit selected ornament">
-            <span>{byId[chosen.assetId].name}</span>
-            <button
-              title="Move using arrow keys"
-              aria-label="Move ornament"
-              onClick={() => {
-                stage.current?.focus();
-                setMessage('Use arrow keys to move your selected ornament. Or drag it to a branch.');
-              }}
-            >
-              <Move size={16} />
-            </button>
-            <label>
-              Rotate
-              <input
-                aria-label="Ornament rotation"
-                type="range"
-                min={-byId[chosen.assetId].rotationLimit}
-                max={byId[chosen.assetId].rotationLimit}
-                value={chosen.rotation}
-                onChange={(e) => update({ rotation: +e.target.value })}
-              />
-            </label>
-            <label>
-              Size
-              <input aria-label="Ornament size" type="range" min=".5" max="1.8" step=".05" value={chosen.scale} onChange={(e) => update({ scale: +e.target.value })} />
-            </label>
-            <button
-              aria-label="Duplicate ornament"
-              title="Duplicate"
-              onClick={() => {
-                const nudged = valid(chosen.x + 0.025, chosen.y + 0.015);
-                const o = { ...chosen, id: crypto.randomUUID(), x: nudged ? chosen.x + 0.025 : chosen.x, y: nudged ? chosen.y + 0.015 : chosen.y, layer: Math.max(...scene.ornaments.map((o) => o.layer)) + 1 };
-                commit({ ...scene, ornaments: [...scene.ornaments, o] });
-                setSelected(o.id);
-              }}
-            >
-              <Copy size={16} />
-            </button>
-            <button aria-label="Bring Forward" title="Bring Forward" onClick={() => update({ layer: Math.max(...scene.ornaments.map((o) => o.layer)) + 1 })}>
-              <ArrowUp size={16} />
-            </button>
-            <button
-              aria-label="Send Backward"
-              title="Send Backward"
-              onClick={() => {
-                const order = [...scene.ornaments].sort((a, b) => a.layer - b.layer).filter((o) => o.id !== chosen.id);
-                commit({ ...scene, ornaments: [chosen, ...order].map((o, i) => ({ ...o, layer: i })) });
-              }}
-            >
-              <ArrowDown size={16} />
-            </button>
-            <button aria-label="Remove ornament" title="Remove" onClick={remove}>
-              <Trash2 size={16} />
-            </button>
-            <button aria-label="Close editing toolbar" onClick={() => setSelected(null)}>
-              <X size={16} />
-            </button>
-          </div>
-        )}
-
-        <section className="light-bar" data-reveal>
-          <div>
-            <h2>Light Up Your Tree</h2>
-            <p>Choose a little extra magic.</p>
-          </div>
-          {lightControls()}
-          <button className="magic-switch" onClick={() => changeLight(scene.light === 'off' ? 'gold' : 'off')}>
-            <Sparkles size={15} />
-            {scene.light === 'off' ? 'Turn On the Magic' : 'Turn Off the Magic'}
-          </button>
-        </section>
-
-        <div className="desktop-tuning">{tuning()}</div>
-
-        <div className="actions">
-          <div>
-            <button onClick={undo} disabled={!index}>
-              <Undo2 size={15} /> Undo
-            </button>
-            <button onClick={redo} disabled={index === history.length - 1}>
-              <Redo2 size={15} /> Redo
-            </button>
-            <span />
-            <button onClick={() => (scene.ornaments.length || scene.light !== 'off' ? setDialog('reset') : setMessage('A fresh tree is ready for you.'))}>
-              <RotateCcw size={14} /> Start Over
-            </button>
-          </div>
-          <button
-            disabled={saving}
-            onClick={async () => {
-              setSaving(true);
-              try {
-                await exportTree(scene);
-                setMessage('Your Christmas tree is ready — PNG downloaded.');
-              } catch {
-                setMessage('We could not export your tree. Please try again.');
-              } finally {
-                setSaving(false);
-              }
-            }}
-          >
-            <Download size={16} />
-            {saving ? 'Saving your magic…' : 'Save My Tree'}
-          </button>
-        </div>
       </main>
 
       <section className={`mobile-drawer ${drawer ? 'expanded' : ''}`} aria-label="Decoration drawer">
         <div className="drawer-tabs">
-          {(['baubles', 'ornaments', 'lights'] as const).map((t) => (
+          {(['baubles', 'ornaments'] as const).map((t) => (
             <button
               aria-pressed={tab === t}
               key={t}
@@ -582,54 +485,19 @@ export function TreeScene({ settled }: Props) {
             <ChevronDown size={17} style={{ transform: drawer ? '' : 'rotate(180deg)' }} />
           </button>
         </div>
-        {drawer && (
-          <div className="drawer-content">
-            {tab === 'lights' ? (
-              <>
-                {lightControls()}
-                {tuning()}
-              </>
-            ) : (
-              palette(tab)
-            )}
-          </div>
-        )}
-        <button className="mobile-surprise" onClick={() => (scene.ornaments.length ? setDialog('surprise') : runSurprise())} disabled={!ready}>
-          <Sparkles size={13} /> Surprise Me
-        </button>
+        {drawer && <div className="drawer-content">{palette(tab)}</div>}
       </section>
 
       {active && (
-        <div ref={preview} className="floating" aria-hidden="true" style={{ transform: `translate(${-active.anchor.x * 100}%,${-active.anchor.y * 100}%)` }}>
+        <div
+          ref={preview}
+          className="floating"
+          aria-hidden="true"
+          style={{ transform: `translate(${-active.anchor.x * 100}%,${-active.anchor.y * 100}%)` }}
+        >
           <img src={active.src} alt="" />
           <span>+</span>
         </div>
-      )}
-
-      {dialog && (
-        <Modal close={() => setDialog(null)}>
-          <span className="eyebrow">A LITTLE CHRISTMAS MAGIC</span>
-          <h2>{dialog === 'reset' ? 'A fresh little start?' : 'A little Christmas surprise?'}</h2>
-          <p>{dialog === 'reset' ? 'Remove all decorations and create a brand-new Christmas tree.' : 'Replace your decorations with a beautifully balanced surprise tree.'}</p>
-          <div className="dialog-actions">
-            <button onClick={() => setDialog(null)}>Keep Decorating</button>
-            <button
-              className="primary"
-              onClick={() => {
-                if (dialog === 'surprise') runSurprise();
-                else {
-                  commit(empty());
-                  setDialog(null);
-                  setSelected(null);
-                  setActive(null);
-                  setMessage('A fresh tree. A whole new little world.');
-                }
-              }}
-            >
-              {dialog === 'reset' ? 'Start Over' : 'Surprise Me'}
-            </button>
-          </div>
-        </Modal>
       )}
     </div>
   );

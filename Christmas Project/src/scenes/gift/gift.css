@@ -1,0 +1,700 @@
+/*
+ * Scene 3: the gift. The stage stays pinned; the colour sweep from the booth uncovers it.
+ * Laptop screens only (the visitor is asked to open it on a laptop).
+ */
+.gift {
+  position: relative;
+  /* Below the booth (z-scene): tucked under its last screen, it is already painted when
+     the sweep starts, and uncovered by it. */
+  z-index: 1;
+  /* One screen, and a little scroll to spare after the sweep. */
+  height: calc(100svh + 60svh);
+
+  --w: 420px; /* the box at full size (opening.ts W) */
+  --h: calc(var(--w) / 2);
+  --rim: calc(var(--w) * 0.14);
+  --lw: calc(var(--w) * 1.03);
+}
+
+/* With the sweep: tucked under the booth's last screen. */
+.gift[data-sweep] {
+  margin-top: -100svh;
+}
+
+/* Opened, or on one of its screens: above everything else on the page. */
+.gift:not([data-view='room']) {
+  z-index: calc(var(--z-sweep) + 2);
+}
+
+.gift__pin {
+  /* The tree (its art is 0.837 as wide as tall) and the gift at its foot. */
+  --tree-h: 84vh;
+  --tree-w: calc(var(--tree-h) * 0.837);
+  /* Beside the tree and a step behind it: its near corner tucked behind the lowest branches. */
+  --box-x: calc(1.5vw + var(--tree-w) * 1.02);
+  --box-y: calc(100% - 15vh);
+  --room-scale: 0.5;
+
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 100svh;
+  overflow: hidden;
+  background: #1c0306 url('/assets/gift/room.jpg') 62% 50% / cover no-repeat;
+}
+
+/* A screen is fully up over it: not drawn at all (its blur and 3D would cost every frame). */
+.gift[data-settled] .gift__pin {
+  visibility: hidden;
+}
+
+/* Peeling away to a screen: above the sweep's panels (which are above the screen). */
+.gift__pin[data-sweep-sheet] {
+  z-index: calc(var(--z-sweep) + 1);
+}
+
+/* ---- The room ---------------------------------------------------------------- */
+
+.gift__room {
+  position: absolute;
+  inset: 0;
+}
+
+.gift__tree {
+  position: absolute;
+  left: 1.5vw;
+  bottom: 6.5vh;
+  height: 84vh;
+  z-index: 1;
+  /* The gift sits partly behind it: clicks go through the branches to the gift. */
+  pointer-events: none;
+}
+
+/* Where the gift sits on the floor: a tight dark contact, and a softer shadow cast
+   away from the tree's lights, onto the boards. */
+.gift__floor-shadow {
+  position: absolute;
+  /* Behind the tree with the gift (the tree's z 1). */
+  z-index: 0;
+  left: calc(var(--box-x) - 192px);
+  top: calc(var(--box-y) + 16px);
+  width: 445px;
+  height: 64px;
+  transition: opacity 0.4s, scale 0.4s;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(8 1 2 / 0.95), rgb(8 1 2 / 0.75) 60%, rgb(8 1 2 / 0)),
+    radial-gradient(60% 80% at 74% 62%, rgb(8 1 2 / 0.6), rgb(8 1 2 / 0));
+  filter: blur(4px);
+}
+
+/* Where the tree stands on the floor (the tree art has no trunk to stand on). */
+.gift__tree-shadow {
+  position: absolute;
+  left: calc(1.5vw + 84vh * 0.837 * 0.12);
+  bottom: 4.5vh;
+  width: calc(84vh * 0.837 * 0.76);
+  height: 7vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(18 2 5 / 0.75), rgb(18 2 5 / 0));
+}
+
+.gift__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  visibility: hidden;
+  opacity: 0;
+  background: rgb(22 2 7 / 0.55);
+  backdrop-filter: blur(12px) saturate(0.9);
+}
+
+.gift__intro {
+  position: absolute;
+  z-index: 3;
+  top: 12vh;
+  left: 46%;
+  width: min(26vw, 360px);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.gift__eyebrow {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--color-gold);
+}
+
+.gift__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.5vw, 38px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.15;
+  color: var(--color-ivory);
+  text-shadow: 0 2px 18px rgb(20 2 6 / 0.55);
+}
+
+/* Opened: a way to put it all back, top right, its arrow pointing back toward the tree. */
+.gift__close {
+  position: absolute;
+  z-index: 5;
+  /* Under the music switch, which sits in the top right. */
+  top: 78px;
+  right: 44px;
+  font-size: 24px;
+}
+
+/* ---- The box (see GiftBox.tsx) --------------------------------------------------- */
+
+/* Beside the tree, behind its lowest branches. opening.ts moves it to the middle (in front). */
+.giftbox-anchor {
+  position: absolute;
+  z-index: 0;
+  left: var(--box-x);
+  top: var(--box-y);
+  width: var(--w);
+  height: var(--w);
+  margin: calc(var(--w) / -2) 0 0 calc(var(--w) / -2);
+  /* Far and low, as the room was photographed (opening.ts P_ROOM, P_OPEN). */
+  perspective: 2600px;
+  transform: scale(var(--room-scale));
+  /* The room's light on it: 1 under the tree, 0 once open (opening.ts). */
+  --warm: 1;
+  transition: translate 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Opening, open: in front of the tree and the blurred room. */
+.gift:not([data-view='room']) .giftbox-anchor {
+  z-index: 4;
+}
+
+/* Hover, under the tree: the gift lifts a little off the floor and its lid rises a touch,
+   as if it could be opened; its shadow tightens and fades. */
+.gift[data-view='room'] {
+  .giftbox-anchor:has(.giftbox__hit:hover) {
+    translate: 0 -7px;
+  }
+
+  .giftbox__lid {
+    transition: translate 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .giftbox-anchor:has(.giftbox__hit:hover) .giftbox__lid {
+    translate: 0 0 14px;
+  }
+
+  .gift__pin:has(.giftbox__hit:hover) .gift__floor-shadow {
+    opacity: 0.7;
+    scale: 0.93;
+  }
+}
+
+/* ---- Arriving: a spotlight on the gift, and a cue to click it -------------------------- */
+
+/* The room dims around the gift (a soft pool of light stays on it). */
+.gift__spot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(var(--box-x) + 28px) calc(var(--box-y) - 20px), transparent 0, transparent 135px, rgb(16 2 6 / 0.66) 300px, rgb(16 2 6 / 0.78));
+  opacity: 0;
+  transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Up and to the right of the gift, handwritten, its arrow curling down to it. */
+.gift__cue {
+  position: absolute;
+  z-index: 5;
+  left: calc(var(--box-x) + 150px);
+  top: calc(var(--box-y) - 215px);
+  font-size: 30px;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1), translate 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+
+  .hand-note__arrow {
+    width: 74px;
+    height: 60px;
+    margin-top: 70px;
+  }
+}
+
+.gift[data-cue] .gift__spot {
+  opacity: 1;
+}
+
+.gift[data-cue] .gift__cue {
+  translate: 0 0;
+  pointer-events: auto;
+  animation: gift-cue 2.8s ease-in-out 0.9s infinite;
+}
+
+/* A slow breath, as the old note had. */
+@keyframes gift-cue {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* While the visitor is on the gift, the room lightens back a little (they've found it). */
+.gift[data-cue] .gift__pin:has(.giftbox__hit:hover) .gift__spot {
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift[data-cue] .gift__cue {
+    animation: none;
+  }
+}
+
+.giftbox-tilt,
+.giftbox,
+.giftbox__lid {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.giftbox-tilt {
+  transform: rotateX(71deg);
+}
+
+.giftbox {
+  transform: rotate(-24deg);
+}
+
+.giftbox__face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+/* Darker toward the floor, where little light reaches. */
+.giftbox__side::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: var(--warm);
+  background: linear-gradient(to bottom, rgb(30 12 6 / 0) 40%, rgb(30 12 6 / 0.55) 92%, rgb(20 6 4 / 0.8));
+}
+
+/* The room's warm, dim light, strongest on the side away from the tree's lights. */
+.giftbox__side::after,
+.giftbox__rim::after,
+.giftbox__top::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--warm);
+  background: linear-gradient(100deg, rgb(255 196 130 / 0.14), rgb(78 46 24 / 0.36) 62%, rgb(40 20 12 / 0.55));
+}
+
+.giftbox__top::after {
+  background: radial-gradient(120% 110% at 18% 40%, rgb(255 200 136 / 0.18), rgb(78 46 24 / 0.3) 66%, rgb(40 20 12 / 0.46));
+}
+
+.giftbox__shadow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 18%;
+  background: radial-gradient(closest-side, rgb(16 2 5 / 0.7), rgb(16 2 5 / 0.35) 60%, rgb(16 2 5 / 0));
+  transform: translateZ(-1px);
+}
+
+.giftbox__side,
+.giftbox__rim {
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  top: calc((var(--w) - var(--h)) / 2);
+  background: url('/assets/gift/side.jpg') center / 100% 100%;
+}
+
+/* Light falls from the upper left: the far sides are a little darker. */
+.giftbox__side[data-side='front'] { transform: translate3d(0, calc(var(--w) / 2), calc(var(--h) / 2)) rotateX(-90deg); filter: brightness(0.86); }
+.giftbox__side[data-side='right'] { transform: translate3d(calc(var(--w) / 2), 0, calc(var(--h) / 2)) rotateY(90deg) rotateZ(-90deg); filter: brightness(0.74); }
+.giftbox__side[data-side='back'] { transform: translate3d(0, calc(var(--w) / -2), calc(var(--h) / 2)) rotateX(90deg) rotateZ(180deg); }
+.giftbox__side[data-side='left'] { transform: translate3d(calc(var(--w) / -2), 0, calc(var(--h) / 2)) rotateY(-90deg) rotateZ(90deg); }
+
+.giftbox__inside {
+  inset: 0;
+  background: url('/assets/gift/inside.jpg') center / cover;
+  transform: translateZ(calc(var(--h) - 1px));
+}
+
+/* The lid: a little larger than the box, its rim over the top of the sides. */
+.giftbox__top {
+  left: calc((var(--w) - var(--lw)) / 2);
+  top: calc((var(--w) - var(--lw)) / 2);
+  width: var(--lw);
+  height: var(--lw);
+  background: url('/assets/gift/lid.jpg') center / cover;
+  transform: translateZ(calc(var(--h) + 2px));
+}
+
+.giftbox__rim {
+  left: calc((var(--w) - var(--lw)) / 2);
+  width: var(--lw);
+  height: var(--rim);
+  top: calc((var(--w) - var(--rim)) / 2);
+  background-size: 100% auto;
+  background-position: center top;
+}
+
+.giftbox__rim[data-side='front'] { transform: translate3d(0, calc(var(--lw) / 2), calc(var(--h) + 2px - var(--rim) / 2)) rotateX(-90deg); filter: brightness(0.9); }
+.giftbox__rim[data-side='right'] { transform: translate3d(calc(var(--lw) / 2), 0, calc(var(--h) + 2px - var(--rim) / 2)) rotateY(90deg) rotateZ(-90deg); filter: brightness(0.78); }
+.giftbox__rim[data-side='back'] { transform: translate3d(0, calc(var(--lw) / -2), calc(var(--h) + 2px - var(--rim) / 2)) rotateX(90deg) rotateZ(180deg); }
+.giftbox__rim[data-side='left'] { transform: translate3d(calc(var(--lw) / -2), 0, calc(var(--h) + 2px - var(--rim) / 2)) rotateY(-90deg) rotateZ(90deg); }
+
+.giftbox__bow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * 0.7);
+  transform: translate3d(-50%, -53%, calc(var(--h) + 5px));
+  transform-style: preserve-3d;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Under the tree the bow is turned up a little toward the room's low camera, so it keeps
+   its volume (flat on the lid it would be a sliver); it lies down as the view turns. */
+.giftbox__bow img {
+  display: block;
+  width: 100%;
+  transform: rotateX(-34deg);
+  transform-origin: 50% 62%;
+  filter: drop-shadow(0 8px 7px rgb(46 4 12 / 0.38));
+}
+
+.giftbox__hit {
+  position: absolute;
+  inset: -8%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.gift:not([data-view='room']) .giftbox__hit {
+  pointer-events: none;
+}
+
+/* ---- What is inside --------------------------------------------------------------- */
+
+.gift-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.gift-item:disabled {
+  cursor: default;
+}
+
+.gift-item__body {
+  position: relative;
+  display: block;
+  transition: transform 0.45s var(--ease-out);
+}
+
+[data-open] .gift-item:not(:disabled):hover .gift-item__body {
+  transform: translateY(-8px) scale(1.03);
+}
+
+/* Its note to its right, the arrow pointing back at it. */
+.gift-item__label {
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 26px;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+[data-open] .gift-item__label {
+  opacity: 0.92;
+}
+
+/* Under the note: what clicking does, smaller and quieter. */
+.gift-item__action {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.66em;
+  opacity: 0.72;
+  transition: opacity 0.3s;
+}
+
+[data-open] .gift-item:not(:disabled):hover .gift-item__action {
+  opacity: 1;
+}
+
+[data-focused] .gift-item__label {
+  opacity: 0;
+}
+
+/* With the bouquet forward, the box (and its lid) goes out of focus like the other things. */
+.giftbox__face,
+.giftbox__bow,
+.giftbox__shadow {
+  transition: filter 0.85s var(--ease-out);
+}
+
+[data-focused] :is(.giftbox__face, .giftbox__bow) {
+  filter: brightness(0.42) blur(5px);
+}
+
+[data-focused] .giftbox__shadow {
+  filter: blur(6px);
+  opacity: 0.5;
+}
+
+.gift-book {
+  display: block;
+  width: 226px;
+  aspect-ratio: 1;
+  border-radius: 3px 6px 6px 3px;
+  overflow: hidden;
+  box-shadow:
+    3px 3px 0 #efe3cd,
+    6px 6px 0 #e4d5ba,
+    10px 16px 30px rgb(16 2 5 / 0.55);
+}
+
+.gift-book img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gift-bouquet {
+  display: block;
+  width: 236px;
+  filter: drop-shadow(10px 18px 22px rgb(16 2 5 / 0.5));
+  user-select: none;
+}
+
+.gift-envelope {
+  /* The letter screen's envelope is 760 x 440 (EnvelopeLetter dimensions.ts). */
+  --u: calc(290px / 760);
+  position: relative;
+  display: block;
+  width: 290px;
+  aspect-ratio: 760 / 440;
+  border-radius: 2px;
+  background: #e4ddca;
+  box-shadow: 0 1px 1px rgb(85 75 56 / 0.15), 8px 14px 24px rgb(16 2 5 / 0.45);
+}
+
+.gift-envelope__part {
+  position: absolute;
+  inset: 0;
+}
+
+/* The paper's grain, as on the letter screen's envelope. */
+.gift-envelope__part::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/letter/paper.jpg') 0 0 / 111% auto no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+.gift-envelope__left {
+  clip-path: polygon(0 0, 55% 60%, 0 100%);
+  background: linear-gradient(100deg, #e9e4d7, #ece7da);
+}
+
+.gift-envelope__right {
+  clip-path: polygon(100% 0, 45% 60%, 100% 100%);
+  background: linear-gradient(260deg, #f1ece0, #ece7db);
+}
+
+.gift-envelope__pocket {
+  clip-path: polygon(0 100%, 0 99%, 45.4% 49.5%, 47% 48%, 49% 47.2%, 51% 47.2%, 53% 48%, 54.6% 49.5%, 100% 99%, 100% 100%);
+  background: #f1ecdf;
+}
+
+.gift-envelope__flap {
+  bottom: auto;
+  height: calc(275 / 440 * 100%);
+  clip-path: polygon(0 0, 100% 0, 53% 96%, 51% 98.3%, 49% 98.3%, 47% 96%);
+  background: #f4f0e5;
+  filter: drop-shadow(0 1px 1px rgb(113 98 69 / 0.2));
+}
+
+.gift-envelope__emboss {
+  position: absolute;
+  left: 50%;
+  top: calc(79 / 275 * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: italic 400 calc(46px * 290 / 760) / 1 var(--font-serif);
+  color: #ece6d8;
+  text-shadow: -0.4px -0.5px 0 #fffef8, 0.5px 0.6px 0.4px rgb(142 128 102 / 0.6);
+}
+
+/* The burgundy ribbon (the letter screen's satin ribbon, at rest): down, across, and its knot. */
+.gift-envelope__ribbon {
+  position: absolute;
+  z-index: 1;
+  background: linear-gradient(90deg, #4c0a16, #741a2a 45%, #85293a 55%, #5a0f1d);
+  box-shadow: 0 1px 2px rgb(40 4 10 / 0.35);
+}
+
+.gift-envelope__ribbon--down {
+  left: 26%;
+  top: 0;
+  bottom: 0;
+  width: calc(20px * 290 / 760);
+}
+
+.gift-envelope__ribbon--across {
+  left: 0;
+  right: 0;
+  top: 56%;
+  height: calc(20px * 290 / 760);
+  background: linear-gradient(180deg, #4c0a16, #741a2a 45%, #85293a 55%, #5a0f1d);
+}
+
+.gift-envelope__knot {
+  position: absolute;
+  z-index: 2;
+  left: calc(26% + 10px * 290 / 760);
+  top: calc(56% + 10px * 290 / 760);
+  width: 64px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  background: url('/assets/gift/bow.webp') center / contain no-repeat;
+  filter: drop-shadow(1px 3px 3px rgb(40 4 10 / 0.4));
+}
+
+/* ---- The screens the gift opens --------------------------------------------------- */
+
+.gift-screen {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sweep) - 1);
+  /* The gift room, out of focus (blurred ahead of time: a live blur this size costs frames),
+     darkened toward the edges so the book or the letter is what holds the eye. */
+  background:
+    radial-gradient(ellipse 70% 75% at 50% 50%, rgb(20 2 6 / 0.25), rgb(14 1 4 / 0.72)),
+    #1c0306 url('/assets/gift/room-blur.jpg') 62% 50% / cover no-repeat;
+}
+
+.gift-screen[data-kind='photos'] {
+  display: grid;
+  place-items: center;
+}
+
+/* Peeling away back to the gift: above the sweep's panels. */
+.gift-screen[data-sweep-sheet] {
+  z-index: calc(var(--z-sweep) + 1);
+}
+
+.gift-screen__back {
+  position: absolute;
+  z-index: 20;
+  top: 34px;
+  left: 44px;
+  font-size: 24px;
+}
+
+.gift-screen__book {
+  padding-top: 40px;
+}
+
+/* The letter's own scroll (EnvelopeLetter's sequence follows it). */
+.gift-screen__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.gift-screen__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* The envelope on the screen's red, as the gift sits in the room: the table is the screen. */
+.gift-screen .gift-letter.li-opening {
+  --li-stage-center: rgb(0 0 0 / 0);
+  --li-stage-edge: rgb(0 0 0 / 0);
+  --li-emboss-font: var(--font-serif);
+  background: none;
+}
+
+/* Held to the screen rather than sticky inside the scroll box: Chrome repaints a sticky
+   stage on every scroll step of a nested scroller, which cost a frame in five. */
+.gift-screen .gift-letter .li-stage {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  /* No shade of its own: the screen's backdrop already has it, and a second one fading in
+     with the letter made the background flicker darker as it opened. */
+  background: none;
+}
+
+/* Its handwritten "scroll slowly" prompt is replaced by the shared scroll cue (GiftScreen). */
+.gift-screen .gift-letter .li-scroll-cue {
+  display: none;
+}
+
+/* The stage's paper grain is for a plain backdrop; over the room it is a grey veil that
+   arrived with the letter. */
+.gift-screen .gift-letter .li-stage::after {
+  display: none;
+}
+
+.gift-screen .gift-letter .li-table-shadow {
+  background: rgb(26 2 6 / 0.55);
+}
+
+/* It appears once set up (EnvelopeLetter sets data-li-ready). */
+.gift-screen .gift-letter[data-li-ready='true'] .li-stage {
+  animation: gift-letter-in 0.7s var(--ease-out) both;
+}
+
+@keyframes gift-letter-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Its prompts in the handwriting of the rest of the gift. */
+.gift-screen .gift-letter .li-stage-footer,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+  left: 44px;
+  right: 44px;
+  font: italic 22px/1.2 var(--font-serif);
+  color: #eac796;
+}
+
+.gift-screen .gift-letter .li-stage-footer button,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer button {
+  font: inherit;
+  font-size: 22px;
+  border-bottom-color: rgb(234 199 150 / 0.45);
+}
+
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-cue-line {
+  background: rgb(234 199 150 / 0.3);
+}
+
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-cue-line i {
+  background: #eac796;
+}
+

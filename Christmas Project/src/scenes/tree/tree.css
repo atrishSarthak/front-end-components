@@ -7,30 +7,37 @@
    while the mobile drawer and the ornament being placed rise above the near snow. */
 .tree-scene {
   position: relative;
+  min-height: 100svh;
+
+  /* The room the tree stands in (the gift scene's room, from the front), under the far snow. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Over the page's backdrop, under the far snow (z 1) and the scene (z 2). */
+    z-index: 0;
+    background: #3a0710 url('/assets/tree/room.jpg') 50% 100% / cover no-repeat;
+  }
 
   main {
     position: relative;
     z-index: var(--z-scene);
   }
-
   /* Entrance start states; revealTreeScene() animates them in (as the sticker
      experiment's hero: nothing on the page moves until the timeline brings it in). */
   [data-reveal] {
     opacity: 0;
     transform: translateY(12px);
   }
-
   .tree-column[data-rise] {
     transform: translateY(14vh);
   }
-
   /* Twinkling bulbs repaint their glow every frame: hold them still until the entrance
      has landed. !important because the .twinkle / .wave rules below use the animation
      shorthand, which would otherwise reset the play state to running. */
   &[data-settled='false'] .light-dot {
     animation-play-state: paused !important;
   }
-
   .primary {
     padding: 14px 21px;
     background: #f5e7d0;
@@ -42,7 +49,6 @@
     font-size: 11px;
     border-radius: 2px;
   }
-
   button, a, input, select {
     -webkit-tap-highlight-color:transparent;
   }
@@ -107,7 +113,7 @@
     font:400 24px/1.25 var(--font-serif);
     margin:12px 0 9px;
   }
-  .side>p, .light-bar p {
+  .side>p {
     font-size:10px;
     color:#ddbabd;
     margin:0 0 15px;
@@ -156,12 +162,50 @@
   .asset.active {
     outline:1px solid #e3c18877;
   }
+  /* The ornaments' cue: everything but the two shelves of ornaments dims for a moment. */
+  .tree-cue {
+    position:fixed;
+    inset:0;
+    /* Over the tree's stage (z 1), under the shelves. */
+    z-index:2;
+    background:rgb(18 2 6 / 0.62);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.8s var(--ease-out, ease);
+  }
+  .tree-cue[data-shown] {
+    opacity:1;
+    pointer-events:auto;
+  }
+  .studio[data-cue] .side {
+    position:relative;
+    z-index:3;
+  }
+  .studio[data-cue] .handwritten {
+    opacity:1;
+    color:#f6dcae;
+    animation:tree-cue-note 2.4s ease-in-out infinite;
+  }
+  .studio[data-cue] .asset img {
+    filter:drop-shadow(0 0 8px rgb(255 214 150 / 0.45));
+  }
+  /* The headline is outside the studio's layer: dimmed on its own, in step. */
+  main .intro {
+    transition:filter .8s var(--ease-out, ease);
+  }
+  main:has(.studio[data-cue]) .intro {
+    filter:brightness(.38);
+  }
+  @keyframes tree-cue-note {
+    50% { translate:0 -3px; }
+  }
   .handwritten {
     font:italic 20px/1.2 var(--font-serif);
     color:#eac796;
     transform:rotate(-8deg);
     padding:17px 0 0 32px;
     opacity:.8;
+    transition:opacity .5s, color .5s;
   }
   .handwritten span {
     font-size:36px;
@@ -211,6 +255,18 @@
   }
   .light-dot {
     transition:color 1s;
+  }
+  /* A glint winks in and is gone. */
+  .sparkle {
+    fill: #fff6dc;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: sparkle 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px #ffe3a0);
+  }
+  &[data-settled='false'] .sparkle {
+    animation-play-state: paused !important;
   }
   .twinkle .light-dot {
     animation:twinkle 3.6s ease-in-out infinite;
@@ -266,28 +322,13 @@
     opacity:.4;
     margin:0 4px;
   }
-  .magic-button {
-    border:1px solid #e5b68b50;
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:9px;
-    padding:13px;
-    margin-top:25px;
-    font-size:11px;
-  }
-  .magic-button span {
-    margin-left:25px;
-  }
-  .surprise-note {
-    display:block;
-    text-align:center;
-    font-size:9px;
-    color:#d1a4a8;
-    margin:10px 0;
-  }
   .status {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
     text-align:center;
     min-height:32px;
     font-size:10px;
@@ -304,49 +345,6 @@
     align-items:center;
     border-bottom:1px solid #e9caa366;
     padding:2px;
-  }
-  .light-bar {
-    border-top:1px solid #ebc9a72a;
-    border-bottom:1px solid #ebc9a72a;
-    margin:5px auto 0;
-    max-width:1050px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:17px;
-    padding:17px 0;
-  }
-  .light-bar h2 {
-    font-size:19px;
-    margin:0 0 6px;
-  }
-  .light-bar p {
-    margin:0;
-    font-size:9px;
-  }
-  .light-options {
-    display:flex;
-    gap:18px;
-  }
-  .light-options button {
-    display:flex;
-    align-items:center;
-    gap:9px;
-    font-size:10px;
-    text-align:left;
-    padding:8px;
-    border:1px solid transparent;
-    border-radius:4px;
-  }
-  .light-options button[aria-pressed=true] {
-    border-color:#e5bd8055;
-    background:var(--color-ivory)08;
-  }
-  .light-options small {
-    display:block;
-    font-size:8px;
-    color:#cfa5a9;
-    margin-top:4px;
   }
   .bulb {
     height:10px;
@@ -392,36 +390,6 @@
     font:inherit;
     font-size:10px;
     border-radius:3px;
-  }
-  .magic-switch {
-    font-size:9px;
-    display:flex;
-    align-items:center;
-    gap:6px;
-    color:#efd09b;
-  }
-  .actions {
-    max-width:1050px;
-    margin:13px auto 0;
-    display:flex;
-    justify-content:space-between;
-    font-size:10px;
-  }
-  .actions>div {
-    display:flex;
-    align-items:center;
-    gap:17px;
-  }
-  .actions button {
-    display:flex;
-    gap:6px;
-    align-items:center;
-    padding:5px 0;
-  }
-  .actions>div>span {
-    height:12px;
-    width:1px;
-    background:#e7bf962d;
   }
   .floating {
     position:fixed;
@@ -550,16 +518,6 @@
       grid-template-columns:195px minmax(0,1fr) 195px;
       gap:25px;
     }
-    .light-bar, .actions {
-      margin-left:5%;
-      margin-right:5%;
-    }
-    .light-options {
-      gap:5px;
-    }
-    .magic-switch {
-      max-width:95px;
-    }
     .side h2 {
       font-size:21px;
     }
@@ -571,12 +529,6 @@
     }
     .handwritten {
       font-size:17px;
-    }
-    .light-bar {
-      gap:10px;
-    }
-    .light-bar h2 {
-      font-size:16px;
     }
   }
   @media(max-width:760px) {
@@ -605,20 +557,10 @@
       gap:5px;
       padding:8px 0;
     }
-    .light-bar {
-      display:none;
-    }
     .status {
       font-size:9px;
       min-height:34px;
       padding:6px 25px;
-    }
-    .actions {
-      margin-top:8px;
-      font-size:9px;
-    }
-    .actions>div {
-      gap:12px;
     }
     .mobile-drawer {
       display:block;
@@ -666,31 +608,11 @@
       margin-top:5px;
       white-space:nowrap;
     }
-    .drawer-content .light-options {
-      justify-content:space-between;
-      gap:0;
-      padding:8px 0;
-    }
-    .drawer-content .light-options button {
-      font-size:8px;
-      padding:5px;
-      gap:6px;
-    }
-    .drawer-content .light-options small {
-      font-size:7px;
-    }
     .drawer-content .mode-label {
       flex-direction:row;
       align-items:center;
       padding-bottom:10px;
       justify-content:center;
-    }
-    .mobile-surprise {
-      display:flex;
-      align-items:center;
-      gap:5px;
-      font-size:8px;
-      margin:3px auto;
     }
     .editing {
       margin:5px 15px 10px;
@@ -776,106 +698,34 @@
     animation-name:ornament-breeze,ornament-flutter!important;
     animation-duration:var(--breeze-duration,9s),calc(var(--breeze-duration,9s)*.31)!important;
   }
-  .desktop-tuning {
-    max-width:1050px;
-    margin:16px auto 0;
-  }
-  .scene-tuning {
-    display:flex;
-    gap:36px;
-    align-items:start;
-    flex-wrap:wrap;
-  }
-  .tuning-slider {
-    flex:1;
-    min-width:150px;
-    font-size:10px;
-  }
-  .tuning-slider>span {
-    display:flex;
-    justify-content:space-between;
-    color:#f4dfbc;
-  }
-  .tuning-slider output {
-    font-variant-numeric:tabular-nums;
-    color:#e9c891;
-  }
-  .tuning-slider input {
-    display:block;
-    width:100%;
-    margin:10px 0;
-    accent-color:#e6c084;
-    cursor:pointer;
-  }
-  .tuning-slider small {
-    display:block;
-    font-size:8px;
-    color:#d5b0b4;
-    line-height:1.5;
-  }
-  .wind-opt-in {
-    font-size:10px;
-    width:100%;
-    display:flex;
-    align-items:center;
-    gap:8px;
-    color:#f2d9ae;
-  }
-  .wind-opt-in input {
-    accent-color:#e6c084;
-  }
-  @media(max-width:1100px) {
-    .desktop-tuning {
-      margin-left:5%;
-      margin-right:5%;
-    }
-  }
-  @media(max-width:760px) {
-    .desktop-tuning {
-      display:none;
-    }
-    .scene-tuning {
-      gap:12px;
-      padding:8px 2px 12px;
-    }
-    .tuning-slider {
-      min-width:100px;
-      font-size:9px;
-    }
-    .tuning-slider small {
-      font-size:7px;
-    }
-    .mobile-drawer:has(.scene-tuning) {
-      max-height:33svh;
-      overflow-y:auto;
-    }
-  }
-  @media(max-width:760px) {
-    &:has(.mobile-drawer.expanded .scene-tuning) .tree-stage {
-      width:min(100%,calc((100svh - 550px)*.837));
-    }
-  }
 }
-
-@keyframes twinkle {0%,100%{opacity:1}50%{opacity:.62}}
+@keyframes sparkle {
+  0%, 62%, 100% { opacity: 0; scale: 0.2; }
+  74% { opacity: 1; scale: 1; }
+  86% { opacity: 0.2; scale: 0.5; }
+}
+@keyframes twinkle {
+  0%, 100% {opacity:1}
+  50% {opacity:.62}
+}
 @keyframes ornament-breeze {
-  0%,100%{transform:rotate(0deg)}
-  24%{transform:rotate(var(--wind-angle))}
-  49%{transform:rotate(var(--wind-settle))}
-  73%{transform:rotate(var(--wind-return))}
+  0%, 100% {transform:rotate(0deg)}
+  24% {transform:rotate(var(--wind-angle))}
+  49% {transform:rotate(var(--wind-settle))}
+  73% {transform:rotate(var(--wind-return))}
 }
 /* A gust bends the tree from its base, it springs back a little past upright, then settles.
    Same shape and cycle as the needle displacement (WindFilter) so they move together. */
 @keyframes tree-sway {
-  0%,100%{transform:skewX(0deg)}
-  28%{transform:skewX(calc(var(--wind-lean) * -1))}
-  52%{transform:skewX(calc(var(--wind-lean) * -.23))}
-  78%{transform:skewX(calc(var(--wind-lean) * .5))}
+  0%, 100% {transform:skewX(0deg)}
+  28% {transform:skewX(calc(var(--wind-lean) * -1))}
+  52% {transform:skewX(calc(var(--wind-lean) * -.23))}
+  78% {transform:skewX(calc(var(--wind-lean) * .5))}
 }
 @keyframes ornament-flutter {
-  0%,100%{rotate:0deg}
-  22%{rotate:var(--wind-flutter)}
-  47%{rotate:calc(var(--wind-flutter)*-.55)}
-  68%{rotate:calc(var(--wind-flutter)*.4)}
-  86%{rotate:calc(var(--wind-flutter)*-.8)}
+  0%, 100% {rotate:0deg}
+  22% {rotate:var(--wind-flutter)}
+  47% {rotate:calc(var(--wind-flutter)*-.55)}
+  68% {rotate:calc(var(--wind-flutter)*.4)}
+  86% {rotate:calc(var(--wind-flutter)*-.8)}
 }

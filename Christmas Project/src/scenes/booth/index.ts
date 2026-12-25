@@ -1,0 +1,1 @@
+export { BoothScene } from './BoothScene';

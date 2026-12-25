@@ -1,0 +1,103 @@
+/* The music switch: a small pill in the top right corner (left of the snowball's track), on every scene. */
+.music {
+  position: fixed;
+  top: 22px;
+  right: 46px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px 9px 13px;
+  border: 1px solid rgb(234 199 150 / 0.5);
+  border-radius: 999px;
+  background: rgb(30 4 10 / 0.6);
+  backdrop-filter: blur(6px);
+  color: #eac796;
+  font: italic 15px/1 var(--font-serif);
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 0.3s, border-color 0.3s;
+
+  &:hover {
+    opacity: 1;
+    border-color: rgb(234 199 150 / 0.7);
+  }
+}
+
+body:not([data-phase='ready']) .music {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.music__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+
+  & > span {
+    width: 2px;
+    height: 4px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: height 0.3s;
+  }
+}
+
+.music[data-on] .music__bars > span {
+  animation: music-bar 1.1s ease-in-out infinite alternate;
+
+  &:nth-child(2) { animation-delay: -0.35s; }
+  &:nth-child(3) { animation-delay: -0.7s; }
+  &:nth-child(4) { animation-delay: -0.2s; }
+}
+
+@keyframes music-bar {
+  from { height: 3px; }
+  to { height: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music[data-on] .music__bars > span { animation: none; height: 9px; }
+}
+
+/* After the preloader: the corner is lit and a handwritten note points at the switch. */
+.music-cue {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out, ease);
+}
+
+.music-cue[data-shown] {
+  opacity: 1;
+}
+
+.music-cue__spot {
+  position: absolute;
+  inset: 0;
+  /* Only a glow around the switch: the tree's own cue dims the rest of the screen at the same time. */
+  background: radial-gradient(circle at calc(100% - 108px) 40px, rgb(255 220 160 / 0.16), transparent 120px);
+}
+
+.music-cue__note {
+  position: absolute;
+  top: 70px;
+  right: 150px;
+  font-size: 24px;
+  text-align: right;
+  line-height: 1.15;
+  color: #f3dcb4;
+  animation: music-cue-breathe 2.6s ease-in-out infinite;
+
+  & .hand-note__arrow {
+    width: 56px;
+    margin-top: -40px;
+  }
+}
+
+@keyframes music-cue-breathe {
+  50% { translate: 0 -3px; }
+}

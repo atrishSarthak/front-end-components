@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
+import { Music } from '@/components/Music';
+import { SceneSweep } from '@/components/SceneSweep';
+import { ScrollHint } from '@/components/ScrollHint';
 import { SnowFall } from '@/components/SnowFall';
+import { SnowScroll } from '@/components/SnowScroll';
 import { preloadFonts, preloadImages } from '@/lib/preload';
+import { startSmoothScroll } from '@/lib/smoothScroll';
+import { prefersReducedMotion } from '@/hooks/useReducedMotion';
+import { BoothScene } from '@/scenes/booth';
+import { GiftScene } from '@/scenes/gift';
 import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
+import { track } from '@/lib/track';
 
 /**
  * boot     - the preloader is on screen (or just hidden); the scene is mounted underneath
@@ -19,7 +28,8 @@ type Phase = 'boot' | 'ready';
  * Directs the experience. Persistent layers (atmosphere, snow) live here and never
  * remount; scenes mount underneath the preloader so they are ready when uncovered.
  *
- * Flow: preloader → tree → (booth → letter → gift box, coming next).
+ * Flow: preloader → tree → booth → colour sweep → gift room (the gift opens to the photo
+ * book and letter screens, placeholders for now).
  */
 export function Experience() {
   const [phase, setPhase] = useState<Phase>('boot');
@@ -34,9 +44,14 @@ export function Experience() {
   // (so their first-frame costs never share a frame).
   const [effects, setEffects] = useState(false);
   const [snowing, setSnowing] = useState(false);
+  // The booth film is on screen: the page's snow steps aside (it would fall "inside" the booth).
+  const [film, setFilm] = useState(false);
+  // The gift is open (or one of its screens is up): the snow steps aside there too.
+  const [giftFocus, setGiftFocus] = useState(false);
 
   useEffect(() => {
     document.body.dataset.phase = phase;
+    if (phase === 'ready') track('site_opened', undefined, true);
   }, [phase]);
 
   useEffect(() => {
@@ -48,11 +63,24 @@ export function Experience() {
 
   const ready = phase === 'ready';
 
+  // Smooth scrolling once the page can scroll (never under the preloader, never for reduced motion).
+  useEffect(() => {
+    if (!ready || prefersReducedMotion()) return;
+    return startSmoothScroll();
+  }, [ready]);
+
   return (
     <>
       <Atmosphere />
-      <SnowFall paused={!snowing} />
+      <SnowFall paused={!snowing || film || giftFocus} />
       <TreeScene settled={effects} />
+      <BoothScene enabled={ready} onFilmChange={setFilm} />
+      {/* Inside the booth (curtains open, the film on screen): if she stops, the same cue as the first view. */}
+      <ScrollHint active={film} />
+      <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
+      <GiftScene onFocusChange={setGiftFocus} />
+      <SnowScroll />
+      <Music ready={phase === 'ready'} />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

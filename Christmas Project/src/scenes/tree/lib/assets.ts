@@ -49,5 +49,7 @@ export const TREE_HEIGHT = 1371;
 export const treeSrc = '/assets/tree/christmas-tree.webp';
 export const maskSrc = '/assets/tree/tree-mask.svg';
 
+export const roomSrc = '/assets/tree/room.jpg';
+
 /** Everything the scene needs before it is shown. */
-export const treeSceneAssets = [treeSrc, maskSrc, ...assets.map((asset) => asset.src)];
+export const treeSceneAssets = [roomSrc, treeSrc, maskSrc, ...assets.map((asset) => asset.src)];
