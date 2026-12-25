@@ -13,10 +13,11 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 32px;
+  gap: 26px;
   background: var(--li-letter-paper);
-  color: #1d1b17;
-  font: 400 27px/1.2 "Instrument Serif", Georgia, serif;
+  /* Handwritten, in dark blue-black ink. */
+  color: #1f2433;
+  font: 500 33px/1.18 "Caveat", "Segoe Script", cursive;
   opacity: 0;
   pointer-events: none;
 }

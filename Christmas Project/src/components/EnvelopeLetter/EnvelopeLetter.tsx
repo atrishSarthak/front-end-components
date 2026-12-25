@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import "@fontsource/instrument-serif/400.css";
+import "@fontsource/caveat/500.css";
 import { ENVELOPE, LETTER } from "./dimensions";
 import { Envelope } from "./envelope/Envelope";
 import { preparePaperSurface } from "./envelope/paperSurface";

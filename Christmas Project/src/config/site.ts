@@ -60,8 +60,8 @@ export const site = {
       /** The letter, a paragraph to a line, printed onto the paper as it unfolds. */
       paragraphs: [
         'Hey Kashvi!',
-        'Honestly, pretty glad how this year turned out and that we got to spend time together.',
-        'I’ve genuinely enjoyed these last few months, our walks, random conversations and all the little moments in between. Had a really good time through it all.',
+        'Honestly, I’m really glad about how this year turned out, and that we got to spend so much time together.',
+        'I’ve genuinely enjoyed these last few months: our walks, the random conversations, sitting together in class, and all the little moments in between. I had a really good time through it all.',
         'Hope you like this little thing I’ve made!',
         'Merry Christmas! ❤️',
       ],
