@@ -4,19 +4,20 @@ import './music.css';
 
 const SRC = '/assets/audio/christmas.m4a';
 const VOLUME = 0.35;
-const KEY = 'music';
 /** How long the note pointing at the switch stays, once the site has opened. */
 const CUE_MS = 2000;
 
 /**
  * Christmas music under the whole site (public/assets/audio, a static file, so it works the
  * same deployed), and the switch that turns it on and off. Off by default: a note after the
- * preloader points at the switch. Her choice is remembered. It streams (an audio element, so
+ * preloader points at the switch. Each visit starts with it off. It streams (an audio element, so
  * it starts at once rather than after the whole file has downloaded), loops, fades in and
  * out, and goes quiet while the tab is hidden.
  */
 export function Music({ ready }: { ready: boolean }) {
-  const [on, setOn] = useState(() => localStorage.getItem(KEY) === 'on');
+  // Always starts off: browsers block sound until a click, so a remembered 'on' would show
+  // the switch on while nothing plays (and the first click would turn it off).
+  const [on, setOn] = useState(false);
   const [cue, setCue] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const fading = useRef(0);
@@ -58,7 +59,6 @@ export function Music({ ready }: { ready: boolean }) {
   };
 
   useEffect(() => {
-    localStorage.setItem(KEY, on ? 'on' : 'off');
     if (!on) {
       fade(0, 600, () => audio.current?.pause());
       return;
@@ -74,11 +74,8 @@ export function Music({ ready }: { ready: boolean }) {
         })
         .catch(() => undefined);
     };
+    // Turned on by her click on the switch, so the browser lets it play.
     play();
-    // Left on from a previous visit: the browser allows sound only after a click or key, so wait for one.
-    const events = ['pointerdown', 'keydown', 'touchstart'] as const;
-    events.forEach((e) => window.addEventListener(e, play, { once: true, capture: true }));
-    return () => events.forEach((e) => window.removeEventListener(e, play, { capture: true }));
   }, [on]);
 
   useEffect(() => {
