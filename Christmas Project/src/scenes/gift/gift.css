@@ -445,6 +445,22 @@
   opacity: 0;
 }
 
+/* With the bouquet forward, the box (and its lid) goes out of focus like the other things. */
+.giftbox__face,
+.giftbox__bow,
+.giftbox__shadow {
+  transition: filter 0.85s var(--ease-out);
+}
+
+[data-focused] :is(.giftbox__face, .giftbox__bow) {
+  filter: brightness(0.42) blur(5px);
+}
+
+[data-focused] .giftbox__shadow {
+  filter: blur(6px);
+  opacity: 0.5;
+}
+
 .gift-book {
   display: block;
   width: 226px;
@@ -629,7 +645,15 @@
   position: fixed;
   inset: 0;
   height: auto;
-  background: radial-gradient(ellipse at 50% 45%, rgb(255 220 190 / 0.08), rgb(30 2 8 / 0.35) 75%);
+  /* No shade of its own: the screen's backdrop already has it, and a second one fading in
+     with the letter made the background flicker darker as it opened. */
+  background: none;
+}
+
+/* The stage's paper grain is for a plain backdrop; over the room it is a grey veil that
+   arrived with the letter. */
+.gift-screen .gift-letter .li-stage::after {
+  display: none;
 }
 
 .gift-screen .gift-letter .li-table-shadow {

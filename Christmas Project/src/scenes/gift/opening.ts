@@ -39,7 +39,8 @@ function layout(scope: HTMLElement) {
     // Turned as the letter screen's envelope first lies (EnvelopeLetter: -5deg).
     letter: { ...at(column, h * 0.81, Z_OUT), rotation: -5 },
   };
-  return { cx, cy, scale, settled, forward: { ...at(w * 0.5, h * 0.5, Z_FORWARD), rotation: 0 } };
+  return { cx, cy, scale, settled, // Brought forward: left of the box (never over it), and larger.
+    forward: { ...at(w * 0.33, h * 0.5, Z_FORWARD), rotation: 0, scale: 1.4 } };
 }
 
 type Hooks = { onOpened: () => void; onClosed: () => void };
@@ -120,6 +121,6 @@ export function focusItem(scope: HTMLElement, focused: ItemId | null, reduced: b
     const el = q(`.gift-item[data-item='${id}']`)[0];
     if (!el || gsap.getProperty(el, 'visibility') === 'hidden') continue;
     if (focused === id) gsap.to(el, { ...L.forward, duration, ease: 'power3.inOut', overwrite: 'auto' });
-    else gsap.to(el, { ...L.settled[id], filter: focused ? 'brightness(0.38)' : 'brightness(1)', duration, ease: 'power3.inOut', overwrite: 'auto' });
+    else gsap.to(el, { ...L.settled[id], scale: 1, filter: focused ? 'brightness(0.42) blur(5px)' : 'brightness(1) blur(0px)', duration, ease: 'power3.inOut', overwrite: 'auto' });
   }
 }
