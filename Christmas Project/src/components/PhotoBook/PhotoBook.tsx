@@ -44,10 +44,11 @@ function stack(count: number, side: -1 | 1) {
   for (let i = 1; i <= sheets; i++) {
     const x = side * i * 1.6;
     const y = i * 1.3;
-    layers.push(`${x}px ${y}px 0 ${i % 2 ? '#e9dfcb' : '#d9cbb1'}`);
+    layers.push(`${x}px ${y}px 0 ${i % 2 ? '#ecdcb6' : '#d8c497'}`);
   }
-  // The cover board under them all, and the soft shadow of the block on the cloth.
-  layers.push(`${side * (sheets * 1.6 + 1.5)}px ${sheets * 1.3 + 1.5}px 0 #c9b796`);
+  // The last sheet's darker edge, then the cover board (burgundy cloth) a little bigger than the paper.
+  layers.push(`${side * (sheets * 1.6 + 1.5)}px ${sheets * 1.3 + 1.5}px 0 #bfa97c`);
+  layers.push(`${side * 7}px 4px 0 7px #5e1222`);
   return layers.join(', ');
 }
 
@@ -185,6 +186,7 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
   const lift: Side = turning && turning.to > turning.from ? 'right' : 'left';
   const land: Side = lift === 'right' ? 'left' : 'right';
   const at = turning ? turning.to : shown;
+  const under = (side: Side): Half => (turning && target && side === lift ? target[lift] : page[side]);
   const caption = at === 0 ? labels.hint : at >= 2 ? `${at - 1} / ${spreads.length}` : '';
   // The pages already read lie under the left page, those to come under the right: their
   // edges show along the outside and the foot of each side (more of them, a thicker block).
@@ -211,17 +213,16 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
               else next();
             }}
           >
-            <div className="pb-half pb-half--left" data-kind={page.left.kind}>
-              {half(page.left)}
+            {/* Under a turning page, its side already shows what the turn uncovers (not the page
+              being turned, which is on the flap), so nothing is ever drawn twice. */}
+            <div className="pb-half pb-half--left" data-kind={under('left').kind}>
+              {half(under('left'))}
             </div>
-            <div className="pb-half pb-half--right" data-kind={page.right.kind}>
-              {half(page.right)}
+            <div className="pb-half pb-half--right" data-kind={under('right').kind}>
+              {half(under('right'))}
             </div>
             {turning && target && (
               <>
-                <div className={`pb-half pb-half--${lift}`} data-kind={target[lift].kind}>
-                  {half(target[lift])}
-                </div>
                 <div ref={flap} className={`pb-flap pb-flap--${lift}`}>
                   <div className="pb-face" data-kind={page[lift].kind}>
                     {half(page[lift])}
