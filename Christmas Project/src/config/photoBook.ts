@@ -65,7 +65,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-5.jpg',
-      note: 'Shocked vs. smug. Guess who is who.',
+      note: "Shocked vs. smug. Guess who's who.",
       date: '25 12 26',
       stickers: [
         { src: S('dog'), x: 76, y: 80, size: 28, rotate: 6 },
@@ -74,7 +74,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-6.jpg',
-      note: 'That is it for now. See you soon.',
+      note: "That's it for now. See you soon.",
       date: '25 12 26',
       stickers: [
         { src: S('heart'), x: 24, y: 80, size: 18, rotate: -10 },
