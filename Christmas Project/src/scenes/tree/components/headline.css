@@ -5,7 +5,7 @@
  */
 .tree-scene {
   /* Shared by the title and by the tree's overlap of it. */
-  --headline-size: clamp(60px, 7.2vw, 120px);
+  --headline-size: clamp(76px, 9.4vw, 156px);
 }
 
 .tree-scene .headline {
@@ -78,6 +78,13 @@
      tip doesn't hide the letters. */
   .tree-scene main .studio {
     margin-top: calc(var(--headline-size) * -0.5);
+  }
+
+  /* The panels sit in from the room's wall lights (the background's sconces near each edge). */
+  .tree-scene main .studio {
+    max-width: 1120px;
+    padding: 0;
+    gap: 24px;
   }
 
   .tree-scene .studio .tree-stage {

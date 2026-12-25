@@ -37,6 +37,15 @@ export const FIXED_LOOK = { light: 'gold', mode: 'twinkle', brightness: 120, win
 
 export const withFixedLook = (scene: Scene): Scene => ({ ...scene, ...FIXED_LOOK });
 
+/** Whether a tree has been saved in this browser (a first visit has none). */
+export function hasSaved() {
+  try {
+    return !!localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return false;
+  }
+}
+
 /** Restores the saved tree, discarding anything malformed. */
 export function load(): Scene {
   try {
@@ -110,5 +119,65 @@ export function surprise(valid: (x: number, y: number) => boolean): Scene {
       }
     }
   }
+  ornaments.push(topper(ornaments.length + 1));
   return { ...empty(), ornaments, light: (['gold', 'snow', 'rainbow'] as const)[Math.floor(Math.random() * 3)], mode: 'twinkle' };
 }
+
+/** Where the star sits: on the tip of the tree (fractions of the tree image), standing on it. */
+const TOPPER = { x: 0.5, y: 0.035, anchor: { x: 0.5, y: 0.78 }, scale: 1.2 };
+
+/**
+ * How the tree starts on a first visit, so it is never bare: a star on top, and every
+ * ornament hung somewhere, some twice, spread evenly over the branches.
+ */
+export function starter(valid: (x: number, y: number) => boolean): Ornament[] {
+  const random = Math.random;
+  // Every ornament once, about half of them twice (the star is already on top: once more at most).
+  const picks = assets.flatMap((a) => (a.id !== 'ChristmasStar' && random() < 0.5 ? [a, a] : [a]));
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [picks[i], picks[j]] = [picks[j], picks[i]];
+  }
+  // Slots over the branches, row by row (wider rows lower down), each nudged a little.
+  const slots: { x: number; y: number }[] = [];
+  for (let row = 0; row < 6; row++) {
+    const count = row + 2;
+    for (let col = 0; col < count; col++) {
+      let x = 0.5 + (col - (count - 1) / 2) * 0.118 + (random() - 0.5) * 0.04;
+      let y = 0.2 + row * 0.124 + (col % 2) * 0.03 + (random() - 0.5) * 0.02;
+      for (let k = 0; k < 20 && !valid(x, y); k++) {
+        x += (0.5 - x) * 0.1;
+        y += 0.004;
+      }
+      if (valid(x, y)) slots.push({ x, y });
+    }
+  }
+  // As many slots as ornaments, taken evenly through the list so no part of the tree is bare.
+  const step = slots.length / Math.min(picks.length, slots.length);
+  const ornaments = picks.slice(0, slots.length).map((asset, i) => {
+    const slot = slots[Math.floor(i * step + random() * step * 0.6)] ?? slots[i];
+    return { ...make(asset, slot.x, slot.y, i), rotation: (random() - 0.5) * 12, scale: 0.85 + random() * 0.1 };
+  });
+  ornaments.push(topper(ornaments.length + 1));
+  return ornaments;
+}
+
+/** The star on top of the tree. */
+function topper(layer: number): Ornament {
+  return { ...make(byId.ChristmasStar, TOPPER.x, TOPPER.y, layer), anchor: TOPPER.anchor, scale: TOPPER.scale };
+}
+
+/**
+ * Sparkles over the branches: little four-pointed glints that wink in and out, in the
+ * tree image's fractions. Placed once from a fixed seed (the same tree every visit),
+ * inside the tree's outline: it narrows towards the tip.
+ */
+export const sparkles = (() => {
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  return Array.from({ length: 46 }, () => {
+    const y = 0.1 + random() * 0.8;
+    const half = (0.04 + (y - 0.08) * 0.47) * 0.86;
+    return { x: 0.5 + (random() * 2 - 1) * half, y, size: 1.3 + random() * 1.3, delay: random() * 4.5, duration: 2.6 + random() * 2.4 };
+  });
+})();

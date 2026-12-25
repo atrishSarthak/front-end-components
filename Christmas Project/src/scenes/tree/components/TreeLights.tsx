@@ -1,8 +1,8 @@
 import { lightAppearance as lamp } from '../lib/appearance';
 import { TREE_HEIGHT, TREE_WIDTH } from '../lib/assets';
-import { garlands, lightColors, type Scene } from '../lib/model';
+import { garlands, lightColors, sparkles, type Scene } from '../lib/model';
 
-/** Garland strings and bulbs drawn over the tree in the tree image's own coordinates. */
+/** Garland strings and bulbs, and sparkles, drawn over the tree in the tree image's own coordinates. */
 export function TreeLights({ scene }: { scene: Scene }) {
   const colors = lightColors[scene.light];
   return (
@@ -33,6 +33,15 @@ export function TreeLights({ scene }: { scene: Scene }) {
             );
           })}
         </g>
+      ))}
+      {sparkles.map((p, i) => (
+        <path
+          key={`s${i}`}
+          className="sparkle"
+          d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z"
+          transform={`translate(${p.x * TREE_WIDTH} ${p.y * TREE_HEIGHT}) scale(${p.size})`}
+          style={{ animationDelay: `${-p.delay}s`, animationDuration: `${p.duration}s` }}
+        />
       ))}
     </svg>
   );

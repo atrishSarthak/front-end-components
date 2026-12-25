@@ -5,7 +5,7 @@ import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { breezeTiming, windMotion } from './lib/appearance';
 import { assets, byId, maskSrc, TREE_HEIGHT, TREE_WIDTH, treeSrc, type Asset } from './lib/assets';
-import { load, make, save, surprise, withFixedLook, type Ornament, type Scene } from './lib/model';
+import { hasSaved, load, make, save, starter, surprise, withFixedLook, type Ornament, type Scene } from './lib/model';
 import { Headline } from './components/Headline';
 import { Modal } from './components/Modal';
 import { TreeLights } from './components/TreeLights';
@@ -26,6 +26,8 @@ type Props = {
  */
 export function TreeScene({ settled }: Props) {
   const [history, setHistory] = useState<Scene[]>(() => [withFixedLook(load())]);
+  // A first visit (nothing saved): the tree is decorated to start with, once its branches are known.
+  const firstVisit = useRef(!hasSaved());
   const [index, setIndex] = useState(0);
   const scene = history[index];
   const [active, setActive] = useState<Asset | null>(null);
@@ -82,16 +84,21 @@ export function TreeScene({ settled }: Props) {
       const ctx = canvas.getContext('2d')!;
       ctx.drawImage(image, 0, 0);
       mask.current = ctx.getImageData(0, 0, TREE_WIDTH, TREE_HEIGHT).data;
+      if (firstVisit.current) {
+        firstVisit.current = false;
+        // Not an edit to undo: the tree simply starts this way.
+        setHistory((h) => (h.length === 1 && !h[0].ornaments.length ? [withFixedLook({ ...h[0], ornaments: starter(validAt) })] : h));
+      }
       setReady(true);
     };
     image.onerror = () => setMessage('Tree mask could not load. Please refresh to decorate.');
     image.src = maskSrc;
   }, []);
 
-  const valid = useCallback(
-    (x: number, y: number) => !!mask.current && x >= 0 && x < 1 && y >= 0 && y < 0.965 && mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120,
-    [],
-  );
+  const valid = useCallback((x: number, y: number) => validAt(x, y), []);
+  function validAt(x: number, y: number) {
+    return !!mask.current && x >= 0 && x < 1 && y >= 0 && y < 0.965 && mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120;
+  }
 
   function showPreview(x: number, y: number) {
     const r = stage.current?.getBoundingClientRect();
@@ -300,9 +307,6 @@ export function TreeScene({ settled }: Props) {
 
         <section className="studio" aria-label="Christmas tree decorator">
           <aside className="side left" data-reveal>
-            <span className="section-number">01 / THE SPARKLE</span>
-            <h2>Christmas Baubles</h2>
-            <p>A little sparkle goes a long way.</p>
             {palette('baubles')}
             <div className="handwritten">
               a little sparkle,
@@ -381,25 +385,17 @@ export function TreeScene({ settled }: Props) {
                 })}
               </div>
             </div>
-            <div className="tree-caption" data-reveal>
-              <span className="live-dot" />
-              {scene.ornaments.length} ornament{scene.ornaments.length !== 1 ? 's' : ''} placed
-              <span className="caption-divider">/</span>made with a little imagination
-            </div>
           </div>
 
           <aside className="side right" data-reveal>
-            <span className="section-number">02 / THE WONDER</span>
-            <h2>Magical Ornaments</h2>
-            <p>Find your favorite little treasures.</p>
             {palette('ornaments')}
             <button aria-label="Surprise Me" className="magic-button" disabled={!ready} onClick={() => (scene.ornaments.length ? setDialog('surprise') : runSurprise())}>
               <Sparkles size={16} /> Surprise Me <span>↗</span>
             </button>
-            <small className="surprise-note">Let a little magic take the lead.</small>
           </aside>
         </section>
 
+        {/* Read out to screen readers; not shown (the scene keeps its words to the handwritten note). */}
         <div className="status" role="status" aria-label="Decoration status" aria-live="polite">
           {message}
           {active && (

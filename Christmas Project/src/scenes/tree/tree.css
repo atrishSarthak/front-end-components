@@ -8,6 +8,16 @@
 .tree-scene {
   position: relative;
 
+  /* The room the tree stands in (the gift scene's room, from the front), under the far snow. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Over the page's backdrop, under the far snow (z 1) and the scene (z 2). */
+    z-index: 0;
+    background: #3a0710 url('/assets/tree/room.jpg') 50% 100% / cover no-repeat;
+  }
+
   main {
     position: relative;
     z-index: var(--z-scene);
@@ -207,6 +217,18 @@
   .light-dot {
     transition:color 1s;
   }
+  /* A glint winks in, turns a little and is gone. */
+  .sparkle {
+    fill: #fff6dc;
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: sparkle 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 0 3px #ffe3a0);
+  }
+  &[data-settled='false'] .sparkle {
+    animation-play-state: paused !important;
+  }
   .twinkle .light-dot {
     animation:twinkle 3.6s ease-in-out infinite;
   }
@@ -275,14 +297,13 @@
   .magic-button span {
     margin-left:25px;
   }
-  .surprise-note {
-    display:block;
-    text-align:center;
-    font-size:9px;
-    color:#d1a4a8;
-    margin:10px 0;
-  }
   .status {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
     text-align:center;
     min-height:32px;
     font-size:10px;
@@ -659,6 +680,11 @@
     animation-name:ornament-breeze,ornament-flutter!important;
     animation-duration:var(--breeze-duration,9s),calc(var(--breeze-duration,9s)*.31)!important;
   }
+}
+@keyframes sparkle {
+  0%, 62%, 100% { opacity: 0; scale: 0.2; rotate: 0deg; }
+  74% { opacity: 1; scale: 1; rotate: 25deg; }
+  86% { opacity: 0.2; scale: 0.5; rotate: 45deg; }
 }
 @keyframes twinkle {
   0%, 100% {opacity:1}
