@@ -1,20 +1,183 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { SweepPanels, sweepTimeline } from '@/components/SceneSweep';
 import { site } from '@/config/site';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { lockScroll } from '@/lib/smoothScroll';
+import { DecoratedTree } from '@/scenes/tree';
+import { GiftBox } from './GiftBox';
+import { GiftScreen } from './GiftScreen';
+import { buildOpening, focusItem, type ItemId } from './opening';
 import './gift.css';
 
+/** room: the gift under the tree. open: opened in the middle of the screen. Screens: full-screen pages. */
+type View = 'room' | 'opening' | 'open' | 'photos' | 'letter';
+type Screen = 'photos' | 'letter';
+
+type Props = {
+  /** The gift has the visitor's attention (anything but the room): the page's snow steps aside. */
+  onFocusChange?: (focused: boolean) => void;
+};
+
 /**
- * Scene 3: the gift box. A placeholder for now: a screen of its own that the colour
- * sweep uncovers after the booth film.
+ * Scene 3: the gift. A room with the decorated tree on the left and a gift at its foot.
+ * Clicking the gift brings it to the middle of the screen, seen from above, with the room
+ * blurred behind; the lid comes off and three things come out of it: the photo book and
+ * the letter open their own screens (through the colour sweep), the bouquet comes forward.
  */
-export function GiftScene() {
+export function GiftScene({ onFocusChange }: Props) {
+  const pin = useRef<HTMLDivElement>(null);
+  const panels = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const opening = useRef<gsap.core.Timeline | null>(null);
+  const [view, setView] = useState<View>('room');
+  const [screen, setScreen] = useState<Screen | null>(null);
+  const [focused, setFocused] = useState<ItemId | null>(null);
+  const busy = useRef(false);
+  const reduced = useReducedMotion();
+
+  const focus = view !== 'room';
+  const focusChange = useRef(onFocusChange);
+  focusChange.current = onFocusChange;
+  useEffect(() => {
+    focusChange.current?.(focus);
+    lockScroll(focus);
+  }, [focus]);
+  useEffect(() => () => lockScroll(false), []);
+
+  // The opening, built once against the box's elements; positions are measured on each play.
+  useLayoutEffect(() => {
+    const element = pin.current!;
+    const ctx = gsap.context(() => {
+      opening.current = buildOpening(element, {
+        onOpened: () => setView('open'),
+        onClosed: () => setView('room'),
+      });
+    }, element);
+    return () => ctx.revert();
+  }, []);
+
+  const open = () => {
+    if (view !== 'room' || !opening.current) return;
+    setView('opening');
+    if (reduced) opening.current.progress(1);
+    else opening.current.invalidate().timeScale(1).play();
+  };
+
+  const close = useCallback(() => {
+    if (view !== 'open' || !opening.current) return;
+    // The bouquet goes back to its place first (a second close puts the gift away).
+    if (focused) return setFocused(null);
+    setView('opening');
+    if (reduced) opening.current.progress(0);
+    else opening.current.timeScale(1.5).reverse();
+  }, [view, focused, reduced]);
+
+  // The bouquet comes forward on its own; anything else puts it back.
+  useEffect(() => {
+    focusItem(pin.current!, focused, reduced);
+  }, [focused, reduced]);
+
+  const go = (next: Screen) => {
+    if (busy.current) return;
+    busy.current = true;
+    setFocused(null);
+    setScreen(next);
+    setView(next);
+  };
+
+  const back = () => {
+    if (busy.current) return;
+    busy.current = true;
+    const sheet = screenRef.current!;
+    const element = pin.current!;
+    // The gift is back in place underneath; the screen peels away over it.
+    gsap.set(element, { clearProps: 'transform,--sweep-curve' });
+    element.removeAttribute('data-sweep-sheet');
+    if (reduced) {
+      setScreen(null);
+      setView('open');
+      busy.current = false;
+      return;
+    }
+    sheet.setAttribute('data-sweep-sheet', '');
+    panels.current!.setAttribute('data-active', '');
+    sweepTimeline(sheet, gsap.utils.toArray('.scene-sweep__panel', panels.current!), {
+      onComplete: () => {
+        panels.current?.removeAttribute('data-active');
+        setScreen(null);
+        setView('open');
+        busy.current = false;
+      },
+    }).play();
+  };
+
+  // A screen has mounted underneath: peel the gift away over it.
+  useEffect(() => {
+    if (!screen || view !== screen) return;
+    const element = pin.current!;
+    if (reduced) {
+      busy.current = false;
+      return;
+    }
+    element.setAttribute('data-sweep-sheet', '');
+    panels.current!.setAttribute('data-active', '');
+    const sweep = sweepTimeline(element, gsap.utils.toArray('.scene-sweep__panel', panels.current!), {
+      onComplete: () => {
+        panels.current?.removeAttribute('data-active');
+        busy.current = false;
+      },
+    });
+    sweep.play();
+    return () => void sweep.kill();
+  }, [screen, view, reduced]);
+
+  // Escape: put the bouquet back, or close the gift.
+  useEffect(() => {
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (focused) setFocused(null);
+      else close();
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [focused, close]);
+
+  const choose = (item: ItemId) => {
+    if (view !== 'open') return;
+    if (item === 'bouquet') setFocused(focused === 'bouquet' ? null : 'bouquet');
+    else go(item === 'book' ? 'photos' : 'letter');
+  };
+
   return (
-    <section className="gift" aria-labelledby="gift-title">
-      <div className="gift__pin">
-        <p className="gift__eyebrow">{site.gift.eyebrow}</p>
-        <h2 id="gift-title" className="gift__title">
-          {site.gift.title}
-        </h2>
-        <p className="gift__note">{site.gift.note}</p>
+    <section className="gift" aria-labelledby="gift-title" data-view={view}>
+      <div ref={pin} className="gift__pin" onClick={() => focused && setFocused(null)}>
+        <div className="gift__room">
+          <DecoratedTree className="gift__tree" paused={focus} />
+          <div className="gift__tree-shadow" aria-hidden="true" />
+        </div>
+        <div className="gift__veil" aria-hidden="true" />
+
+        <div className="gift__intro">
+          <p className="gift__eyebrow">{site.gift.eyebrow}</p>
+          <h2 id="gift-title" className="gift__title">
+            {site.gift.title}
+          </h2>
+        </div>
+
+        <GiftBox onOpen={open} onChoose={choose} open={view === 'open'} focused={focused} />
+
+        <button type="button" className="gift__hint" onClick={open} tabIndex={-1} aria-hidden="true">
+          {site.gift.hint}
+        </button>
+
+        <button type="button" className="gift__close" onClick={close} aria-label="Close the gift">
+          {site.gift.close}
+        </button>
       </div>
+
+      {screen && <GiftScreen ref={screenRef} kind={screen} onBack={back} />}
+      <SweepPanels ref={panels} />
     </section>
   );
 }

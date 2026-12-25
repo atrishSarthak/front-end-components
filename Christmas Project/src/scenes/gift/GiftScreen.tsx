@@ -1,0 +1,29 @@
+import { forwardRef } from 'react';
+import { site } from '@/config/site';
+
+type Props = {
+  kind: 'photos' | 'letter';
+  onBack: () => void;
+};
+
+/**
+ * A full-screen page that a thing from the gift opens: the photo book or the letter.
+ * Placeholders for now; their components come later.
+ */
+export const GiftScreen = forwardRef<HTMLDivElement, Props>(function GiftScreen({ kind, onBack }, ref) {
+  const copy = site.gift.screens[kind];
+  return (
+    <div ref={ref} className="gift-screen" data-kind={kind} role="dialog" aria-modal="true" aria-labelledby={`gift-screen-${kind}`}>
+      <button type="button" className="gift-screen__back" onClick={onBack}>
+        {site.gift.back}
+      </button>
+      <div className="gift-screen__body">
+        <p className="gift__eyebrow">{copy.eyebrow}</p>
+        <h2 id={`gift-screen-${kind}`} className="gift-screen__title">
+          {copy.title}
+        </h2>
+        <p className="gift-screen__note">{copy.note}</p>
+      </div>
+    </div>
+  );
+});

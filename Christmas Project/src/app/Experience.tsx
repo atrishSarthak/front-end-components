@@ -24,7 +24,8 @@ type Phase = 'boot' | 'ready';
  * Directs the experience. Persistent layers (atmosphere, snow) live here and never
  * remount; scenes mount underneath the preloader so they are ready when uncovered.
  *
- * Flow: preloader → tree → booth → colour sweep → gift (placeholder).
+ * Flow: preloader → tree → booth → colour sweep → gift room (the gift opens to the photo
+ * book and letter screens, placeholders for now).
  */
 export function Experience() {
   const [phase, setPhase] = useState<Phase>('boot');
@@ -41,6 +42,8 @@ export function Experience() {
   const [snowing, setSnowing] = useState(false);
   // The booth film is on screen: the page's snow steps aside (it would fall "inside" the booth).
   const [film, setFilm] = useState(false);
+  // The gift is open (or one of its screens is up): the snow steps aside there too.
+  const [giftFocus, setGiftFocus] = useState(false);
 
   useEffect(() => {
     document.body.dataset.phase = phase;
@@ -64,11 +67,11 @@ export function Experience() {
   return (
     <>
       <Atmosphere />
-      <SnowFall paused={!snowing || film} />
+      <SnowFall paused={!snowing || film || giftFocus} />
       <TreeScene settled={effects} />
       <BoothScene enabled={ready} onFilmChange={setFilm} />
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
-      <GiftScene />
+      <GiftScene onFocusChange={setGiftFocus} />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

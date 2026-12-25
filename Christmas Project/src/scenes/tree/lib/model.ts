@@ -63,8 +63,12 @@ export function load(): Scene {
   }
 }
 
+/** Fired on window whenever the tree is saved, so other scenes showing it can follow. */
+export const TREE_SAVED = 'christmas-project:tree-saved';
+
 export function save(scene: Scene) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, scene }));
+  window.dispatchEvent(new Event(TREE_SAVED));
 }
 
 export function make(asset: Asset, x: number, y: number, layer: number): Ornament {

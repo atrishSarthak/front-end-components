@@ -21,8 +21,24 @@ export const site = {
     filmAlt: 'Two friends in Santa hats step up to a vintage Christmas photo booth, put an arm around each other and the flash goes off.',
   },
   gift: {
-    eyebrow: 'SCENE THREE',
-    title: 'The Gift Scene',
-    note: 'Coming soon.',
+    eyebrow: 'ONE MORE THING',
+    title: 'Something under the tree is for you',
+    hint: 'Click the gift to open it',
+    openLabel: 'Open the gift',
+    close: 'Close',
+    back: 'Back to the gift',
+    /** Written on the envelope; its wax seal carries the initial. */
+    envelope: 'For you',
+    seal: 'S',
+    items: {
+      book: 'Our photo book',
+      bouquet: 'Flowers for you',
+      letter: 'A letter for you',
+    },
+    /** Placeholder pages until their components arrive. */
+    screens: {
+      photos: { eyebrow: 'THE CHRISTMAS PHOTO BOOK', title: 'Our photo book', note: 'The flip book goes here. Coming soon.' },
+      letter: { eyebrow: 'A LETTER FOR YOU', title: 'The letter', note: 'The letter goes here. Coming soon.' },
+    },
   },
 } as const;
