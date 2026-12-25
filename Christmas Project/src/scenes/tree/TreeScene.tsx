@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Move, Trash2, X } from 'lucide-react';
+import { ScrollHint } from '@/components/ScrollHint';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { breezeTiming, windMotion } from './lib/appearance';
@@ -9,7 +10,6 @@ import { hasSaved, load, make, save, starter, withFixedLook, type Ornament, type
 import { Headline } from './components/Headline';
 import { TreeLights } from './components/TreeLights';
 import { WindFilter } from './components/WindFilter';
-import { ScrollHint } from './components/ScrollHint';
 import './tree.css';
 
 type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; dy: number; x: number; y: number; moved: boolean };
@@ -283,7 +283,7 @@ export function TreeScene({ settled }: Props) {
   return (
     <div className="tree-scene" data-settled={settled}>
       <WindFilter enabled={windAllowed} strength={scene.windStrength} wind={wind} />
-      <ScrollHint enabled={settled} />
+      <ScrollHint active={settled} once />
 
       <main id="home">
         {/* Hidden until the preloader's timeline plays the entrance (see revealTreeScene). */}

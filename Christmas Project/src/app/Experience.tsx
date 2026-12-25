@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
 import { SceneSweep } from '@/components/SceneSweep';
+import { ScrollHint } from '@/components/ScrollHint';
 import { SnowFall } from '@/components/SnowFall';
 import { SnowScroll } from '@/components/SnowScroll';
 import { preloadFonts, preloadImages } from '@/lib/preload';
@@ -71,6 +72,8 @@ export function Experience() {
       <SnowFall paused={!snowing || film || giftFocus} />
       <TreeScene settled={effects} />
       <BoothScene enabled={ready} onFilmChange={setFilm} />
+      {/* Inside the booth (curtains open, the film on screen): if she stops, the same cue as the first view. */}
+      <ScrollHint active={film} />
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene onFocusChange={setGiftFocus} />
       <SnowScroll />

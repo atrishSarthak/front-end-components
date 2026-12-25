@@ -69,14 +69,15 @@ export function SnowScroll() {
       const room = el.clientHeight - BALL;
       const target = max > 0 ? (window.scrollY / max) * room : 0;
 
-      // Still for a while, past the first view (it has a cue of its own) and not at the end: nudge.
+      // Still for a while, past the first view and not at the end, with no page cue up (the first
+      // view's and the booth's have their own): nudge.
       const now = performance.now();
       if (Math.abs(target - lastTarget) > 0.3) {
         lastTarget = target;
         stillSince = now;
         setNudge(false);
       } else if (now - stillSince > NUDGE_AFTER) {
-        setNudge(window.scrollY > window.innerHeight * 0.5 && window.scrollY < max - 40);
+        setNudge(window.scrollY > window.innerHeight * 0.5 && window.scrollY < max - 40 && !document.querySelector(".scroll-hint[data-shown='true']"));
       }
       if (reduced) {
         velocity = target - y;

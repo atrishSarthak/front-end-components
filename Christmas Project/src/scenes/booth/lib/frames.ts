@@ -26,6 +26,9 @@ const MOTION_FLOOR = 1;
 /** Ease in and out: the first and last EASE_FRAMES steps get up to (1 + EASE) times their share. */
 const EASE = 1.4;
 const EASE_FRAMES = 26;
+/** The flash (from this frame to the end) gets this many times its share, so the photo being taken lingers. */
+const FLASH_FROM = 226;
+const FLASH_HOLD = 1.8;
 
 const smoothstep = (t: number) => {
   const x = Math.min(Math.max(t, 0), 1);
@@ -36,14 +39,14 @@ const smoothstep = (t: number) => {
  * Where each frame sits along the film's scroll, 0-1. The clip's own pace is uneven (the
  * picture moves 0.3px a frame as it opens and nearly 5px when they turn), so each step
  * gets scroll in proportion to how far the picture moves: the film keeps one steady pace
- * on screen. The ends ease in and out.
+ * on screen. The ends ease in and out, and the flash lingers.
  */
 const STOPS = (() => {
   const stops = [0];
   for (let i = 0; i < FRAME_COUNT - 1; i++) {
     const fromEnd = Math.min(i, FRAME_COUNT - 2 - i);
     const ease = 1 + EASE * (1 - smoothstep(fromEnd / EASE_FRAMES));
-    stops.push(stops[i] + Math.max(MOTION[i], MOTION_FLOOR) * ease);
+    stops.push(stops[i] + Math.max(MOTION[i], MOTION_FLOOR) * ease * (i >= FLASH_FROM ? FLASH_HOLD : 1));
   }
   const total = stops[stops.length - 1];
   return stops.map((stop) => stop / total);

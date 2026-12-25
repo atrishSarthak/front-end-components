@@ -31,9 +31,9 @@ const BEATS = {
 
 /**
  * After the flash the scene stays pinned for this much more scroll (screen heights), a
- * short hold before the colour sweep takes it away. booth.css adds the same 20svh.
+ * hold on the photo being taken before the colour sweep takes it away. booth.css adds the same 45svh.
  */
-const TAIL = 0.2;
+const TAIL = 0.45;
 
 /** A line split into words, each in its own mask (the reveal lifts them out one by one). */
 function words(line: string) {

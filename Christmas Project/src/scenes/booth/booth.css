@@ -13,7 +13,7 @@
   position: relative;
   z-index: var(--z-scene);
   /* The beats, plus a short tail after the film (see TAIL in BoothScene.tsx). */
-  height: calc(820svh + 20svh);
+  height: calc(820svh + 45svh);
   background: var(--velvet-deep);
   /* The curtain wall sits in front of the page above it. */
   box-shadow: 0 -30px 70px rgb(32 2 9 / 0.5);
@@ -246,7 +246,7 @@
 /* The sentence's last line, inside the booth (over the film's first frames), in the accent. */
 .booth__inside {
   position: absolute;
-  inset: auto 0 11%;
+  inset: auto 0 17%;
   margin: 0;
   padding: 0 24px;
   text-align: center;
@@ -333,7 +333,7 @@
 
 @media (max-width: 760px) {
   .booth {
-    height: calc(700svh + 20svh);
+    height: calc(700svh + 45svh);
   }
 
 }
