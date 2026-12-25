@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { HandNote } from '@/components/HandNote';
@@ -12,8 +12,7 @@ CustomEase.create('pageTurn', '.42,.05,.25,1');
 type Props = {
   cover: string;
   title: string;
-  dedication: string;
-  signature: string;
+  subtitle: string;
   stamp: { ring: string; centre: string };
   spreads: readonly BookSpread[];
   /** Opens the cover on its own a moment after it appears. */
@@ -36,13 +35,30 @@ type Turn = { from: number; to: number; duration: number; ease: string };
 const LABELS = { prev: 'back', next: 'next', hint: 'open it' };
 
 /**
+ * The edges of `count` sheets under a page, as box shadows stepping out to one side
+ * (`side` -1 left, 1 right) and down: paper, with a darker line between sheets.
+ */
+function stack(count: number, side: -1 | 1) {
+  const sheets = Math.min(7, Math.max(1, Math.round(count * 1.2)));
+  const layers: string[] = [];
+  for (let i = 1; i <= sheets; i++) {
+    const x = side * i * 1.6;
+    const y = i * 1.3;
+    layers.push(`${x}px ${y}px 0 ${i % 2 ? '#e9dfcb' : '#d9cbb1'}`);
+  }
+  // The cover board under them all, and the soft shadow of the block on the cloth.
+  layers.push(`${side * (sheets * 1.6 + 1.5)}px ${sheets * 1.3 + 1.5}px 0 #c9b796`);
+  return layers.join(', ');
+}
+
+/**
  * A photo book whose pages turn, after x-book by Hank-D-Tank: its sketchbook spreads
  * (a collage on the left page, one picture on the right) and its page that turns over
  * in 3D with GSAP. It starts closed, the cover alone in the middle as it came out of the
  * gift; opened, it slides over so the spread is centred. Click a page, the arrows, or
  * use the arrow keys.
  */
-export function PhotoBook({ cover, title, dedication, signature, stamp, spreads, autoOpen = true, labels = LABELS }: Props) {
+export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = true, labels = LABELS }: Props) {
   const pages: Page[] = [
     { left: { kind: 'none' }, right: { kind: 'cover' } },
     { left: { kind: 'endpaper' }, right: { kind: 'title' } },
@@ -76,15 +92,32 @@ export function PhotoBook({ cover, title, dedication, signature, stamp, spreads,
   useLayoutEffect(() => {
     if (!turning || !flap.current) return;
     const next = turning.to > turning.from;
+    const page = flap.current;
+    const bookEl = book.current!;
     tween.current = gsap.fromTo(
-      flap.current,
-      { rotationY: 0 },
+      page,
+      { rotationY: 0, z: 0 },
       {
         rotationY: next ? -180 : 180,
         transformOrigin: next ? 'left center' : 'right center',
         duration: turning.duration,
         ease: turning.ease,
+        // The light on the turning page and the shadows it casts, from how far over it is
+        // (0 flat where it was, 1 flat where it lands): its face darkens as it turns edge-on
+        // to the light, it lifts off the paper as it goes, the page it uncovers comes out of
+        // its shadow and the one it lands on goes into it.
+        onUpdate: () => {
+          const t = Math.abs(gsap.getProperty(page, 'rotationY') as number) / 180;
+          const edge = Math.sin(t * Math.PI);
+          gsap.set(page, { z: edge * 26 });
+          page.style.setProperty('--front', String(Math.min(1, t * 2) * 0.32));
+          page.style.setProperty('--back', String(Math.min(1, (1 - t) * 2) * 0.32));
+          bookEl.style.setProperty('--uncover', String(Math.max(0, 1 - t * 2.2) * 0.32));
+          bookEl.style.setProperty('--cover', String(Math.max(0, t * 2 - 1) * 0.34));
+        },
         onComplete: () => {
+          bookEl.style.removeProperty('--uncover');
+          bookEl.style.removeProperty('--cover');
           setCurrent(turning.to);
           setTurning(null);
         },
@@ -133,7 +166,7 @@ export function PhotoBook({ cover, title, dedication, signature, stamp, spreads,
           <span className="pb-title">
             <span className="pb-title__name">{title}</span>
             <span className="pb-title__rule" />
-            <span className="pb-title__for">{dedication}</span>
+            <span className="pb-title__for">{subtitle}</span>
           </span>
         );
       case 'scrap':
@@ -142,7 +175,6 @@ export function PhotoBook({ cover, title, dedication, signature, stamp, spreads,
         return (
           <span className="pb-photo-page">
             <img className="pb-photo" src={h.src} alt="" draggable={false} />
-            <span className="pb-signature">{signature}</span>
           </span>
         );
     }
@@ -154,45 +186,54 @@ export function PhotoBook({ cover, title, dedication, signature, stamp, spreads,
   const land: Side = lift === 'right' ? 'left' : 'right';
   const at = turning ? turning.to : shown;
   const caption = at === 0 ? labels.hint : at >= 2 ? `${at - 1} / ${spreads.length}` : '';
+  // The pages already read lie under the left page, those to come under the right: their
+  // edges show along the outside and the foot of each side (more of them, a thicker block).
+  const stacks = {
+    '--stack-left': stack(at <= 1 ? 1 : at, -1),
+    '--stack-right': stack(Math.max(1, last - at + 1), 1),
+  } as CSSProperties;
 
   return (
-    <div className="pb" data-closed={shown === 0 && !turning ? '' : undefined}>
+    <div className="pb" data-closed={shown === 0 && !turning ? '' : undefined} style={stacks}>
       <div className="pb-stage">
         <HandNote className="pb-arrow pb-arrow--prev" arrow="before" arrowFlip arrowTurn={-70} onClick={prev} label="Previous page">
           {labels.prev}
         </HandNote>
 
-        <div
-          ref={book}
-          className="pb-book"
-          onClick={(event) => {
-            const box = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < box.left + box.width / 2) prev();
-            else next();
-          }}
-        >
-          <div className="pb-half pb-half--left" data-kind={page.left.kind}>
-            {half(page.left)}
-          </div>
-          <div className="pb-half pb-half--right" data-kind={page.right.kind}>
-            {half(page.right)}
-          </div>
-          {turning && target && (
-            <>
-              <div className={`pb-half pb-half--${lift}`} data-kind={target[lift].kind}>
-                {half(target[lift])}
-              </div>
-              <div ref={flap} className={`pb-flap pb-flap--${lift}`}>
-                <div className="pb-face" data-kind={page[lift].kind}>
-                  {half(page[lift])}
+        {/* Seen as it lies in front of you: tipped back and turned a touch. */}
+        <div className="pb-tilt">
+          <div
+            ref={book}
+            className="pb-book"
+            onClick={(event) => {
+              const box = event.currentTarget.getBoundingClientRect();
+              if (event.clientX < box.left + box.width / 2) prev();
+              else next();
+            }}
+          >
+            <div className="pb-half pb-half--left" data-kind={page.left.kind}>
+              {half(page.left)}
+            </div>
+            <div className="pb-half pb-half--right" data-kind={page.right.kind}>
+              {half(page.right)}
+            </div>
+            {turning && target && (
+              <>
+                <div className={`pb-half pb-half--${lift}`} data-kind={target[lift].kind}>
+                  {half(target[lift])}
                 </div>
-                <div className="pb-face pb-face--back" data-kind={target[land].kind}>
-                  {half(target[land])}
+                <div ref={flap} className={`pb-flap pb-flap--${lift}`}>
+                  <div className="pb-face" data-kind={page[lift].kind}>
+                    {half(page[lift])}
+                  </div>
+                  <div className="pb-face pb-face--back" data-kind={target[land].kind}>
+                    {half(target[land])}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-          <span className="pb-gutter" aria-hidden="true" />
+              </>
+            )}
+            <span className="pb-gutter" aria-hidden="true" />
+          </div>
         </div>
 
         <HandNote className="pb-arrow pb-arrow--next" arrow="after" arrowTurn={70} onClick={next} label="Next page">

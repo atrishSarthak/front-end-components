@@ -1,8 +1,8 @@
 /**
  * The photo book, laid out like x-book's sketchbook spreads: on the left page a little
- * collage (stickers, a rubber stamp, a note on a ticket), on the right one photo, signed.
+ * collage (stickers, a rubber stamp, a note on a ticket), on the right one photo.
  *
- * Photos: public/assets/book/photo-N.jpg (portrait, 4:5 fills the frame exactly).
+ * Photos: public/assets/book/photo-N.jpg (landscape, 3:2 fills the frame exactly), in a fixed order.
  * Stickers: public/assets/book/stickers/ (SVG or PNG with transparency). Each is placed
  * by its centre (x, y in % of the page), its width (size, % of the page) and a turn.
  */
@@ -21,9 +21,8 @@ const S = (name: string) => `/assets/book/stickers/${name}.svg`;
 export const PHOTO_BOOK = {
   cover: '/assets/gift/book.jpg',
   title: 'The Christmas Photo Book',
-  dedication: 'for you, from me',
-  /** Signed in the corner of each photo page. */
-  signature: 'with love',
+  /** Under the title on the first page. */
+  subtitle: '25/12/26',
   /** Around the rubber stamp on the left pages. */
   stamp: { ring: 'MERRY CHRISTMAS · 2026 ·', centre: '25' },
   spreads: [

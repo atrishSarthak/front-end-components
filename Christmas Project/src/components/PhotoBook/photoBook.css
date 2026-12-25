@@ -11,21 +11,47 @@
   gap: 28px;
 }
 
+.pb-tilt {
+  /* The book as it lies on a table in front of you: its far edge tipped away, turned a touch. */
+  transform: perspective(1700px) rotateX(16deg) rotateZ(-1.2deg);
+  transform-style: preserve-3d;
+}
+
 .pb-book {
   position: relative;
   width: min(840px, 60vw, calc((100svh - 300px) * 2));
   aspect-ratio: 2 / 1;
-  perspective: 2600px;
+  /* The turning page moves in the same 3D space as the tilt. */
+  transform-style: preserve-3d;
   cursor: pointer;
+}
+
+/* The cover boards around the open pages: burgundy cloth a little bigger than the paper. */
+.pb-book::after {
+  content: '';
+  position: absolute;
+  inset: -1.4% -1.1% -2.4%;
+  z-index: -1;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 6%, transparent 47%, rgb(0 0 0 / 0.35) 50%, transparent 53%, transparent 94%, rgb(0 0 0 / 0.25)),
+    #5e1222;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  transition: opacity 0.5s;
+}
+
+.pb[data-closed] .pb-book::after {
+  opacity: 0;
 }
 
 /* The shadow under the open book; closed, only under the cover. */
 .pb-book::before {
   content: '';
   position: absolute;
-  inset: 6% 3% -2% 3%;
+  inset: 8% 2% -5% 2%;
+  z-index: -2;
   border-radius: 18px;
-  background: rgb(18 2 6 / 0.45);
+  background: rgb(14 1 4 / 0.6);
   filter: blur(30px);
   transition: left 0.9s var(--ease-out), opacity 0.6s;
 }
@@ -95,7 +121,92 @@
   transform: rotateY(180deg);
 }
 
-/* ---- A photo page: the picture, inset like x-book's artworks, and signed. ---- */
+/* ---- The paper: stacked edges, the curve into the spine, the turn's light --------- */
+
+/* The sheets under each page show at its outer edge and foot (PhotoBook stack()). */
+.pb-half--left:not([data-kind='none']) {
+  box-shadow: var(--stack-left);
+}
+
+.pb-half--right {
+  box-shadow: var(--stack-right);
+}
+
+/* Paper curving down into the binding (dark at the spine, a soft highlight where it rises),
+   and lifting a little at the outer edge. Over everything on the page. */
+.pb-half::after,
+.pb-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.pb-half--right::after,
+.pb-face:not(.pb-face--back)::after {
+  background: linear-gradient(90deg, rgb(50 25 10 / 0.5), rgb(50 25 10 / 0.2) 3.5%, rgb(50 25 10 / 0.05) 7%, rgb(255 250 240 / 0.16) 10%, rgb(255 250 240 / 0) 17%, rgb(0 0 0 / 0) 93%, rgb(50 25 10 / 0.1));
+}
+
+.pb-half--left::after,
+.pb-face--back::after {
+  background: linear-gradient(270deg, rgb(50 25 10 / 0.5), rgb(50 25 10 / 0.2) 3.5%, rgb(50 25 10 / 0.05) 7%, rgb(255 250 240 / 0.16) 10%, rgb(255 250 240 / 0) 17%, rgb(0 0 0 / 0) 93%, rgb(50 25 10 / 0.1));
+}
+
+/* The cover and the spread's empty side have no paper curve. */
+.pb-half[data-kind='cover']::after,
+.pb-face[data-kind='cover']::after,
+.pb-half[data-kind='none']::after {
+  display: none;
+}
+
+/* The turning page: its face darkens as it turns edge-on to the light (PhotoBook --front, --back). */
+.pb-face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(30 12 6 / 0.5), rgb(30 12 6 / 0.85));
+  opacity: var(--front, 0);
+}
+
+.pb-face--back::before {
+  background: linear-gradient(270deg, rgb(30 12 6 / 0.5), rgb(30 12 6 / 0.85));
+  opacity: var(--back, 0);
+}
+
+/* The shadows it casts: on the page it uncovers (fading as it lifts away) and on the page
+   it comes down onto. --uncover and --cover are set on the book as it turns. */
+.pb-half::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.pb-half--right::before {
+  background: linear-gradient(90deg, rgb(30 12 6 / 1), rgb(30 12 6 / 0.25) 70%);
+}
+
+.pb-half--left::before {
+  background: linear-gradient(270deg, rgb(30 12 6 / 1), rgb(30 12 6 / 0.25) 70%);
+}
+
+/* The page being uncovered (drawn under the turning flap) and the page it lands on. */
+.pb-book:has(.pb-flap--right) .pb-half--right::before,
+.pb-book:has(.pb-flap--left) .pb-half--left::before {
+  opacity: var(--uncover, 0);
+}
+
+.pb-book:has(.pb-flap--right) .pb-half--left::before,
+.pb-book:has(.pb-flap--left) .pb-half--right::before {
+  opacity: var(--cover, 0);
+}
+
+/* ---- A photo page: the picture, inset like x-book's artworks. ---- */
 .pb-photo-page,
 .pb-scrap {
   position: absolute;
@@ -106,22 +217,13 @@
 .pb-photo {
   position: absolute;
   left: 50%;
-  top: 46%;
-  width: 66cqw;
-  aspect-ratio: 4 / 5;
+  top: 50%;
+  width: 82cqw;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   transform: translate(-50%, -50%);
   box-shadow: 0 0.4cqw 1.2cqw rgb(60 30 15 / 0.22);
   user-select: none;
-}
-
-.pb-signature {
-  position: absolute;
-  right: 9cqw;
-  bottom: 4.5cqw;
-  font: italic 5.4cqw/1 var(--font-serif);
-  color: #3d2a20;
-  rotate: -6deg;
 }
 
 /* ---- A collage page (ScrapPage.tsx) ---------------------------------------------- */
@@ -245,6 +347,8 @@
   font-family: var(--font-serif);
   font-size: clamp(26px, 2.6vw, 40px);
   font-style: italic;
+  text-wrap: balance;
+  max-width: 80%;
   color: #7a2030;
 }
 
@@ -266,9 +370,11 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(50% - 40px);
-  width: 80px;
-  background: linear-gradient(90deg, rgb(40 14 8 / 0), rgb(40 14 8 / 0.16) 46%, rgb(40 14 8 / 0.26) 50%, rgb(40 14 8 / 0.16) 54%, rgb(40 14 8 / 0));
+  z-index: 12;
+  left: calc(50% - 24px);
+  width: 48px;
+  background: linear-gradient(90deg, rgb(40 14 8 / 0), rgb(40 14 8 / 0.12) 38%, rgb(40 14 8 / 0.5) 49.5%, rgb(255 245 230 / 0.25) 50.5%, rgb(40 14 8 / 0.12) 62%, rgb(40 14 8 / 0));
+  pointer-events: none;
   transition: opacity 0.4s;
 }
 
