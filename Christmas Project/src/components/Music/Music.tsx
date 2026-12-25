@@ -6,7 +6,7 @@ const SRC = '/assets/audio/christmas.m4a';
 const VOLUME = 0.35;
 const KEY = 'music';
 /** How long the note pointing at the switch stays, once the site has opened. */
-const CUE_MS = 1000;
+const CUE_MS = 2000;
 
 /**
  * Christmas music under the whole site (public/assets/audio, a static file, so it works the
