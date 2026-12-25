@@ -28,7 +28,7 @@ export const PHOTO_BOOK = {
   spreads: [
     {
       photo: '/assets/book/photo-1.jpg',
-      note: 'A little note about this one goes here.',
+      note: 'The OG pose. Where it all started.',
       date: '25 12 26',
       stickers: [
         { src: S('dog'), x: 74, y: 22, size: 30, rotate: 8 },
@@ -37,7 +37,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-2.jpg',
-      note: 'And one about this one.',
+      note: 'You did it. No, you did.',
       date: '25 12 26',
       stickers: [
         { src: S('cat'), x: 26, y: 78, size: 30, rotate: -8 },
@@ -46,7 +46,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-3.jpg',
-      note: 'Remember this day?',
+      note: 'Deep in thought, about absolutely nothing.',
       date: '25 12 26',
       stickers: [
         { src: S('dog'), x: 24, y: 80, size: 26, rotate: -10 },
@@ -56,7 +56,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-4.jpg',
-      note: 'My favourite of us.',
+      note: 'Stacked up, same squish, twice.',
       date: '25 12 26',
       stickers: [
         { src: S('cat'), x: 76, y: 20, size: 28, rotate: 10 },
@@ -65,7 +65,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-5.jpg',
-      note: 'This one makes me laugh every time.',
+      note: 'Shocked vs. smug. Guess who is who.',
       date: '25 12 26',
       stickers: [
         { src: S('dog'), x: 76, y: 80, size: 28, rotate: 6 },
@@ -74,7 +74,7 @@ export const PHOTO_BOOK = {
     },
     {
       photo: '/assets/book/photo-6.jpg',
-      note: 'And the last one, for now.',
+      note: 'That is it for now. See you soon.',
       date: '25 12 26',
       stickers: [
         { src: S('heart'), x: 24, y: 80, size: 18, rotate: -10 },

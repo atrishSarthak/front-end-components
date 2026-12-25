@@ -196,7 +196,7 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
   } as CSSProperties;
 
   return (
-    <div className="pb" data-closed={shown === 0 && !turning ? '' : undefined} style={stacks}>
+    <div className="pb" data-closed={shown === 0 && !turning ? '' : undefined} data-last={at === last ? '' : undefined} style={stacks}>
       <div className="pb-stage">
         <HandNote className="pb-arrow pb-arrow--prev" arrow="before" arrowFlip arrowTurn={-70} onClick={prev} label="Previous page">
           {labels.prev}

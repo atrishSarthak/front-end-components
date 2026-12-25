@@ -380,6 +380,11 @@
   visibility: hidden;
 }
 
+/* On the last spread there is nothing more to turn to. */
+.pb[data-last] .pb-arrow--next {
+  visibility: hidden;
+}
+
 .pb-caption {
   min-height: 1.3em;
   margin: 0;
