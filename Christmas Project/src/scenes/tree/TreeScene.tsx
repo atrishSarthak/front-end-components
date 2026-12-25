@@ -110,7 +110,14 @@ export function TreeScene({ settled }: Props) {
 
   const valid = useCallback((x: number, y: number) => validAt(x, y), []);
   function validAt(x: number, y: number) {
-    return !!mask.current && x >= 0 && x < 1 && y >= 0 && y < 0.965 && mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120;
+    return (
+      !!mask.current &&
+      x >= 0 &&
+      x < 1 &&
+      y >= 0 &&
+      y < 0.965 &&
+      mask.current[(Math.floor(y * TREE_HEIGHT) * TREE_WIDTH + Math.floor(x * TREE_WIDTH)) * 4 + 3] > 120
+    );
   }
 
   function showPreview(x: number, y: number) {
@@ -143,6 +150,39 @@ export function TreeScene({ settled }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, valid]);
+
+  // Dragging straight from a shelf onto the tree: press an ornament, carry it over, let go on
+  // a branch. A press without moving is still a pick (then a click on the tree places it).
+  const shelfDrag = useRef<{ sx: number; sy: number; moved: boolean } | null>(null);
+  const placeAt = useRef<(clientX: number, clientY: number) => void>(() => {});
+  placeAt.current = (clientX, clientY) => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r) return;
+    const inside = clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+    if (inside && valid((clientX - r.left) / r.width, (clientY - r.top) / r.height))
+      place((clientX - r.left) / r.width, (clientY - r.top) / r.height);
+    else setActive(null);
+  };
+  function shelfDown(e: ReactPointerEvent<HTMLButtonElement>, a: Asset) {
+    if (e.button !== 0 || !ready) return;
+    choose(a);
+    const r = stage.current?.getBoundingClientRect();
+    if (r) keyPos.current = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    shelfDrag.current = { sx: e.clientX, sy: e.clientY, moved: false };
+    const move = (ev: PointerEvent) => {
+      const d = shelfDrag.current;
+      if (d && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) > 6) d.moved = true;
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      const d = shelfDrag.current;
+      shelfDrag.current = null;
+      if (d?.moved) placeAt.current(ev.clientX, ev.clientY);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
 
   function choose(a: Asset) {
     setActive(a);
@@ -239,7 +279,17 @@ export function TreeScene({ settled }: Props) {
     e.stopPropagation();
     setSelected(o.id);
     const r = stage.current!.getBoundingClientRect();
-    drag.current = { o, el: e.currentTarget, sx: e.clientX, sy: e.clientY, dx: e.clientX - (r.left + o.x * r.width), dy: e.clientY - (r.top + o.y * r.height), x: o.x, y: o.y, moved: false };
+    drag.current = {
+      o,
+      el: e.currentTarget,
+      sx: e.clientX,
+      sy: e.clientY,
+      dx: e.clientX - (r.left + o.x * r.width),
+      dy: e.clientY - (r.top + o.y * r.height),
+      x: o.x,
+      y: o.y,
+      moved: false,
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
@@ -270,14 +320,21 @@ export function TreeScene({ settled }: Props) {
     drag.current = null;
   }
 
-
   function palette(category: Asset['category']) {
     return (
       <div className="palette">
         {assets
           .filter((a) => a.category === category)
           .map((a) => (
-            <button key={a.id} className={`asset ${active?.id === a.id ? 'active' : ''}`} aria-label={`Add ${a.name}`} title={a.name} onClick={() => choose(a)} disabled={!ready}>
+            <button
+              key={a.id}
+              className={`asset ${active?.id === a.id ? 'active' : ''}`}
+              aria-label={`Add ${a.name}`}
+              title={a.name}
+              onPointerDown={(e) => shelfDown(e, a)}
+              onClick={() => active?.id !== a.id && choose(a)}
+              disabled={!ready}
+            >
               <img src={a.src} alt="" draggable={false} />
               <span>{a.name}</span>
             </button>
@@ -315,8 +372,9 @@ export function TreeScene({ settled }: Props) {
           <aside className="side left" data-reveal>
             {palette('baubles')}
             <div className="handwritten">
-              add a little
-              <br />more sparkle <span>⤴</span>
+              add more sparkle
+              <br />
+              to the tree <span>⤴</span>
             </div>
           </aside>
 
@@ -340,7 +398,8 @@ export function TreeScene({ settled }: Props) {
                 if (active) {
                   const r = e.currentTarget.getBoundingClientRect();
                   place((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-                } else if (e.target === e.currentTarget || ['tree-image', 'tree-sway'].some((c) => (e.target as HTMLElement).classList.contains(c))) setSelected(null);
+                } else if (e.target === e.currentTarget || ['tree-image', 'tree-sway'].some((c) => (e.target as HTMLElement).classList.contains(c)))
+                  setSelected(null);
               }}
             >
               {/* Everything that bends with the wind. The stage itself never moves, so pointer
@@ -404,8 +463,6 @@ export function TreeScene({ settled }: Props) {
             </button>
           )}
         </div>
-
-
       </main>
 
       <section className={`mobile-drawer ${drawer ? 'expanded' : ''}`} aria-label="Decoration drawer">
@@ -430,12 +487,16 @@ export function TreeScene({ settled }: Props) {
       </section>
 
       {active && (
-        <div ref={preview} className="floating" aria-hidden="true" style={{ transform: `translate(${-active.anchor.x * 100}%,${-active.anchor.y * 100}%)` }}>
+        <div
+          ref={preview}
+          className="floating"
+          aria-hidden="true"
+          style={{ transform: `translate(${-active.anchor.x * 100}%,${-active.anchor.y * 100}%)` }}
+        >
           <img src={active.src} alt="" />
           <span>+</span>
         </div>
       )}
-
     </div>
   );
 }
