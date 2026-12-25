@@ -650,6 +650,11 @@
   background: none;
 }
 
+/* Its handwritten "scroll slowly" prompt is replaced by the shared scroll cue (GiftScreen). */
+.gift-screen .gift-letter .li-scroll-cue {
+  display: none;
+}
+
 /* The stage's paper grain is for a plain backdrop; over the room it is a grey veil that
    arrived with the letter. */
 .gift-screen .gift-letter .li-stage::after {

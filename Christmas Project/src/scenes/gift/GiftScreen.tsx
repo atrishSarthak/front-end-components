@@ -1,6 +1,7 @@
 import { Suspense, forwardRef, lazy, useEffect, useRef } from 'react';
 import { HandNote } from '@/components/HandNote';
 import { PhotoBook } from '@/components/PhotoBook';
+import { ScrollHint } from '@/components/ScrollHint';
 import { PHOTO_BOOK } from '@/config/photoBook';
 import { site } from '@/config/site';
 import { smoothScrollElement } from '@/lib/smoothScroll';
@@ -45,21 +46,25 @@ export const GiftScreen = forwardRef<HTMLDivElement, Props>(function GiftScreen(
           <PhotoBook {...PHOTO_BOOK} labels={site.gift.book} />
         </div>
       ) : (
-        // Its own scroll: the page under it stays still (and the page's smooth scroll lets it be).
-        <div ref={scroller} className="gift-screen__scroll" data-lenis-prevent="">
-          <div className="gift-screen__scroll-content">
-            {/* Started once the sweep is over: setting up its WebGL takes a moment, unseen while nothing moves. */}
-            {settled && (
-              <Suspense fallback={null}>
-                <EnvelopeLetter className="gift-letter" theme="dark" scroller={scroller} inscription={site.gift.envelope} labels={letter.labels}>
-                  {letter.paragraphs.map((text, i) => (
-                    <p key={i}>{text}</p>
-                  ))}
-                </EnvelopeLetter>
-              </Suspense>
-            )}
+        <>
+          {/* Its own scroll: the page under it stays still (and the page's smooth scroll lets it be). */}
+          {/* The same cue as the first scene's, following the letter's own scroll. */}
+          <ScrollHint active={settled} scroller={scroller} label={letter.labels.scroll} />
+          <div ref={scroller} className="gift-screen__scroll" data-lenis-prevent="">
+            <div className="gift-screen__scroll-content">
+              {/* Started once the sweep is over: setting up its WebGL takes a moment, unseen while nothing moves. */}
+              {settled && (
+                <Suspense fallback={null}>
+                  <EnvelopeLetter className="gift-letter" theme="dark" scroller={scroller} inscription={site.gift.envelope} labels={letter.labels}>
+                    {letter.paragraphs.map((text, i) => (
+                      <p key={i}>{text}</p>
+                    ))}
+                  </EnvelopeLetter>
+                </Suspense>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

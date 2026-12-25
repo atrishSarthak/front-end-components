@@ -56,6 +56,8 @@ export const site = {
         open: 'scroll slowly to open it',
         skip: 'skip to the letter',
         replay: 'read it again from the start',
+        /** The scroll cue over the letter screen. */
+        scroll: 'scroll to open it',
       },
       /** The letter, a paragraph to a line, printed onto the paper as it unfolds. */
       paragraphs: [
