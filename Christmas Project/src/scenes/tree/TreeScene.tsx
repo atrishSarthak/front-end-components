@@ -38,7 +38,7 @@ export function TreeScene({ settled }: Props) {
   useEffect(() => {
     if (!settled) return;
     const show = window.setTimeout(() => setCue(true), 900);
-    const hide = window.setTimeout(() => setCue(false), 7900);
+    const hide = window.setTimeout(() => setCue(false), 1900);
     const scrolled = () => scrollY > 24 && setCue(false);
     window.addEventListener('scroll', scrolled, { passive: true });
     return () => {
