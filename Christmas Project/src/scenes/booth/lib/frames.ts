@@ -2,22 +2,36 @@
  * The booth film as a sequence of still frames, drawn on a canvas as the visitor scrolls
  * (scrubbing a <video> by scroll position is jerky, Safari especially).
  *
- * Frames come from the AI clip: watermark painted out, the stretch where faces turn to
- * profile thinned to every 6th frame so it passes quickly, every 2nd frame elsewhere,
- * upscaled 4x with Real-ESRGAN. Two sizes: 2560px for large retina screens, 1920px for
- * everything else (phones too: a portrait crop uses the frame's full height).
+ * Every frame of the clip is kept, so the scrub never jumps; each is drawn sharp (no
+ * cross-fading) and never zoomed. Watermark filled in from other frames of the clip;
+ * the desktop set is upscaled 2x with Real-ESRGAN, phones get the native frames. JPEG:
+ * Chrome redraws a JPEG frame in a fraction of the time a WebP one takes, which is what
+ * keeps scrubbing at full frame rate. 1920px for desktops, 1280px for phones.
  */
-export const FRAME_COUNT = 87;
+export const FRAME_COUNT = 240;
 
-type FrameSet = '2560' | '1920';
+type FrameSet = '1920' | '1280';
 
-const frameSrc = (set: FrameSet, index: number) => `/assets/booth/frames/${set}/${String(index).padStart(3, '0')}.webp`;
+const frameSrc = (set: FrameSet, index: number) => `/assets/booth/frames/${set}/${String(index).padStart(3, '0')}.jpg`;
 
-export const pickFrameSet = (): FrameSet => (window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 2100 ? '2560' : '1920');
+export const pickFrameSet = (): FrameSet => (Math.max(window.innerWidth, window.innerHeight * 0.9) * Math.min(window.devicePixelRatio || 1, 2) > 1500 && window.innerWidth > 760 ? '1920' : '1280');
 
+/** The frame (fractional) for a progress 0-1 through the film: one even pace, so the film follows the scroll exactly. */
+export const frameAt = (progress: number) => Math.min(Math.max(progress, 0), 1) * (FRAME_COUNT - 1);
+
+export type Frame = HTMLImageElement;
+
+const frameSize = (frame: Frame) => [frame.naturalWidth, frame.naturalHeight];
+
+/**
+ * Loads every frame up front, in order (a few at a time), so scrubbing never waits on
+ * the network. (Pre-decoding a window of ImageBitmaps was tried: it crashed Chrome's
+ * GPU process on long back-and-forth scrubs, so frames stay plain images.)
+ */
 export class FrameSequence {
   private readonly images: (HTMLImageElement | null)[] = Array(FRAME_COUNT).fill(null);
   private started = false;
+  private disposed = false;
 
   constructor(
     private readonly set: FrameSet,
@@ -37,6 +51,7 @@ export class FrameSequence {
         image
           .decode()
           .then(() => {
+            if (this.disposed) return;
             this.images[index] = image;
             this.onLoad(index);
           })
@@ -46,11 +61,11 @@ export class FrameSequence {
     const worker = async () => {
       while (next < FRAME_COUNT) await fetchFrame(next++);
     };
-    void fetchFrame(0).then(() => Promise.all([worker(), worker(), worker(), worker()]));
+    void fetchFrame(0).then(() => Promise.all(Array.from({ length: 6 }, worker)));
   }
 
-  /** The loaded frame closest to `index` (so a fast scroll never shows a blank). */
-  nearest(index: number): HTMLImageElement | null {
+  /** The frame for `index`, or the closest loaded one (so a fast scroll never shows a blank). */
+  nearest(index: number): Frame | null {
     for (let offset = 0; offset < FRAME_COUNT; offset++) {
       const before = this.images[index - offset];
       if (before) return before;
@@ -60,8 +75,8 @@ export class FrameSequence {
     return null;
   }
 
-  has(index: number) {
-    return !!this.images[index];
+  dispose() {
+    this.disposed = true;
   }
 }
 
@@ -85,8 +100,9 @@ export function frameRect(canvasWidth: number, canvasHeight: number, imageWidth:
 }
 
 /** Draws one frame (or blends a second one over it with `alpha`). */
-export function drawFrame(ctx: CanvasRenderingContext2D, image: HTMLImageElement, alpha = 1) {
-  const r = frameRect(ctx.canvas.width, ctx.canvas.height, image.naturalWidth, image.naturalHeight);
+export function drawFrame(ctx: CanvasRenderingContext2D, image: Frame, alpha = 1) {
+  const [w, h] = frameSize(image);
+  const r = frameRect(ctx.canvas.width, ctx.canvas.height, w, h);
   ctx.globalAlpha = alpha;
   ctx.drawImage(image, r.x, r.y, r.width, r.height);
   ctx.globalAlpha = 1;
@@ -111,8 +127,9 @@ export function featherBand(ctx: CanvasRenderingContext2D, top: number, height: 
 }
 
 /** A tiny cover-fit copy of the frame; stretched by CSS it reads as a soft glow of the scene. */
-export function drawAmbient(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
+export function drawAmbient(ctx: CanvasRenderingContext2D, image: Frame) {
   const { width, height } = ctx.canvas;
-  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-  ctx.drawImage(image, (width - image.naturalWidth * scale) / 2, (height - image.naturalHeight * scale) / 2, image.naturalWidth * scale, image.naturalHeight * scale);
+  const [w, h] = frameSize(image);
+  const scale = Math.max(width / w, height / h);
+  ctx.drawImage(image, (width - w * scale) / 2, (height - h * scale) / 2, w * scale, h * scale);
 }

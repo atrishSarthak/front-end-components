@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { drawAmbient, drawFrame, featherBand, FRAME_COUNT, FrameSequence, pickFrameSet } from './lib/frames';
+import { drawAmbient, drawFrame, featherBand, type Frame, FrameSequence, frameAt, pickFrameSet } from './lib/frames';
 import './booth.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -22,12 +22,13 @@ type Props = {
 const BEATS = {
   copy: [0.02, 0.26],
   copyOut: [0.29, 0.36],
-  open: [0.34, 0.56],
-  film: [0.5, 1],
+  open: [0.32, 0.54],
+  /** Starts once the curtains are fully open, so the two never share a frame's work. */
+  film: [0.56, 1],
 } as const;
 
 /** For reduced motion: one still from the moment they pose together. */
-const STILL_FRAME = 66;
+const STILL_FRAME = 186;
 
 /**
  * Scene 2: the photo booth. Copy on closed velvet curtains, the curtains draw back, then
@@ -41,27 +42,26 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
   const position = useRef(0);
   const draw = useRef(() => {});
   const reduced = useReducedMotion();
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
   const filmChange = useRef(onFilmChange);
   filmChange.current = onFilmChange;
 
-  // Canvas drawing: the current frame plus a blend into the next, so the film reads as
-  // continuous motion between the stored frames.
+  // Canvas drawing: always one whole frame, the nearest to the scroll position.
   useEffect(() => {
     const element = canvas.current!;
     const ctx = element.getContext('2d')!;
     const glow = ambient.current!.getContext('2d')!;
+    let drawn: Frame | null = null;
 
     const render = () => {
       const frames = sequence.current;
-      const at = reduced ? STILL_FRAME : position.current;
-      const index = Math.floor(at);
+      const index = reduced ? STILL_FRAME : Math.round(position.current);
       const base = frames?.nearest(index);
-      if (!base) return;
+      if (!base || base === drawn) return;
+      drawn = base;
       ctx.clearRect(0, 0, element.width, element.height);
       const rect = drawFrame(ctx, base);
-      const next = index + 1;
-      const blend = at - index;
-      if (!reduced && blend > 0.01 && next < FRAME_COUNT && frames!.has(index) && frames!.has(next)) drawFrame(ctx, frames!.nearest(next)!, blend);
       if (rect.banded) {
         featherBand(ctx, rect.y, rect.height);
         drawAmbient(glow, base);
@@ -74,17 +74,23 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
       element.width = Math.round(element.clientWidth * ratio);
       element.height = Math.round(element.clientHeight * ratio);
       ctx.imageSmoothingQuality = 'high';
+      drawn = null;
       render();
     };
 
     sequence.current = new FrameSequence(pickFrameSet(), (index) => {
-      if (Math.abs(index - position.current) < 2 || (reduced && index === STILL_FRAME)) render();
+      // A closer frame than the one on screen has arrived.
+      if (Math.abs(index - (reduced ? STILL_FRAME : position.current)) < 3) render();
     });
     draw.current = render;
+    if (enabledRef.current) sequence.current.load();
 
     resize();
     window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      sequence.current?.dispose();
+    };
   }, [reduced]);
 
   useEffect(() => {
@@ -95,7 +101,7 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
   useEffect(() => {
     if (reduced) return;
     const scene = root.current!;
-    const film = { frame: 0 };
+    const film = { progress: 0 };
     let showingFilm = false;
 
     const ctx = gsap.context(() => {
@@ -105,7 +111,7 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           trigger: scene,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: 1,
           onUpdate: (self) => {
             const now = self.progress > BEATS.open[0] + 0.04;
             if (now !== showingFilm) filmChange.current((showingFilm = now));
@@ -126,23 +132,22 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
       const [openStart, openEnd] = BEATS.open;
       const open = openEnd - openStart;
       // Panels gather (their folds bunch up) and draw off to the sides, the valance rises,
-      // and the booth comes forward out of the dark, edge to edge.
+      // and the booth comes up out of the dark. The film itself is never scaled.
       timeline
         .to('.booth__curtain--left', { scaleX: 0.18, xPercent: -105, duration: open, ease: 'power2.inOut' }, openStart)
         .to('.booth__curtain--right', { scaleX: 0.18, xPercent: 105, duration: open, ease: 'power2.inOut' }, openStart)
         .to('.booth__valance', { yPercent: -110, duration: open * 0.7, ease: 'power2.in' }, openStart + open * 0.3)
         .to('.booth__spotlight', { opacity: 0, duration: open * 0.5 }, openStart)
-        .fromTo('.booth__film', { scale: 1.1 }, { scale: 1, duration: open + 0.08, ease: 'power2.out' }, openStart)
         .fromTo('.booth__shade', { opacity: 0.72 }, { opacity: 0, duration: open, ease: 'power1.out' }, openStart);
 
       timeline.fromTo(
         film,
-        { frame: 0 },
+        { progress: 0 },
         {
-          frame: FRAME_COUNT - 1,
+          progress: 1,
           duration: BEATS.film[1] - BEATS.film[0],
           onUpdate: () => {
-            position.current = film.frame;
+            position.current = frameAt(film.progress);
             draw.current();
           },
         },

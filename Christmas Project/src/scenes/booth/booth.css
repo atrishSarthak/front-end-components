@@ -4,15 +4,15 @@
  * Curtain colours are sampled from the booth film's own velvet, so the hand-off is seamless.
  */
 .booth {
-  --velvet-deep: #24030a;
-  --velvet: #4f0813;
-  --velvet-mid: #6a0e1c;
-  --velvet-lit: #8a1a29;
-  --velvet-sheen: #a8303c;
+  --velvet-deep: #1a0306;
+  --velvet: #3e070e;
+  --velvet-mid: #560b15;
+  --velvet-lit: #741520;
+  --velvet-sheen: #8c2129;
 
   position: relative;
   z-index: var(--z-scene);
-  height: 650svh;
+  height: 820svh;
   background: var(--velvet-deep);
   /* The curtain wall sits in front of the page above it. */
   box-shadow: 0 -30px 70px rgb(32 2 9 / 0.5);
@@ -33,7 +33,6 @@
   height: 100%;
   display: block;
   background: #1a0306;
-  will-change: transform;
 }
 
 /* Portrait screens: a soft glow of the scene fills the space around the film's band. */
@@ -224,7 +223,7 @@
 
 @media (max-width: 760px) {
   .booth {
-    height: 560svh;
+    height: 700svh;
   }
 
   .booth__curtain {

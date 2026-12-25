@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
 import { SnowFall } from '@/components/SnowFall';
 import { preloadFonts, preloadImages } from '@/lib/preload';
+import { startSmoothScroll } from '@/lib/smoothScroll';
+import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { BoothScene } from '@/scenes/booth';
 import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
@@ -50,6 +52,12 @@ export function Experience() {
   }, [effects]);
 
   const ready = phase === 'ready';
+
+  // Smooth scrolling once the page can scroll (never under the preloader, never for reduced motion).
+  useEffect(() => {
+    if (!ready || prefersReducedMotion()) return;
+    return startSmoothScroll();
+  }, [ready]);
 
   return (
     <>
