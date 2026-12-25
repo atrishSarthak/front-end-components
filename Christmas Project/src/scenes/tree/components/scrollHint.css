@@ -1,0 +1,108 @@
+/* The first view's "scroll down" cue (see ScrollHint.tsx). Above the snow, under the sweep. */
+.scroll-hint {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-ui);
+  height: 34vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 30px;
+  pointer-events: none;
+  /* A soft shade from the bottom edge so the cue reads over the tree's lower branches. */
+  background: linear-gradient(to top, rgb(26 3 9 / 0.78), rgb(26 3 9 / 0.36) 45%, transparent);
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+
+  &[data-shown='true'] {
+    opacity: 1;
+  }
+}
+
+.scroll-hint__cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ivory);
+  transform: translateY(10px);
+  transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+
+  .scroll-hint[data-shown='true'] & {
+    transform: none;
+  }
+}
+
+/* A mouse outline whose wheel rolls down and fades, on a loop. */
+.scroll-hint__mouse {
+  position: relative;
+  width: 22px;
+  height: 34px;
+  border: 1.5px solid rgb(255 245 229 / 0.85);
+  border-radius: 12px;
+}
+
+.scroll-hint__wheel {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #eac796;
+  animation: scroll-hint-wheel 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.scroll-hint__label {
+  font: 500 11px/1 var(--font-sans);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  /* Letter spacing trails the last letter: balance it so the word sits centred. */
+  margin-right: -0.32em;
+  color: rgb(255 245 229 / 0.92);
+  text-shadow: 0 1px 8px rgb(26 3 9 / 0.6);
+}
+
+/* Two small chevrons that light up one after the other, pointing the way. */
+.scroll-hint__chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+
+  span {
+    width: 7px;
+    height: 7px;
+    margin-top: -2px;
+    border-right: 1.5px solid #eac796;
+    border-bottom: 1.5px solid #eac796;
+    transform: rotate(45deg);
+    opacity: 0.25;
+    animation: scroll-hint-chevron 2s ease-in-out infinite;
+  }
+
+  span + span {
+    animation-delay: 0.25s;
+  }
+}
+
+@keyframes scroll-hint-wheel {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(11px); opacity: 0; }
+  100% { transform: translateY(11px); opacity: 0; }
+}
+
+@keyframes scroll-hint-chevron {
+  0%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint__wheel,
+  .scroll-hint__chevrons span {
+    animation: none;
+    opacity: 1;
+  }
+}

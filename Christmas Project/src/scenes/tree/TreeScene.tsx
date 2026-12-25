@@ -9,6 +9,7 @@ import { hasSaved, load, make, save, starter, withFixedLook, type Ornament, type
 import { Headline } from './components/Headline';
 import { TreeLights } from './components/TreeLights';
 import { WindFilter } from './components/WindFilter';
+import { ScrollHint } from './components/ScrollHint';
 import './tree.css';
 
 type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; dy: number; x: number; y: number; moved: boolean };
@@ -282,6 +283,7 @@ export function TreeScene({ settled }: Props) {
   return (
     <div className="tree-scene" data-settled={settled}>
       <WindFilter enabled={windAllowed} strength={scene.windStrength} wind={wind} />
+      <ScrollHint enabled={settled} />
 
       <main id="home">
         {/* Hidden until the preloader's timeline plays the entrance (see revealTreeScene). */}
@@ -296,8 +298,8 @@ export function TreeScene({ settled }: Props) {
           <aside className="side left" data-reveal>
             {palette('baubles')}
             <div className="handwritten">
-              a little sparkle,
-              <br />a lot of you <span>⤴</span>
+              add a little
+              <br />more sparkle <span>⤴</span>
             </div>
           </aside>
 
