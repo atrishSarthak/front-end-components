@@ -1,0 +1,42 @@
+/* The tree scene's handwritten aside (tree.css .handwritten), as a component. */
+.hand-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: italic 22px/1.2 var(--font-serif);
+  color: #eac796;
+  text-shadow: 0 1px 12px rgb(20 2 6 / 0.55);
+  white-space: nowrap;
+  rotate: -6deg;
+  opacity: 0.88;
+}
+
+button.hand-note {
+  cursor: pointer;
+  transition: opacity 0.3s, translate 0.4s var(--ease-out);
+}
+
+button.hand-note:hover,
+button.hand-note:focus-visible {
+  opacity: 1;
+  translate: 0 -2px;
+}
+
+button.hand-note:focus-visible {
+  outline: 1px dashed rgb(234 199 150 / 0.6);
+  outline-offset: 8px;
+}
+
+.hand-note__arrow {
+  flex: none;
+  width: 44px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

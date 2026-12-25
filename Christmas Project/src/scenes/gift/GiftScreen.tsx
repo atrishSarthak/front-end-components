@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { HandNote } from '@/components/HandNote';
 import { site } from '@/config/site';
 
 type Props = {
@@ -14,9 +15,9 @@ export const GiftScreen = forwardRef<HTMLDivElement, Props>(function GiftScreen(
   const copy = site.gift.screens[kind];
   return (
     <div ref={ref} className="gift-screen" data-kind={kind} role="dialog" aria-modal="true" aria-labelledby={`gift-screen-${kind}`}>
-      <button type="button" className="gift-screen__back" onClick={onBack}>
+      <HandNote className="gift-screen__back" arrow="before" arrowFlip arrowTurn={-60} onClick={onBack}>
         {site.gift.back}
-      </button>
+      </HandNote>
       <div className="gift-screen__body">
         <p className="gift__eyebrow">{copy.eyebrow}</p>
         <h2 id={`gift-screen-${kind}`} className="gift-screen__title">

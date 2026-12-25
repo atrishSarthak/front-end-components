@@ -1,3 +1,4 @@
+import { HandNote } from '@/components/HandNote';
 import { site } from '@/config/site';
 import type { ItemId } from './opening';
 
@@ -37,7 +38,9 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
               <div key={side} className="giftbox__face giftbox__rim" data-side={side} />
             ))}
             <div className="giftbox__face giftbox__top" />
-            <img className="giftbox__bow" src="/assets/gift/bow.webp" alt="" draggable={false} />
+            <span className="giftbox__bow">
+              <img src="/assets/gift/bow.webp" alt="" draggable={false} />
+            </span>
           </div>
 
           {/* What is inside: hidden until the lid is off. */}
@@ -46,7 +49,9 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
               <span className="gift-book">
                 <img src="/assets/gift/book.jpg" alt="" draggable={false} />
               </span>
-              <span className="gift-item__label">{items.book}</span>
+              <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
+                {items.book}
+              </HandNote>
             </span>
           </button>
           <button
@@ -63,7 +68,9 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
           >
             <span className="gift-item__body">
               <img className="gift-bouquet" src="/assets/gift/bouquet.webp" alt="" draggable={false} />
-              <span className="gift-item__label">{items.bouquet}</span>
+              <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
+                {items.bouquet}
+              </HandNote>
             </span>
           </button>
           <button type="button" className="gift-item" data-item="letter" onClick={() => onChoose('letter')} disabled={!open} aria-label={items.letter}>
@@ -73,7 +80,9 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
                 <span className="gift-envelope__seal">{site.gift.seal}</span>
                 <span className="gift-envelope__to">{site.gift.envelope}</span>
               </span>
-              <span className="gift-item__label">{items.letter}</span>
+              <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
+                {items.letter}
+              </HandNote>
             </span>
           </button>
         </div>

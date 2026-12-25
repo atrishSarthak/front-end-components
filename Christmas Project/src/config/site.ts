@@ -23,17 +23,18 @@ export const site = {
   gift: {
     eyebrow: 'ONE MORE THING',
     title: 'Something under the tree is for you',
-    hint: 'Click the gift to open it',
+    hint: 'open me',
     openLabel: 'Open the gift',
-    close: 'Close',
-    back: 'Back to the gift',
+    close: 'put it all back under the tree',
+    closeLabel: 'Put everything back in the box, under the tree',
+    back: 'back to the gift',
     /** Written on the envelope; its wax seal carries the initial. */
     envelope: 'For you',
     seal: 'S',
     items: {
-      book: 'Our photo book',
-      bouquet: 'Flowers for you',
-      letter: 'A letter for you',
+      book: 'our photo book',
+      bouquet: 'flowers, for you',
+      letter: 'a letter, for you',
     },
     /** Placeholder pages until their components arrive. */
     screens: {

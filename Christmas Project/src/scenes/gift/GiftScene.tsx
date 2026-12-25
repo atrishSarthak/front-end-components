@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { HandNote } from '@/components/HandNote';
 import { SweepPanels, sweepTimeline } from '@/components/SceneSweep';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -155,6 +156,7 @@ export function GiftScene({ onFocusChange }: Props) {
         <div className="gift__room">
           <DecoratedTree className="gift__tree" paused={focus} />
           <div className="gift__tree-shadow" aria-hidden="true" />
+          <div className="gift__floor-shadow" aria-hidden="true" />
         </div>
         <div className="gift__veil" aria-hidden="true" />
 
@@ -167,13 +169,13 @@ export function GiftScene({ onFocusChange }: Props) {
 
         <GiftBox onOpen={open} onChoose={choose} open={view === 'open'} focused={focused} />
 
-        <button type="button" className="gift__hint" onClick={open} tabIndex={-1} aria-hidden="true">
+        <HandNote className="gift__hint" arrow="before" arrowTurn={200} onClick={open}>
           {site.gift.hint}
-        </button>
+        </HandNote>
 
-        <button type="button" className="gift__close" onClick={close} aria-label="Close the gift">
+        <HandNote className="gift__close" arrow="before" arrowFlip arrowTurn={-20} onClick={close} label={site.gift.closeLabel}>
           {site.gift.close}
-        </button>
+        </HandNote>
       </div>
 
       {screen && <GiftScreen ref={screenRef} kind={screen} onBack={back} />}
