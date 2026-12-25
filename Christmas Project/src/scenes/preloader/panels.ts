@@ -13,7 +13,8 @@ export type SweepPanel = { color: string; glow?: string };
 export const SWEEP_PANELS: SweepPanel[] = [
   // Glows use the shared --backdrop-size, so they line up exactly with the
   // first-paint cover (index.html) and with the page backdrop underneath.
-  { color: 'var(--color-green-deep)', glow: 'var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat' },
+  // The green velvet (with the first-paint cover in index.html showing the same image).
+  { color: 'var(--color-green-deep)', glow: "#0a2217 url('/assets/brand/preloader-bg.jpg') 50% 50% / cover no-repeat" },
   { color: 'var(--color-ivory)' },
   { color: 'var(--color-gold)' },
   { color: 'var(--color-red)' },

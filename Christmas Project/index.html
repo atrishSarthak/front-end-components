@@ -12,8 +12,9 @@
     <style>
       html { background: #0a2217; }
       /* Must match the preloader sheet exactly (gradient drawn on a viewport + curve tall box, see --backdrop-size), or the light jumps when it hands over. */
-      #boot-cover { position: fixed; inset: 0; z-index: 499; background: #0a2217 radial-gradient(ellipse at 50% 32%, #235a40 0, #1b4a34 30%, #163f2c 55%, #10301f 80%, #0a2217 100%) 0 0 / 100% calc(100vh + 10.336vw) no-repeat; }
+      #boot-cover { position: fixed; inset: 0; z-index: 499; background: #0a2217 url('/assets/brand/preloader-bg.jpg') 50% 50% / cover no-repeat; }
     </style>
+    <link rel="preload" as="image" href="/assets/brand/preloader-bg.jpg" />
   </head>
   <body data-phase="boot">
     <!-- Removed by the preloader once its own sheet is on screen. -->
