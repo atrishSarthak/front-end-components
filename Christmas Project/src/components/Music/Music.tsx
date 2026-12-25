@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HandNote } from '@/components/HandNote';
 import './music.css';
+import { track } from '@/lib/track';
 
 const SRC = '/assets/audio/christmas.m4a';
 const VOLUME = 0.35;
@@ -107,7 +108,10 @@ export function Music({ ready }: { ready: boolean }) {
         aria-label={on ? 'Turn music off' : 'Turn music on'}
         onClick={() => {
           setCue(false);
-          setOn((v) => !v);
+          setOn((v) => {
+            track('music_switched', { on: !v });
+            return !v;
+          });
         }}
       >
         <span className="music__bars" aria-hidden="true">

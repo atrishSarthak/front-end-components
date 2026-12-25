@@ -5,6 +5,7 @@ import { ScrollHint } from '@/components/ScrollHint';
 import { PHOTO_BOOK } from '@/config/photoBook';
 import { site } from '@/config/site';
 import { smoothScrollElement } from '@/lib/smoothScroll';
+import { track } from '@/lib/track';
 
 // The letter brings three.js: loaded when first needed (GiftScene fetches it while the gift sits open).
 const EnvelopeLetter = lazy(() =>
@@ -34,6 +35,15 @@ export const GiftScreen = forwardRef<HTMLDivElement, Props>(function GiftScreen(
   useEffect(() => {
     if (kind !== 'letter' || !scroller.current) return;
     return smoothScrollElement(scroller.current);
+  }, [kind]);
+
+  // The letter read to the end (unfolded): recorded once.
+  useEffect(() => {
+    const box = scroller.current;
+    if (kind !== 'letter' || !box) return;
+    const check = () => box.scrollTop + box.clientHeight >= box.scrollHeight * 0.92 && track('letter_unfolded', undefined, true);
+    box.addEventListener('scroll', check, { passive: true });
+    return () => box.removeEventListener('scroll', check);
   }, [kind]);
   return (
     <div ref={ref} className="gift-screen" data-kind={kind} role="dialog" aria-modal="true" aria-label={site.gift.screens[kind]}>

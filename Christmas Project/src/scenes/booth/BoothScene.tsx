@@ -7,6 +7,7 @@ import { playSfx, preloadSfx } from '@/lib/sfx';
 
 import { drawAmbient, drawFrame, FRAME_COUNT, featherBand, type Frame, FrameSequence, frameAt, frameRect, pickFrameSet, restFrame } from './lib/frames';
 import './booth.css';
+import { track } from '@/lib/track';
 
 const SHUTTER = '/assets/audio/shutter.m4a';
 /** The first bright frame of the flash. */
@@ -307,7 +308,8 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
             // forward). Re-armed only once she has gone back a little, so a jiggle never repeats it.
             if (was < FLASH_FRAME && position.current >= FLASH_FRAME && shutterArmed.current) {
               shutterArmed.current = false;
-              playSfx(SHUTTER, 0.32);
+              playSfx(SHUTTER, 0.75);
+              track('booth_photo_flash', undefined, true);
             } else if (position.current < FLASH_FRAME - 8) shutterArmed.current = true;
           },
         },

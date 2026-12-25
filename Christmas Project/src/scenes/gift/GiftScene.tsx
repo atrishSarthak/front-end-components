@@ -11,6 +11,7 @@ import { GiftBox } from './GiftBox';
 import { GiftScreen } from './GiftScreen';
 import { buildOpening, focusItem, type ItemId } from './opening';
 import './gift.css';
+import { track } from '@/lib/track';
 
 /** room: the gift under the tree. open: opened in the middle of the screen. Screens: full-screen pages. */
 type View = 'room' | 'opening' | 'open' | 'photos' | 'letter';
@@ -60,7 +61,10 @@ export function GiftScene({ onFocusChange }: Props) {
     const trigger = ScrollTrigger.create({
       trigger: '.booth',
       start: 'bottom bottom',
-      onEnter: () => setArrived(true),
+      onEnter: () => {
+        setArrived(true);
+        track('gift_room_reached', undefined, true);
+      },
       onLeaveBack: () => setArrived(false),
     });
     return () => trigger.kill();
@@ -87,6 +91,7 @@ export function GiftScene({ onFocusChange }: Props) {
   const open = () => {
     if (view !== 'room' || !opening.current) return;
     setView('opening');
+    track('gift_opened');
     if (reduced) opening.current.progress(1);
     else opening.current.invalidate().timeScale(1).play();
   };
@@ -187,6 +192,7 @@ export function GiftScene({ onFocusChange }: Props) {
 
   const choose = (item: ItemId) => {
     if (view !== 'open') return;
+    track('gift_item_opened', { item: item === 'book' ? 'photo book' : item === 'bouquet' ? 'flowers' : 'letter' });
     if (item === 'bouquet') setFocused(focused === 'bouquet' ? null : 'bouquet');
     else go(item === 'book' ? 'photos' : 'letter');
   };

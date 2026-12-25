@@ -12,6 +12,7 @@ import { BoothScene } from '@/scenes/booth';
 import { GiftScene } from '@/scenes/gift';
 import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
+import { track } from '@/lib/track';
 
 /**
  * boot     - the preloader is on screen (or just hidden); the scene is mounted underneath
@@ -50,6 +51,7 @@ export function Experience() {
 
   useEffect(() => {
     document.body.dataset.phase = phase;
+    if (phase === 'ready') track('site_opened', undefined, true);
   }, [phase]);
 
   useEffect(() => {

@@ -5,6 +5,7 @@ import { HandNote } from '@/components/HandNote';
 import type { BookSpread } from '@/config/photoBook';
 import { ScrapPage } from './ScrapPage';
 import './photoBook.css';
+import { track } from '@/lib/track';
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create('pageTurn', '.42,.05,.25,1');
@@ -85,6 +86,8 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
       if (tween.current?.isActive()) tween.current.progress(1);
       setTurning({ from: position.current, to, duration, ease });
       position.current = to;
+      track('photobook_page', { page: to });
+      if (to === last) track('photobook_finished', undefined, true);
     },
     [last],
   );

@@ -11,6 +11,7 @@ import { Headline } from './components/Headline';
 import { TreeLights } from './components/TreeLights';
 import { WindFilter } from './components/WindFilter';
 import './tree.css';
+import { track } from '@/lib/track';
 
 type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; dy: number; x: number; y: number; moved: boolean };
 type Tab = Asset['category'];
@@ -201,6 +202,7 @@ export function TreeScene({ settled }: Props) {
     }
     const o = make(active, x, y, Math.max(-1, ...scene.ornaments.map((o) => o.layer)) + 1);
     commit({ ...scene, ornaments: [...scene.ornaments, o] });
+    track('ornament_placed', { ornament: active.name });
     setActive(null);
     setMessage(scene.ornaments.length === 9 ? 'Looking magical already!' : `${active.name} placed. Beautiful choice.`);
   }
