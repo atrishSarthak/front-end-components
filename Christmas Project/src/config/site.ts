@@ -57,13 +57,13 @@ export const site = {
         skip: 'skip to the letter',
         replay: 'read it again from the start',
       },
-      /** Placeholder: the real letter goes here (it must fit one 700 x 960 sheet). */
+      /** The letter, a paragraph to a line, printed onto the paper as it unfolds. */
       paragraphs: [
-        'Dear you,',
-        'This is where the letter goes. Write it here, in site.ts, a paragraph to a line, and it is printed onto the paper as it unfolds.',
-        'It can be as long as about this much again, before it runs out of sheet.',
-        'Merry Christmas,',
-        'me',
+        'Hey Kashvi!',
+        'Honestly, pretty glad how this year turned out and that we got to spend time together.',
+        'I’ve genuinely enjoyed these last few months, our walks, random conversations and all the little moments in between. Had a really good time through it all.',
+        'Hope you like this little thing I’ve made!',
+        'Merry Christmas! ❤️',
       ],
     },
   },

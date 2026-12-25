@@ -3,22 +3,24 @@ import { HandNote } from '@/components/HandNote';
 import './music.css';
 
 const SRC = '/assets/audio/christmas.m4a';
-const VOLUME = 0.32;
+const VOLUME = 0.35;
 const KEY = 'music';
+/** How long the note pointing at the switch stays, once the site has opened. */
+const CUE_MS = 7000;
 
 /**
- * Soft instrumental Christmas music (a music-box Silent Night, a seamless loop) under the
- * whole site, and the button that turns it on and off. On by default, but browsers only
- * let sound start after a click or key press, so it begins on her first one. The choice is
- * remembered. Played through Web Audio so the loop has no gap; it fades in and out.
+ * Christmas music under the whole site (public/assets/audio, a static file, so it works the
+ * same deployed), and the switch that turns it on and off. Off by default: a note after the
+ * preloader points at the switch. Her choice is remembered. It streams (an audio element, so
+ * it starts at once rather than after the whole file has downloaded), loops, fades in and
+ * out, and goes quiet while the tab is hidden.
  */
-/** How long the note pointing at the switch stays, once the site has opened. */
-const CUE_MS = 6500;
-
 export function Music({ ready }: { ready: boolean }) {
-  const [on, setOn] = useState(() => localStorage.getItem(KEY) !== 'off');
-  // A short note by the switch after the preloader: the music is here, and can be turned off.
+  const [on, setOn] = useState(() => localStorage.getItem(KEY) === 'on');
   const [cue, setCue] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const fading = useRef(0);
+
   useEffect(() => {
     if (!ready) return;
     const show = window.setTimeout(() => setCue(true), 900);
@@ -28,71 +30,63 @@ export function Music({ ready }: { ready: boolean }) {
       window.clearTimeout(hide);
     };
   }, [ready]);
-  const audio = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
-  const loading = useRef<Promise<void> | null>(null);
 
-  const start = () => {
-    if (!loading.current) {
-      loading.current = (async () => {
-        const ctx = new AudioContext();
-        const gain = ctx.createGain();
-        gain.gain.value = 0;
-        gain.connect(ctx.destination);
-        const data = await (await fetch(SRC)).arrayBuffer();
-        const buffer = await ctx.decodeAudioData(data);
-        const source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        source.connect(gain);
-        source.start();
-        audio.current = { ctx, gain };
-      })().catch(() => {
-        loading.current = null;
-      });
+  const element = () => {
+    if (!audio.current) {
+      const a = new Audio(SRC);
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = 0;
+      audio.current = a;
     }
-    return loading.current;
+    return audio.current;
   };
 
-  const fade = (to: number, seconds: number) => {
+  const fade = (to: number, ms: number, done?: () => void) => {
     const a = audio.current;
     if (!a) return;
-    const now = a.ctx.currentTime;
-    a.gain.gain.cancelScheduledValues(now);
-    a.gain.gain.setValueAtTime(a.gain.gain.value, now);
-    a.gain.gain.linearRampToValueAtTime(to, now + seconds);
+    cancelAnimationFrame(fading.current);
+    const from = a.volume;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      a.volume = from + (to - from) * k;
+      if (k < 1) fading.current = requestAnimationFrame(step);
+      else done?.();
+    };
+    fading.current = requestAnimationFrame(step);
   };
 
   useEffect(() => {
     localStorage.setItem(KEY, on ? 'on' : 'off');
     if (!on) {
-      fade(0, 0.6);
+      fade(0, 600, () => audio.current?.pause());
       return;
     }
-    // Already allowed to play (she has clicked before): fade back in.
-    if (audio.current) {
-      void audio.current.ctx.resume();
-      fade(VOLUME, 1.5);
-      return;
-    }
-    // Wait for the first click or key press, which lets the browser play sound.
-    const go = () => {
-      void start()?.then(() => {
-        void audio.current?.ctx.resume();
-        fade(VOLUME, 3);
-      });
+    let started = false;
+    const play = () => {
+      if (started) return;
+      void element()
+        .play()
+        .then(() => {
+          started = true;
+          fade(VOLUME, 2000);
+        })
+        .catch(() => undefined);
     };
+    play();
+    // Left on from a previous visit: the browser allows sound only after a click or key, so wait for one.
     const events = ['pointerdown', 'keydown', 'touchstart'] as const;
-    events.forEach((e) => window.addEventListener(e, go, { once: true, capture: true }));
-    return () => events.forEach((e) => window.removeEventListener(e, go, { capture: true }));
+    events.forEach((e) => window.addEventListener(e, play, { once: true, capture: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, play, { capture: true }));
   }, [on]);
 
-  // Quiet while the tab is hidden.
   useEffect(() => {
     const vis = () => {
       const a = audio.current;
-      if (!a) return;
-      if (document.hidden) void a.ctx.suspend();
-      else if (on) void a.ctx.resume();
+      if (!a || !on) return;
+      if (document.hidden) a.pause();
+      else void a.play().catch(() => undefined);
     };
     document.addEventListener('visibilitychange', vis);
     return () => document.removeEventListener('visibilitychange', vis);
@@ -103,9 +97,9 @@ export function Music({ ready }: { ready: boolean }) {
       <div className="music-cue" data-shown={cue ? '' : undefined} aria-hidden="true">
         <span className="music-cue__spot" />
         <HandNote className="music-cue__note" arrow="after" arrowTurn={-20}>
-          click anywhere for music,
+          some Christmas music?
           <br />
-          turn it on or off here
+          turn it on here
         </HandNote>
       </div>
       <button

@@ -5,7 +5,7 @@
 export const ENVELOPE = { width: 760, height: 440 } as const;
 
 /** The folded letter is one panel; opened, it is three of them. */
-const PANEL_HEIGHT = 320;
+const PANEL_HEIGHT = 270;
 export const LETTER = {
   width: 700,
   panelHeight: PANEL_HEIGHT,
