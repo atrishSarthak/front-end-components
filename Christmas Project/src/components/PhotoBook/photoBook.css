@@ -13,7 +13,7 @@
 
 .pb-book {
   position: relative;
-  width: min(1040px, 72vw, calc((100svh - 240px) * 2));
+  width: min(840px, 60vw, calc((100svh - 300px) * 2));
   aspect-ratio: 2 / 1;
   perspective: 2600px;
   cursor: pointer;
@@ -44,6 +44,8 @@
   top: 0;
   bottom: 0;
   overflow: hidden;
+  /* The page's own units (cqw) size what is on it. */
+  container-type: size;
 }
 
 .pb-half {
@@ -93,17 +95,120 @@
   transform: rotateY(180deg);
 }
 
-/* x-book's split: each half shows its half of the spread's one image. */
+/* ---- A photo page: the picture, inset like x-book's artworks, and signed. ---- */
+.pb-photo-page,
+.pb-scrap {
+  position: absolute;
+  inset: 0;
+  background: url('/assets/letter/paper.jpg') center / cover, #f6efe2;
+}
+
 .pb-photo {
-  display: block;
-  width: 200%;
-  height: 100%;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 66cqw;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0.4cqw 1.2cqw rgb(60 30 15 / 0.22);
   user-select: none;
 }
 
-.pb-photo--right {
-  margin-left: -100%;
+.pb-signature {
+  position: absolute;
+  right: 9cqw;
+  bottom: 4.5cqw;
+  font: italic 5.4cqw/1 var(--font-serif);
+  color: #3d2a20;
+  rotate: -6deg;
+}
+
+/* ---- A collage page (ScrapPage.tsx) ---------------------------------------------- */
+.pb-stamp {
+  position: absolute;
+  left: 7cqw;
+  top: 6cqw;
+  width: 30cqw;
+  color: #2f3a52;
+  opacity: 0.78;
+  rotate: -9deg;
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 600;
+  mix-blend-mode: multiply;
+}
+
+.pb-ticket {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52cqw;
+  translate: -50% -48%;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4cqw;
+  padding: 0 0 4cqw;
+  background: #fbf7ee;
+  box-shadow: 0 0.3cqw 0.6cqw rgb(60 30 15 / 0.16), 0 1.4cqw 3cqw rgb(60 30 15 / 0.12);
+  border-bottom: 0.5cqw dotted rgb(160 130 90 / 0.5);
+}
+
+.pb-ticket__head {
+  display: flex;
+  justify-content: space-between;
+  padding: 2.2cqw 3.6cqw;
+  background: #7a2030;
+  color: #f3dfbf;
+  font: 600 2.5cqw/1 var(--font-sans, sans-serif);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.pb-ticket__note {
+  padding: 1cqw 4.2cqw 0;
+  font: italic 5cqw/1.3 var(--font-serif);
+  color: #3d2a20;
+}
+
+.pb-ticket__foot {
+  padding: 0 4.2cqw;
+  font: italic 3.4cqw/1 var(--font-serif);
+  color: #9c7d48;
+}
+
+.pb-tape {
+  position: absolute;
+  /* Over the ticket's top-left corner, as x-book's tickets are stuck in. */
+  left: -5cqw;
+  top: -1.6cqw;
+  width: 16cqw;
+  height: 5cqw;
+  rotate: -38deg;
+  background: repeating-linear-gradient(90deg, rgb(244 231 211 / 0.85) 0 1.4cqw, rgb(179 38 58 / 0.7) 1.4cqw 2.1cqw);
+  box-shadow: 0 0.2cqw 0.4cqw rgb(60 30 15 / 0.12);
+}
+
+/* The date stamp, in red ink. */
+.pb-date {
+  position: absolute;
+  /* Stamped over the ticket's lower right corner. */
+  left: 58cqw;
+  top: 62cqw;
+  padding: 1.2cqw 2.4cqw;
+  border: 0.6cqw solid currentColor;
+  border-radius: 1cqw;
+  color: #b3263a;
+  font: 700 4.4cqw/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: 0.12em;
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+}
+
+.pb-sticker {
+  position: absolute;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0.4cqw 0.5cqw rgb(60 30 15 / 0.28));
+  user-select: none;
 }
 
 .pb-cover {

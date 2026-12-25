@@ -1,65 +1,54 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
-import gsap from "gsap";
-import { CustomEase } from "gsap/CustomEase";
-import { HandNote } from "@/components/HandNote";
-import "./photoBook.css";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import gsap from 'gsap';
+import { CustomEase } from 'gsap/CustomEase';
+import { HandNote } from '@/components/HandNote';
+import type { BookSpread } from '@/config/photoBook';
+import { ScrapPage } from './ScrapPage';
+import './photoBook.css';
 
 gsap.registerPlugin(CustomEase);
-CustomEase.create("pageTurn", ".42,.05,.25,1");
-
-type Spread = { src: string; title: string };
+CustomEase.create('pageTurn', '.42,.05,.25,1');
 
 type Props = {
   cover: string;
   title: string;
   dedication: string;
-  spreads: readonly Spread[];
+  signature: string;
+  stamp: { ring: string; centre: string };
+  spreads: readonly BookSpread[];
   /** Opens the cover on its own a moment after it appears. */
   autoOpen?: boolean;
   labels?: { prev: string; next: string; hint: string };
 };
 
-type Side = "left" | "right";
+type Side = 'left' | 'right';
 /** One half of an open book: a page. */
 type Half =
-  | { kind: "none" }
-  | { kind: "cover" }
-  | { kind: "endpaper" }
-  | { kind: "title" }
-  | { kind: "photo"; src: string; side: Side };
-type Page = { left: Half; right: Half; caption: string };
+  | { kind: 'none' }
+  | { kind: 'cover' }
+  | { kind: 'endpaper' }
+  | { kind: 'title' }
+  | { kind: 'scrap'; spread: BookSpread; index: number }
+  | { kind: 'photo'; src: string };
+type Page = { left: Half; right: Half };
 type Turn = { from: number; to: number; duration: number; ease: string };
 
-const LABELS = { prev: "back", next: "next", hint: "open it" };
+const LABELS = { prev: 'back', next: 'next', hint: 'open it' };
 
 /**
- * A photo book whose pages turn (after x-book by Hank-D-Tank: one image per spread,
- * split across the two pages, and a flap that turns over in 3D with GSAP). It starts
- * closed, the cover alone in the middle as it came out of the gift; opened, it slides
- * over so the spread is centred. Click a page, the arrows, or use the arrow keys.
+ * A photo book whose pages turn, after x-book by Hank-D-Tank: its sketchbook spreads
+ * (a collage on the left page, one picture on the right) and its page that turns over
+ * in 3D with GSAP. It starts closed, the cover alone in the middle as it came out of the
+ * gift; opened, it slides over so the spread is centred. Click a page, the arrows, or
+ * use the arrow keys.
  */
-export function PhotoBook({
-  cover,
-  title,
-  dedication,
-  spreads,
-  autoOpen = true,
-  labels = LABELS,
-}: Props) {
+export function PhotoBook({ cover, title, dedication, signature, stamp, spreads, autoOpen = true, labels = LABELS }: Props) {
   const pages: Page[] = [
-    { left: { kind: "none" }, right: { kind: "cover" }, caption: "" },
-    { left: { kind: "endpaper" }, right: { kind: "title" }, caption: "" },
-    ...spreads.map((spread) => ({
-      left: { kind: "photo", src: spread.src, side: "left" } as Half,
-      right: { kind: "photo", src: spread.src, side: "right" } as Half,
-      caption: spread.title,
+    { left: { kind: 'none' }, right: { kind: 'cover' } },
+    { left: { kind: 'endpaper' }, right: { kind: 'title' } },
+    ...spreads.map((spread, index): Page => ({
+      left: { kind: 'scrap', spread, index },
+      right: { kind: 'photo', src: spread.photo },
     })),
   ];
   const last = pages.length - 1;
@@ -73,7 +62,7 @@ export function PhotoBook({
   // Where the book is, or is going: the page being turned to.
   const position = useRef(0);
   const turn = useCallback(
-    (to: number, duration = 0.85, ease = "pageTurn") => {
+    (to: number, duration = 0.85, ease = 'pageTurn') => {
       if (to < 0 || to > last || to === position.current) return;
       // A turn while one is under way finishes that one first, as in x-book.
       if (tween.current?.isActive()) tween.current.progress(1);
@@ -83,7 +72,7 @@ export function PhotoBook({
     [last],
   );
 
-  // A turn has been rendered: the flap goes over, and the book slides to keep what is open centred.
+  // A turn has been rendered: the page goes over, and the book slides to keep what is open centred.
   useLayoutEffect(() => {
     if (!turning || !flap.current) return;
     const next = turning.to > turning.from;
@@ -92,7 +81,7 @@ export function PhotoBook({
       { rotationY: 0 },
       {
         rotationY: next ? -180 : 180,
-        transformOrigin: next ? "left center" : "right center",
+        transformOrigin: next ? 'left center' : 'right center',
         duration: turning.duration,
         ease: turning.ease,
         onComplete: () => {
@@ -102,11 +91,7 @@ export function PhotoBook({
       },
     );
     if (turning.from === 0 || turning.to === 0) {
-      gsap.to(book.current, {
-        xPercent: turning.to === 0 ? -25 : 0,
-        duration: turning.duration * 1.05,
-        ease: "power3.inOut",
-      });
+      gsap.to(book.current, { xPercent: turning.to === 0 ? -25 : 0, duration: turning.duration * 1.05, ease: 'power3.inOut' });
     }
   }, [turning]);
 
@@ -116,8 +101,7 @@ export function PhotoBook({
   }, []);
 
   useEffect(() => {
-    if (!autoOpen || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
+    if (!autoOpen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // After the sweep has uncovered it, closed, as it came out of the gift.
     const call = gsap.delayedCall(1.8, () => turn(1, 1.1));
     return () => void call.kill();
@@ -129,24 +113,22 @@ export function PhotoBook({
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") next();
-      if (event.key === "ArrowLeft") prev();
+      if (event.key === 'ArrowRight') next();
+      if (event.key === 'ArrowLeft') prev();
     };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
   });
 
   const half = (h: Half): ReactNode => {
     switch (h.kind) {
-      case "none":
+      case 'none':
         return null;
-      case "cover":
-        return (
-          <img className="pb-cover" src={cover} alt="" draggable={false} />
-        );
-      case "endpaper":
+      case 'cover':
+        return <img className="pb-cover" src={cover} alt="" draggable={false} />;
+      case 'endpaper':
         return <span className="pb-endpaper" />;
-      case "title":
+      case 'title':
         return (
           <span className="pb-title">
             <span className="pb-title__name">{title}</span>
@@ -154,35 +136,29 @@ export function PhotoBook({
             <span className="pb-title__for">{dedication}</span>
           </span>
         );
-      case "photo":
+      case 'scrap':
+        return <ScrapPage spread={h.spread} index={h.index} stamp={stamp} />;
+      case 'photo':
         return (
-          <img
-            className={`pb-photo pb-photo--${h.side}`}
-            src={h.src}
-            alt=""
-            draggable={false}
-          />
+          <span className="pb-photo-page">
+            <img className="pb-photo" src={h.src} alt="" draggable={false} />
+            <span className="pb-signature">{signature}</span>
+          </span>
         );
     }
   };
 
   const page = pages[shown];
   const target = turning ? pages[turning.to] : null;
-  const lift: Side = turning && turning.to > turning.from ? "right" : "left";
-  const land: Side = lift === "right" ? "left" : "right";
-  const caption = (target ?? page).caption;
+  const lift: Side = turning && turning.to > turning.from ? 'right' : 'left';
+  const land: Side = lift === 'right' ? 'left' : 'right';
+  const at = turning ? turning.to : shown;
+  const caption = at === 0 ? labels.hint : at >= 2 ? `${at - 1} / ${spreads.length}` : '';
 
   return (
-    <div className="pb" data-closed={shown === 0 && !turning ? "" : undefined}>
+    <div className="pb" data-closed={shown === 0 && !turning ? '' : undefined}>
       <div className="pb-stage">
-        <HandNote
-          className="pb-arrow pb-arrow--prev"
-          arrow="before"
-          arrowFlip
-          arrowTurn={-70}
-          onClick={prev}
-          label="Previous page"
-        >
+        <HandNote className="pb-arrow pb-arrow--prev" arrow="before" arrowFlip arrowTurn={-70} onClick={prev} label="Previous page">
           {labels.prev}
         </HandNote>
 
@@ -203,20 +179,14 @@ export function PhotoBook({
           </div>
           {turning && target && (
             <>
-              <div
-                className={`pb-half pb-half--${lift}`}
-                data-kind={target[lift].kind}
-              >
+              <div className={`pb-half pb-half--${lift}`} data-kind={target[lift].kind}>
                 {half(target[lift])}
               </div>
               <div ref={flap} className={`pb-flap pb-flap--${lift}`}>
                 <div className="pb-face" data-kind={page[lift].kind}>
                   {half(page[lift])}
                 </div>
-                <div
-                  className="pb-face pb-face--back"
-                  data-kind={target[land].kind}
-                >
+                <div className="pb-face pb-face--back" data-kind={target[land].kind}>
                   {half(target[land])}
                 </div>
               </div>
@@ -225,19 +195,13 @@ export function PhotoBook({
           <span className="pb-gutter" aria-hidden="true" />
         </div>
 
-        <HandNote
-          className="pb-arrow pb-arrow--next"
-          arrow="after"
-          arrowTurn={70}
-          onClick={next}
-          label="Next page"
-        >
+        <HandNote className="pb-arrow pb-arrow--next" arrow="after" arrowTurn={70} onClick={next} label="Next page">
           {labels.next}
         </HandNote>
       </div>
 
       <p className="pb-caption" aria-live="polite">
-        {shown === 0 && !turning ? labels.hint : caption}
+        {caption}
       </p>
     </div>
   );
