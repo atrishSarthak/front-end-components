@@ -1,11 +1,14 @@
 import posthog from 'posthog-js';
 
 /**
- * Analytics (PostHog): which parts of the site were opened, and when. Nothing shows on the
- * page. Off unless VITE_POSTHOG_KEY is set (in Vercel: Project Settings, Environment
- * Variables), so local development sends nothing.
+ * Analytics (PostHog, US Cloud): which parts of the site were opened, and when. Nothing shows
+ * on the page. The project token is PostHog's write-only key, safe in public code
+ * (VITE_POSTHOG_KEY overrides it). Only the built, deployed site sends anything: never the
+ * dev server or a local preview.
  */
-const key = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
+const TOKEN = 'phc_tKx7B96bBnWBobzEwKKWD3arnzDo3xsqZZ6CqkqQfnGH';
+const local = typeof location !== 'undefined' && /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+const key = import.meta.env.DEV || local ? undefined : ((import.meta.env.VITE_POSTHOG_KEY as string | undefined) ?? TOKEN);
 const host = (import.meta.env.VITE_POSTHOG_HOST as string | undefined) ?? 'https://us.i.posthog.com';
 
 if (key) {
