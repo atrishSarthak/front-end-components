@@ -25,6 +25,7 @@ const ITEMS: ItemId[] = ['book', 'bouquet', 'letter'];
 function layout(scope: HTMLElement) {
   const w = scope.clientWidth;
   const h = scope.clientHeight;
+  if (w <= 760 && h > w) return phoneLayout(w, h);
   const scale = Math.min(1, h / 900, w / 1440) * 0.7;
   const cx = w * 0.59;
   const cy = h * 0.54;
@@ -41,6 +42,27 @@ function layout(scope: HTMLElement) {
   };
   return { cx, cy, scale, settled, // Brought forward: left of the box (never over it), and larger.
     forward: { ...at(w * 0.33, h * 0.5, Z_FORWARD), rotation: 0, scale: 1.4 } };
+}
+
+/**
+ * Phones held upright (gift.css has the same breakpoint): the box in the top left with its
+ * lid laid to its right, the three things in a column below, each with its note to its right.
+ */
+function phoneLayout(w: number, h: number) {
+  const scale = Math.min(w / 390, h / 844) * 0.4;
+  const cx = w * 0.27;
+  const cy = h * 0.24;
+  const at = (sx: number, sy: number, z: number) => {
+    const k = (scale * P_OPEN) / (P_OPEN - z);
+    return { x: (sx - cx) / k, y: (sy - cy) / k, z };
+  };
+  const column = w * 0.28;
+  const settled: Record<ItemId, gsap.TweenVars> = {
+    book: { ...at(column, h * 0.47, Z_OUT), rotation: -4 },
+    bouquet: { ...at(column, h * 0.655, Z_OUT), rotation: 2 },
+    letter: { ...at(column, h * 0.845, Z_OUT), rotation: -5 },
+  };
+  return { cx, cy, scale, settled, forward: { ...at(w * 0.5, h * 0.52, Z_FORWARD), rotation: 0, scale: 1.4 } };
 }
 
 type Hooks = { onOpened: () => void; onClosed: () => void };

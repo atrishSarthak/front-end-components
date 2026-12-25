@@ -395,3 +395,46 @@
   color: #eac796;
   rotate: -2deg;
 }
+
+/* Phones held upright: the book takes the screen's width, its arrows under it.
+   (Only below 761px: larger screens keep the layout above.) */
+@media (max-width: 760px) {
+  .pb-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 22px;
+    width: 100vw;
+  }
+
+  .pb-tilt {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  .pb-book {
+    width: 88vw;
+  }
+
+  .pb-arrow--prev {
+    grid-row: 2;
+    justify-self: start;
+    margin-left: 22px;
+  }
+
+  .pb-arrow--next {
+    grid-row: 2;
+    justify-self: end;
+    margin-right: 22px;
+  }
+
+  .pb-arrow {
+    font-size: 20px;
+  }
+
+  .pb-caption {
+    padding: 0 20px;
+    font-size: 22px;
+    text-align: center;
+  }
+}

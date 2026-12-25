@@ -46,6 +46,10 @@ export function smoothScrollElement(wrapper: HTMLElement, events: HTMLElement = 
     eventsTarget: events,
     lerp: 0.085,
     wheelMultiplier: 0.9,
+    // Touch is driven here too: what scrolls inside (the letter's stage) is position: fixed,
+    // and a native swipe on a fixed element scrolls the page behind, never this box.
+    syncTouch: true,
+    touchMultiplier: 1.4,
   });
   const tick = (time: number) => instance.raf(time * 1000);
   gsap.ticker.add(tick);

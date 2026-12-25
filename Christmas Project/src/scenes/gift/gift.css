@@ -698,3 +698,100 @@
   background: #eac796;
 }
 
+
+/* ---- Phones (portrait) --------------------------------------------------------------
+   Only below 761px: the laptop layout above is untouched. The tree stands smaller in the
+   middle and the gift sits in front of it at its foot, so it is on screen to be tapped. */
+@media (max-width: 760px) {
+  .gift__pin {
+    --tree-h: 56svh;
+    --box-x: 66vw;
+    --box-y: calc(100% - 13svh);
+    --room-scale: 0.42;
+    background-position: 50% 50%;
+  }
+
+  .gift__tree {
+    left: calc((100vw - var(--tree-w)) / 2);
+    bottom: 15svh;
+    height: var(--tree-h);
+  }
+
+  .gift__tree-shadow {
+    left: calc((100vw - var(--tree-w)) / 2 + var(--tree-w) * 0.12);
+    bottom: 13svh;
+    width: calc(var(--tree-w) * 0.76);
+    height: 5svh;
+  }
+
+  /* In front of the tree (it stands behind the gift here). */
+  .giftbox-anchor,
+  .gift__floor-shadow {
+    z-index: 2;
+  }
+
+  .gift__floor-shadow {
+    left: calc(var(--box-x) - 160px);
+    width: 370px;
+    height: 54px;
+  }
+
+  .gift__intro {
+    top: calc(9svh + 20px);
+    left: 50%;
+    width: 84vw;
+  }
+
+  .gift__title {
+    font-size: 26px;
+  }
+
+  /* Above the gift, its arrow curling down to it. */
+  .gift__cue {
+    left: calc(var(--box-x) - 150px);
+    top: calc(var(--box-y) - 200px);
+    font-size: 24px;
+
+    .hand-note__arrow {
+      width: 56px;
+      height: 46px;
+      margin-top: 52px;
+    }
+  }
+
+  .gift__close {
+    top: 70px;
+    right: 18px;
+    font-size: 20px;
+  }
+
+  /* The things out of the box are drawn smaller here (opening.ts): their notes stay readable. */
+  .gift-item__label {
+    font-size: 40px;
+    left: calc(100% + 24px);
+  }
+
+  .gift-screen__back {
+    top: 22px;
+    left: 18px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* "Skip to the letter" above the scroll cue, not on it. */
+  .gift-screen .gift-letter .li-stage-footer,
+  .gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+    left: 18px;
+    right: 18px;
+    bottom: 104px;
+    justify-content: center;
+    text-align: center;
+    font-size: 18px;
+  }
+
+  .gift-screen .gift-letter .li-stage-footer button,
+  .gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer button {
+    font-size: 18px;
+  }
+}
