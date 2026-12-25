@@ -33,3 +33,24 @@ export function lockScroll(locked: boolean) {
   if (locked) lenis?.stop();
   else lenis?.start();
 }
+
+/**
+ * Smooth scrolling for a scrolling element of its own (the letter screen), on GSAP's
+ * ticker like the page's. Wheel events anywhere in `events` scroll it, so a stage held in
+ * place (position: fixed) inside it still scrolls it. Returns a stop function.
+ */
+export function smoothScrollElement(wrapper: HTMLElement, events: HTMLElement = wrapper) {
+  const instance = new Lenis({
+    wrapper,
+    content: wrapper.firstElementChild as HTMLElement,
+    eventsTarget: events,
+    lerp: 0.085,
+    wheelMultiplier: 0.9,
+  });
+  const tick = (time: number) => instance.raf(time * 1000);
+  gsap.ticker.add(tick);
+  return () => {
+    gsap.ticker.remove(tick);
+    instance.destroy();
+  };
+}

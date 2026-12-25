@@ -28,18 +28,34 @@ export const site = {
     close: 'put it all back under the tree',
     closeLabel: 'Put everything back in the box, under the tree',
     back: 'back to the gift',
-    /** Written on the envelope; its wax seal carries the initial. */
+    /** Pressed into the envelope's flap (on the gift's envelope and the letter's). */
     envelope: 'For you',
-    seal: 'S',
     items: {
       book: 'our photo book',
       bouquet: 'flowers, for you',
       letter: 'a letter, for you',
     },
-    /** Placeholder pages until their components arrive. */
+    /** The screens' names, for screen readers. */
     screens: {
-      photos: { eyebrow: 'THE CHRISTMAS PHOTO BOOK', title: 'Our photo book', note: 'The flip book goes here. Coming soon.' },
-      letter: { eyebrow: 'A LETTER FOR YOU', title: 'The letter', note: 'The letter goes here. Coming soon.' },
+      photos: 'Our photo book',
+      letter: 'A letter for you',
+    },
+    book: { prev: 'back', next: 'next', hint: 'open it' },
+    letter: {
+      labels: {
+        unwrap: 'scroll slowly to untie it',
+        open: 'scroll slowly to open it',
+        skip: 'skip to the letter',
+        replay: 'read it again from the start',
+      },
+      /** Placeholder: the real letter goes here (it must fit one 700 x 960 sheet). */
+      paragraphs: [
+        'Dear you,',
+        'This is where the letter goes. Write it here, in site.ts, a paragraph to a line, and it is printed onto the paper as it unfolds.',
+        'It can be as long as about this much again, before it runs out of sheet.',
+        'Merry Christmas,',
+        'me',
+      ],
     },
   },
 } as const;

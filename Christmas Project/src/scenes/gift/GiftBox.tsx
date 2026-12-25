@@ -75,10 +75,17 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
           </button>
           <button type="button" className="gift-item" data-item="letter" onClick={() => onChoose('letter')} disabled={!open} aria-label={items.letter}>
             <span className="gift-item__body">
+              {/* The letter screen's envelope (EnvelopeLetter), small: its paper, flap, seams and ribbon. */}
               <span className="gift-envelope">
-                <span className="gift-envelope__flap" />
-                <span className="gift-envelope__seal">{site.gift.seal}</span>
-                <span className="gift-envelope__to">{site.gift.envelope}</span>
+                <span className="gift-envelope__part gift-envelope__left" />
+                <span className="gift-envelope__part gift-envelope__right" />
+                <span className="gift-envelope__part gift-envelope__pocket" />
+                <span className="gift-envelope__part gift-envelope__flap">
+                  <span className="gift-envelope__emboss">{site.gift.envelope}</span>
+                </span>
+                <span className="gift-envelope__ribbon gift-envelope__ribbon--down" />
+                <span className="gift-envelope__ribbon gift-envelope__ribbon--across" />
+                <span className="gift-envelope__knot" />
               </span>
               <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
                 {items.letter}

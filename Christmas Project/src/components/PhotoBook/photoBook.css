@@ -1,0 +1,188 @@
+/* The photo book (PhotoBook.tsx), after x-book. Square pages: a spread is 2:1. */
+.pb {
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+}
+
+.pb-stage {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.pb-book {
+  position: relative;
+  width: min(1040px, 72vw, calc((100svh - 240px) * 2));
+  aspect-ratio: 2 / 1;
+  perspective: 2600px;
+  cursor: pointer;
+}
+
+/* The shadow under the open book; closed, only under the cover. */
+.pb-book::before {
+  content: '';
+  position: absolute;
+  inset: 6% 3% -2% 3%;
+  border-radius: 18px;
+  background: rgb(18 2 6 / 0.45);
+  filter: blur(30px);
+  transition: left 0.9s var(--ease-out), opacity 0.6s;
+}
+
+.pb[data-closed] .pb-book::before {
+  left: 52%;
+}
+
+.pb-book * {
+  pointer-events: none;
+}
+
+.pb-half,
+.pb-face {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.pb-half {
+  left: 0;
+  width: 50%;
+}
+
+.pb-half--right {
+  left: 50%;
+}
+
+.pb-half[data-kind='none'] {
+  visibility: hidden;
+}
+
+.pb-half--left:not([data-kind='none']),
+.pb-face--back {
+  border-radius: 4px 0 0 4px;
+}
+
+.pb-half--right,
+.pb-face:not(.pb-face--back) {
+  border-radius: 0 4px 4px 0;
+}
+
+.pb-flap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pb-flap--right {
+  left: 50%;
+}
+
+.pb-face {
+  left: 0;
+  width: 100%;
+  backface-visibility: hidden;
+}
+
+.pb-face--back {
+  transform: rotateY(180deg);
+}
+
+/* x-book's split: each half shows its half of the spread's one image. */
+.pb-photo {
+  display: block;
+  width: 200%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.pb-photo--right {
+  margin-left: -100%;
+}
+
+.pb-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Inside the cover: the cover's burgundy cloth turned over, and a paper endsheet. */
+.pb-endpaper {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0) 88%, rgb(60 20 10 / 0.12)),
+    url('/assets/letter/paper.jpg') center / cover,
+    #f4ecdc;
+  box-shadow: inset 0 0 0 10px #6d1424;
+}
+
+.pb-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: url('/assets/letter/paper.jpg') center / cover, #f6efe2;
+  text-align: center;
+}
+
+.pb-title__name {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.6vw, 40px);
+  font-style: italic;
+  color: #7a2030;
+}
+
+.pb-title__rule {
+  width: 90px;
+  height: 1px;
+  background: #b99a62;
+}
+
+.pb-title__for {
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-style: italic;
+  color: #9c7d48;
+}
+
+/* The fold between the pages. */
+.pb-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 40px);
+  width: 80px;
+  background: linear-gradient(90deg, rgb(40 14 8 / 0), rgb(40 14 8 / 0.16) 46%, rgb(40 14 8 / 0.26) 50%, rgb(40 14 8 / 0.16) 54%, rgb(40 14 8 / 0));
+  transition: opacity 0.4s;
+}
+
+.pb[data-closed] .pb-gutter {
+  opacity: 0;
+}
+
+.pb-arrow {
+  font-size: 24px;
+}
+
+.pb[data-closed] .pb-arrow--prev {
+  visibility: hidden;
+}
+
+.pb-caption {
+  min-height: 1.3em;
+  margin: 0;
+  font: italic 26px/1.2 var(--font-serif);
+  color: #eac796;
+  rotate: -2deg;
+}

@@ -42,6 +42,11 @@
   background: #1c0306 url('/assets/gift/room.jpg') 62% 50% / cover no-repeat;
 }
 
+/* A screen is fully up over it: not drawn at all (its blur and 3D would cost every frame). */
+.gift[data-settled] .gift__pin {
+  visibility: hidden;
+}
+
 /* Peeling away to a screen: above the sweep's panels (which are above the screen). */
 .gift__pin[data-sweep-sheet] {
   z-index: calc(var(--z-sweep) + 1);
@@ -382,74 +387,113 @@
 }
 
 .gift-envelope {
+  /* The letter screen's envelope is 760 x 440 (EnvelopeLetter dimensions.ts). */
+  --u: calc(290px / 760);
   position: relative;
   display: block;
-  width: 280px;
-  height: 188px;
-  border-radius: 4px;
-  background: #f6ecdb url('/assets/gift/lid.jpg') 0 0 / 420% auto;
-  box-shadow: 10px 16px 30px rgb(16 2 5 / 0.5);
+  width: 290px;
+  aspect-ratio: 760 / 440;
+  border-radius: 2px;
+  background: #e4ddca;
+  box-shadow: 0 1px 1px rgb(85 75 56 / 0.15), 8px 14px 24px rgb(16 2 5 / 0.45);
 }
 
-.gift-envelope__flap {
+.gift-envelope__part {
   position: absolute;
-  inset: 0 0 auto;
-  height: 62%;
-  background: #f1e4cd url('/assets/gift/lid.jpg') 100% 0 / 420% auto;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  filter: brightness(0.95);
+  inset: 0;
 }
 
-.gift-envelope__flap::after {
+/* The paper's grain, as on the letter screen's envelope. */
+.gift-envelope__part::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(60 20 10 / 0), rgb(60 20 10 / 0.1));
+  background: url('/assets/letter/paper.jpg') 0 0 / 111% auto no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
 }
 
-.gift-envelope__seal {
+.gift-envelope__left {
+  clip-path: polygon(0 0, 55% 60%, 0 100%);
+  background: linear-gradient(100deg, #e9e4d7, #ece7da);
+}
+
+.gift-envelope__right {
+  clip-path: polygon(100% 0, 45% 60%, 100% 100%);
+  background: linear-gradient(260deg, #f1ece0, #ece7db);
+}
+
+.gift-envelope__pocket {
+  clip-path: polygon(0 100%, 0 99%, 45.4% 49.5%, 47% 48%, 49% 47.2%, 51% 47.2%, 53% 48%, 54.6% 49.5%, 100% 99%, 100% 100%);
+  background: #f1ecdf;
+}
+
+.gift-envelope__flap {
+  bottom: auto;
+  height: calc(275 / 440 * 100%);
+  clip-path: polygon(0 0, 100% 0, 53% 96%, 51% 98.3%, 49% 98.3%, 47% 96%);
+  background: #f4f0e5;
+  filter: drop-shadow(0 1px 1px rgb(113 98 69 / 0.2));
+}
+
+.gift-envelope__emboss {
   position: absolute;
   left: 50%;
-  top: 62%;
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 36% 30%, #b0303f, #740f23 55%, #4a0714);
-  box-shadow: 0 3px 8px rgb(40 4 10 / 0.45), inset 0 0 0 4px rgb(255 255 255 / 0.06);
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-style: italic;
-  color: #e7c98f;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  top: calc(79 / 275 * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: italic 400 calc(46px * 290 / 760) / 1 var(--font-serif);
+  color: #ece6d8;
+  text-shadow: -0.4px -0.5px 0 #fffef8, 0.5px 0.6px 0.4px rgb(142 128 102 / 0.6);
 }
 
-.gift-envelope__to {
+/* The burgundy ribbon (the letter screen's satin ribbon, at rest): down, across, and its knot. */
+.gift-envelope__ribbon {
   position: absolute;
+  z-index: 1;
+  background: linear-gradient(90deg, #4c0a16, #741a2a 45%, #85293a 55%, #5a0f1d);
+  box-shadow: 0 1px 2px rgb(40 4 10 / 0.35);
+}
+
+.gift-envelope__ribbon--down {
+  left: 26%;
+  top: 0;
+  bottom: 0;
+  width: calc(20px * 290 / 760);
+}
+
+.gift-envelope__ribbon--across {
   left: 0;
   right: 0;
-  bottom: 18px;
-  text-align: center;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  font-style: italic;
-  color: #8b6a36;
+  top: 56%;
+  height: calc(20px * 290 / 760);
+  background: linear-gradient(180deg, #4c0a16, #741a2a 45%, #85293a 55%, #5a0f1d);
 }
 
-/* ---- The screens the gift opens (placeholders) ------------------------------------- */
+.gift-envelope__knot {
+  position: absolute;
+  z-index: 2;
+  left: calc(26% + 10px * 290 / 760);
+  top: calc(56% + 10px * 290 / 760);
+  width: 64px;
+  height: 48px;
+  transform: translate(-50%, -50%);
+  background: url('/assets/gift/bow.webp') center / contain no-repeat;
+  filter: drop-shadow(1px 3px 3px rgb(40 4 10 / 0.4));
+}
+
+/* ---- The screens the gift opens --------------------------------------------------- */
 
 .gift-screen {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-sweep) - 1);
-  display: grid;
-  place-items: center;
   background: var(--color-red-deep) var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat;
 }
 
 .gift-screen[data-kind='photos'] {
+  display: grid;
+  place-items: center;
   background: var(--color-green-deep) var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat;
 }
 
@@ -458,30 +502,84 @@
   z-index: calc(var(--z-sweep) + 1);
 }
 
-.gift-screen__body {
-  text-align: center;
-}
-
-.gift-screen__title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(40px, 5vw, 80px);
-  font-weight: 400;
-  font-style: italic;
-  color: var(--color-ivory);
-}
-
-.gift-screen__note {
-  margin: 16px 0 0;
-  font-size: 15px;
-  color: rgb(255 245 229 / 0.7);
-}
-
 .gift-screen__back {
   position: absolute;
+  z-index: 20;
   top: 34px;
   left: 44px;
   font-size: 24px;
+}
+
+.gift-screen__book {
+  padding-top: 40px;
+}
+
+/* The letter's own scroll (EnvelopeLetter's sequence follows it). */
+.gift-screen__scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.gift-screen__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* The envelope on the screen's red, as the gift sits in the room: the table is the screen. */
+.gift-screen .gift-letter.li-opening {
+  --li-stage-center: rgb(0 0 0 / 0);
+  --li-stage-edge: rgb(0 0 0 / 0);
+  --li-emboss-font: var(--font-serif);
+  background: none;
+}
+
+/* Held to the screen rather than sticky inside the scroll box: Chrome repaints a sticky
+   stage on every scroll step of a nested scroller, which cost a frame in five. */
+.gift-screen .gift-letter .li-stage {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  background: radial-gradient(ellipse at 50% 45%, rgb(255 220 190 / 0.08), rgb(30 2 8 / 0.35) 75%);
+}
+
+.gift-screen .gift-letter .li-table-shadow {
+  background: rgb(26 2 6 / 0.55);
+}
+
+/* It appears once set up (EnvelopeLetter sets data-li-ready). */
+.gift-screen .gift-letter[data-li-ready='true'] .li-stage {
+  animation: gift-letter-in 0.7s var(--ease-out) both;
+}
+
+@keyframes gift-letter-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* Its prompts in the handwriting of the rest of the gift. */
+.gift-screen .gift-letter .li-stage-footer,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+  left: 44px;
+  right: 44px;
+  font: italic 22px/1.2 var(--font-serif);
+  color: #eac796;
+}
+
+.gift-screen .gift-letter .li-stage-footer button,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer button {
+  font: inherit;
+  font-size: 22px;
+  border-bottom-color: rgb(234 199 150 / 0.45);
+}
+
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-cue-line {
+  background: rgb(234 199 150 / 0.3);
+}
+
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-cue-line i {
+  background: #eac796;
 }
 
 @media (prefers-reduced-motion: reduce) {

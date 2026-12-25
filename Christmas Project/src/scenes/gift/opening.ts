@@ -36,7 +36,8 @@ function layout(scope: HTMLElement) {
   const settled: Record<ItemId, gsap.TweenVars> = {
     book: { ...at(column, h * 0.19, Z_OUT), rotation: -4 },
     bouquet: { ...at(column, h * 0.5, Z_OUT), rotation: 2 },
-    letter: { ...at(column, h * 0.81, Z_OUT), rotation: -3 },
+    // Turned as the letter screen's envelope first lies (EnvelopeLetter: -5deg).
+    letter: { ...at(column, h * 0.81, Z_OUT), rotation: -5 },
   };
   return { cx, cy, scale, settled, forward: { ...at(w * 0.5, h * 0.5, Z_FORWARD), rotation: 0 } };
 }

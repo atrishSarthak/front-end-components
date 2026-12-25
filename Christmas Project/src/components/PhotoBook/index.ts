@@ -1,0 +1,1 @@
+export { PhotoBook } from './PhotoBook';
