@@ -219,14 +219,9 @@ export function GiftScene({ onFocusChange }: Props) {
 
         {/* Arriving in the room: the room dims around the gift and a cue says to click it. */}
         <div className="gift__spot" aria-hidden="true" />
-        <div className="gift__cue" aria-hidden="true">
-          <span className="gift__cue-tap">
-            <svg viewBox="0 0 24 24">
-              <path d="M7.5 3.5v13.2l3.1-3 2.2 5.1 2.4-1-2.2-5h4.4z" />
-            </svg>
-          </span>
-          <span className="gift__cue-label">{site.gift.cue}</span>
-        </div>
+        <HandNote className="gift__cue" arrow="before" arrowTurn={200} onClick={open}>
+          {site.gift.cue}
+        </HandNote>
 
         <HandNote className="gift__close" arrow="before" arrowFlip arrowTurn={-20} onClick={close} label={site.gift.closeLabel}>
           {site.gift.close}
