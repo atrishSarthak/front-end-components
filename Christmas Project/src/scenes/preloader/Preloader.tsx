@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { site } from '@/config/site';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { preloadFonts, preloadImage } from '@/lib/preload';
+import { FlatPanel } from '@/components/SceneSweep/FlatPanel';
 import { SWEEP_PANELS } from './panels';
 import { STRIP_COUNT } from './sticker';
 import { buildIntro } from './timeline';
@@ -75,9 +76,11 @@ export function Preloader({ sceneReady, onReveal, onDone }: Props) {
       {SWEEP_PANELS.map(({ color, glow }, index) => (
         <div
           key={index}
-          className={`panel curve-bottom${index === 0 ? ' sheet' : ''}`}
-          style={{ zIndex: SWEEP_PANELS.length - index, background: color }}
+          className={`panel${glow ? ' curve-bottom' : ''}${index === 0 ? ' sheet' : ''}`}
+          style={{ zIndex: SWEEP_PANELS.length - index, background: glow ? color : undefined }}
         >
+          {/* Flat bands: a block and an SVG curve (no full-screen mask; see FlatPanel). */}
+          {!glow && <FlatPanel color={color} />}
           {/* Stays put while its panel slides (see timeline.ts): only the curved edge moves. */}
           {glow && <div className="panel-glow" style={{ background: glow }} />}
           {index === 0 && (

@@ -1,0 +1,17 @@
+/* Flat panels (FlatPanel.tsx): the block and its curve, no mask. Shared with the preloader. */
+.flat-panel__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--curve-height) + 1px);
+}
+
+.flat-panel__curve {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: var(--curve-height);
+}
