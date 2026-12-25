@@ -2,12 +2,17 @@
  * The booth film as a sequence of still frames, drawn on a canvas as the visitor scrolls
  * (scrubbing a <video> by scroll position is jerky, Safari especially).
  *
- * Every frame of the clip is kept, so the scrub never jumps; each is drawn sharp (no
- * cross-fading) and never zoomed. Watermark filled in from other frames of the clip;
- * the desktop set is upscaled 2x with Real-ESRGAN, phones get the native frames. JPEG:
+ * Every frame of the clip is kept and never zoomed. While the scroll moves, the two frames
+ * either side of the position are blended (they are a few px apart, so this reads as
+ * motion, not a ghost); when it stops, the film settles on one whole, sharp frame.
+ *
+ * Watermark filled in from other frames of the clip, compression shimmer taken out
+ * (tools/booth/stabilize.py); the desktop set is upscaled 2x with Real-ESRGAN, phones get the native frames. JPEG:
  * Chrome redraws a JPEG frame in a fraction of the time a WebP one takes, which is what
  * keeps scrubbing at full frame rate. 1920px for desktops, 1280px for phones.
  */
+import { MOTION, REST } from './frameStats';
+
 export const FRAME_COUNT = 240;
 
 type FrameSet = '1920' | '1280';
@@ -16,8 +21,49 @@ const frameSrc = (set: FrameSet, index: number) => `/assets/booth/frames/${set}/
 
 export const pickFrameSet = (): FrameSet => (Math.max(window.innerWidth, window.innerHeight * 0.9) * Math.min(window.devicePixelRatio || 1, 2) > 1500 && window.innerWidth > 760 ? '1920' : '1280');
 
-/** The frame (fractional) for a progress 0-1 through the film: one even pace, so the film follows the scroll exactly. */
-export const frameAt = (progress: number) => Math.min(Math.max(progress, 0), 1) * (FRAME_COUNT - 1);
+/** Steps that barely move still get this much scroll (px of motion), so stills never flash past. */
+const MOTION_FLOOR = 1;
+/** Ease in and out: the first and last EASE_FRAMES steps get up to (1 + EASE) times their share. */
+const EASE = 1.4;
+const EASE_FRAMES = 26;
+
+const smoothstep = (t: number) => {
+  const x = Math.min(Math.max(t, 0), 1);
+  return x * x * (3 - 2 * x);
+};
+
+/**
+ * Where each frame sits along the film's scroll, 0-1. The clip's own pace is uneven (the
+ * picture moves 0.3px a frame as it opens and nearly 5px when they turn), so each step
+ * gets scroll in proportion to how far the picture moves: the film keeps one steady pace
+ * on screen. The ends ease in and out.
+ */
+const STOPS = (() => {
+  const stops = [0];
+  for (let i = 0; i < FRAME_COUNT - 1; i++) {
+    const fromEnd = Math.min(i, FRAME_COUNT - 2 - i);
+    const ease = 1 + EASE * (1 - smoothstep(fromEnd / EASE_FRAMES));
+    stops.push(stops[i] + Math.max(MOTION[i], MOTION_FLOOR) * ease);
+  }
+  const total = stops[stops.length - 1];
+  return stops.map((stop) => stop / total);
+})();
+
+/** The frame (fractional) for a progress 0-1 through the film. */
+export function frameAt(progress: number) {
+  const p = Math.min(Math.max(progress, 0), 1);
+  let low = 0;
+  let high = FRAME_COUNT - 1;
+  while (high - low > 1) {
+    const mid = (low + high) >> 1;
+    if (STOPS[mid] <= p) low = mid;
+    else high = mid;
+  }
+  return low + (p - STOPS[low]) / (STOPS[high] - STOPS[low] || 1);
+}
+
+/** The sharp, whole frame to come to rest on when the scroll stops at `frame`. */
+export const restFrame = (frame: number) => REST[Math.min(Math.max(Math.round(frame), 0), FRAME_COUNT - 1)];
 
 export type Frame = HTMLImageElement;
 

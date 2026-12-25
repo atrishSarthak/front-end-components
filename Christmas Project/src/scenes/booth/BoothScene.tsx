@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { drawAmbient, drawFrame, featherBand, type Frame, FrameSequence, frameAt, pickFrameSet } from './lib/frames';
+import { drawAmbient, drawFrame, FRAME_COUNT, featherBand, type Frame, FrameSequence, frameAt, frameRect, pickFrameSet, restFrame } from './lib/frames';
 import './booth.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -30,6 +30,16 @@ const BEATS = {
 /** For reduced motion: one still from the moment they pose together. */
 const STILL_FRAME = 186;
 
+/** Film position changes slower than this (frames per tick) count as the scroll having stopped. */
+const STILL_SPEED = 0.004;
+/** How long the scroll is still before the film settles onto a whole, sharp frame. */
+const REST_AFTER_MS = 140;
+/** Per 60fps tick: how much of the gap to the scroll position the film closes while moving, and while settling. */
+const FOLLOW = 0.32;
+const SETTLE = 0.12;
+/** Frames per tick above which the film shows whole frames rather than blending neighbours. */
+const BLEND_BELOW_SPEED = 0.9;
+
 /**
  * Scene 2: the photo booth. Copy on closed velvet curtains, the curtains draw back, then
  * the booth film plays in step with the scroll and ends on the camera's flash.
@@ -39,34 +49,96 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const ambient = useRef<HTMLCanvasElement>(null);
   const sequence = useRef<FrameSequence | null>(null);
+  /** The film frame (fractional) the scroll position asks for. */
   const position = useRef(0);
-  const draw = useRef(() => {});
   const reduced = useReducedMotion();
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const filmChange = useRef(onFilmChange);
   filmChange.current = onFilmChange;
 
-  // Canvas drawing: always one whole frame, the nearest to the scroll position.
+  // Canvas drawing, on GSAP's ticker (the same frame Lenis and the scrub advance in).
+  // While the scroll moves, the film follows it and blends the two frames either side;
+  // once it stops, it eases onto the nearest sharp whole frame.
   useEffect(() => {
     const element = canvas.current!;
     const ctx = element.getContext('2d')!;
     const glow = ambient.current!.getContext('2d')!;
-    let drawn: Frame | null = null;
+    let drawnBase: Frame | null = null;
+    let drawnNext: Frame | null = null;
+    let drawnBlend = -1;
+    let shown = reduced ? STILL_FRAME : position.current;
+    let lastTarget = shown;
+    let stillFor = 0;
 
-    const render = () => {
+    // Each frame is drawn once into one of two screen-sized layers; a paint then only
+    // composites layers. (Drawing a full-size frame costs a texture upload, so blending
+    // two frames straight from their images would pay that twice on every paint.)
+    const layers = [document.createElement('canvas'), document.createElement('canvas')];
+    const layerFrames: (Frame | null)[] = [null, null];
+    const layerOf = (image: Frame, keep: Frame | null) => {
+      let slot = layerFrames.indexOf(image);
+      if (slot < 0) {
+        slot = layerFrames[0] === keep ? 1 : 0;
+        const layer = layers[slot].getContext('2d')!;
+        layer.clearRect(0, 0, element.width, element.height);
+        drawFrame(layer, image);
+        layerFrames[slot] = image;
+      }
+      return layers[slot];
+    };
+
+    const paint = (frame: number, speed = 0) => {
       const frames = sequence.current;
-      const index = reduced ? STILL_FRAME : Math.round(position.current);
-      const base = frames?.nearest(index);
-      if (!base || base === drawn) return;
-      drawn = base;
+      if (!frames) return;
+      // Blend steps of 1/48 are finer than the eye can tell apart, and spare identical redraws.
+      // A fast scroll shows whole frames: a blend would not be seen there.
+      const blending = speed < BLEND_BELOW_SPEED;
+      let index = blending ? Math.floor(frame) : Math.round(frame);
+      let blend = blending ? Math.round((frame - index) * 48) / 48 : 0;
+      if (blend === 1) [index, blend] = [index + 1, 0];
+      const base = frames.nearest(index);
+      if (!base) return;
+      const next = blend ? frames.nearest(Math.min(index + 1, FRAME_COUNT - 1)) : null;
+      if (!next || next === base) blend = 0;
+      if (base === drawnBase && (blend ? next : null) === drawnNext && blend === drawnBlend) return;
+      const baseChanged = base !== drawnBase;
+      drawnBase = base;
+      drawnNext = blend ? next : null;
+      drawnBlend = blend;
       ctx.clearRect(0, 0, element.width, element.height);
-      const rect = drawFrame(ctx, base);
+      ctx.drawImage(layerOf(base, drawnNext), 0, 0);
+      if (blend && next) {
+        ctx.globalAlpha = blend;
+        ctx.drawImage(layerOf(next, base), 0, 0);
+        ctx.globalAlpha = 1;
+      }
+      const rect = frameRect(element.width, element.height, base.naturalWidth, base.naturalHeight);
       if (rect.banded) {
         featherBand(ctx, rect.y, rect.height);
-        drawAmbient(glow, base);
+        if (baseChanged) drawAmbient(glow, base);
       }
       element.parentElement!.toggleAttribute('data-banded', rect.banded);
+    };
+
+    const tick = (_time: number, deltaMs: number) => {
+      const target = position.current;
+      stillFor = Math.abs(target - lastTarget) < STILL_SPEED ? stillFor + deltaMs : 0;
+      lastTarget = target;
+      const resting = stillFor > REST_AFTER_MS;
+      const goal = resting ? restFrame(target) : target;
+      const follow = 1 - Math.pow(1 - (resting ? SETTLE : FOLLOW), deltaMs / (1000 / 60));
+      const before = shown;
+      shown += (goal - shown) * follow;
+      // At the film's start the curtains take over: arrive at once, so no film frames are
+      // still being drawn while they move.
+      if (Math.abs(goal - shown) < 0.004 || target === 0) shown = goal;
+      paint(shown, Math.abs(shown - before));
+    };
+
+    const repaint = () => {
+      drawnBase = null;
+      paint(shown);
     };
 
     const resize = () => {
@@ -74,20 +146,26 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
       element.width = Math.round(element.clientWidth * ratio);
       element.height = Math.round(element.clientHeight * ratio);
       ctx.imageSmoothingQuality = 'high';
-      drawn = null;
-      render();
+      for (const layer of layers) {
+        layer.width = element.width;
+        layer.height = element.height;
+        layer.getContext('2d')!.imageSmoothingQuality = 'high';
+      }
+      layerFrames.fill(null);
+      repaint();
     };
 
     sequence.current = new FrameSequence(pickFrameSet(), (index) => {
       // A closer frame than the one on screen has arrived.
-      if (Math.abs(index - (reduced ? STILL_FRAME : position.current)) < 3) render();
+      if (Math.abs(index - shown) < 3) repaint();
     });
-    draw.current = render;
     if (enabledRef.current) sequence.current.load();
+    if (!reduced) gsap.ticker.add(tick);
 
     resize();
     window.addEventListener('resize', resize);
     return () => {
+      gsap.ticker.remove(tick);
       window.removeEventListener('resize', resize);
       sequence.current?.dispose();
     };
@@ -148,7 +226,6 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           duration: BEATS.film[1] - BEATS.film[0],
           onUpdate: () => {
             position.current = frameAt(film.progress);
-            draw.current();
           },
         },
         BEATS.film[0],

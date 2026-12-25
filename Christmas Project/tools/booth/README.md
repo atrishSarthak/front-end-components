@@ -22,5 +22,13 @@ How `public/assets/booth/frames/` is made from the booth clip (no ffmpeg needed;
    to 1920×1080, JPEG q85 → `frames/1920/000.jpg …`. Phone set: the filled frames at native
    1280×720, JPEG q86 → `frames/1280/`.
 
+6. `python3 -I stabilize.py frames/1920 <out> 85` and `… frames/1280 <out> 86`: motion-compensated
+   temporal denoise (takes out the compression shimmer that shows as jitter on a slow scroll)
+   and light sharpening of the frames the clip's own motion blur left soft. Copy the output
+   over the set. ~4 min (1280), ~9 min (1920).
+7. `python3 -I frame_stats.py frames/1280 src/scenes/booth/lib/frameStats.ts`: measures how far
+   the picture moves each frame (the scroll is paced by it, so the film keeps one speed) and
+   the sharp frame to settle on near each frame. Rerun whenever the frames change.
+
 JPEG, not WebP: Chrome redraws a JPEG frame several times faster, which keeps the scrub at
 full frame rate. `FRAME_COUNT` in `src/scenes/booth/lib/frames.ts` must match the frame count.
