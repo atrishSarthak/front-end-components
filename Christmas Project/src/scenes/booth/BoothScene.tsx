@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SWEEP_SCROLL } from '@/components/SceneSweep';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { drawAmbient, drawFrame, FRAME_COUNT, featherBand, type Frame, FrameSequence, frameAt, frameRect, pickFrameSet, restFrame } from './lib/frames';
@@ -16,8 +17,8 @@ type Props = {
 };
 
 /**
- * Where each beat sits in the scene's scroll (0 = scene reaches the top, 1 = its end).
- * The scene is pinned for its whole length, so these are fractions of the scroll budget.
+ * Where each beat sits in the scene's scroll before the tail (0 = scene reaches the top,
+ * 1 = the film's last frame). The scene is pinned for its whole length.
  */
 const BEATS = {
   copy: [0.02, 0.26],
@@ -26,6 +27,12 @@ const BEATS = {
   /** Starts once the curtains are fully open, so the two never share a frame's work. */
   film: [0.56, 1],
 } as const;
+
+/**
+ * After the flash the scene stays pinned for this much more scroll (screen heights): a
+ * short hold, then the colour sweep rises over it. booth.css adds the same 160svh.
+ */
+const TAIL = 0.3 + SWEEP_SCROLL.rise;
 
 /** For reduced motion: one still from the moment they pose together. */
 const STILL_FRAME = 186;
@@ -181,6 +188,9 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
     const scene = root.current!;
     const film = { progress: 0 };
     let showingFilm = false;
+    // The beats share the scroll before the tail.
+    const span = 1 - (TAIL * window.innerHeight) / Math.max(scene.offsetHeight - window.innerHeight, 1);
+    const at = (beat: number) => beat * span;
 
     const ctx = gsap.context(() => {
       const timeline = gsap.timeline({
@@ -191,7 +201,8 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           end: 'bottom bottom',
           scrub: 1,
           onUpdate: (self) => {
-            const now = self.progress > BEATS.open[0] + 0.04;
+            // Off once the scene has scrolled away (under the sweep), so the snow comes back.
+            const now = self.progress > at(BEATS.open[0] + 0.04) && self.progress < 1;
             if (now !== showingFilm) filmChange.current((showingFilm = now));
           },
         },
@@ -230,6 +241,8 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
         },
         BEATS.film[0],
       );
+      // The tail: the beats above end at 1; the scene's remaining scroll holds the last frame.
+      timeline.set({}, {}, 1 / span);
     }, scene);
 
     return () => {

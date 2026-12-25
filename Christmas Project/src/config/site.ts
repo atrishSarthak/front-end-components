@@ -20,4 +20,9 @@ export const site = {
     /** Describes the film for screen readers. */
     filmAlt: 'Two friends in Santa hats step up to a vintage Christmas photo booth, put an arm around each other and the flash goes off.',
   },
+  gift: {
+    eyebrow: 'SCENE THREE',
+    title: 'The Gift Scene',
+    note: 'Coming soon.',
+  },
 } as const;

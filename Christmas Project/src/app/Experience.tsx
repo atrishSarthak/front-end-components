@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
+import { SceneSweep } from '@/components/SceneSweep';
 import { SnowFall } from '@/components/SnowFall';
 import { preloadFonts, preloadImages } from '@/lib/preload';
 import { startSmoothScroll } from '@/lib/smoothScroll';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { BoothScene } from '@/scenes/booth';
+import { GiftScene } from '@/scenes/gift';
 import { Preloader } from '@/scenes/preloader';
 import { revealTreeScene, TreeScene, treeSceneAssets } from '@/scenes/tree';
 
@@ -22,7 +24,7 @@ type Phase = 'boot' | 'ready';
  * Directs the experience. Persistent layers (atmosphere, snow) live here and never
  * remount; scenes mount underneath the preloader so they are ready when uncovered.
  *
- * Flow: preloader → tree → booth → (gift box, coming next).
+ * Flow: preloader → tree → booth → colour sweep → gift (placeholder).
  */
 export function Experience() {
   const [phase, setPhase] = useState<Phase>('boot');
@@ -65,6 +67,8 @@ export function Experience() {
       <SnowFall paused={!snowing || film} />
       <TreeScene settled={effects} />
       <BoothScene enabled={ready} onFilmChange={setFilm} />
+      <SceneSweep from=".booth" to=".gift" />
+      <GiftScene />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

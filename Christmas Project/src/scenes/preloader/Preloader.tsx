@@ -2,28 +2,10 @@ import { useLayoutEffect, useRef } from 'react';
 import { site } from '@/config/site';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
 import { preloadFonts, preloadImage } from '@/lib/preload';
+import { SWEEP_PANELS } from './panels';
 import { STRIP_COUNT } from './sticker';
 import { buildIntro } from './timeline';
 import './preloader.css';
-
-/**
- * Panels that sweep up after the sticker, top to bottom. The first is the green sticker
- * sheet; like the original, the one light band comes early and the colours deepen
- * towards the end. The last is the hero's own backdrop, so the reveal has no seam.
- */
-type SweepPanel = { color: string; glow?: string };
-
-const SWEEP_PANELS: SweepPanel[] = [
-  // Glows use the shared --backdrop-size, so they line up exactly with the
-  // first-paint cover (index.html) and with the page backdrop underneath.
-  { color: 'var(--color-green-deep)', glow: 'var(--bg-backdrop-green) 0 0 / var(--backdrop-size) no-repeat' },
-  { color: 'var(--color-ivory)' },
-  { color: 'var(--color-gold)' },
-  { color: 'var(--color-red)' },
-  { color: 'var(--color-green)' },
-  { color: 'var(--color-burgundy)' },
-  { color: 'var(--color-red-deep)', glow: 'var(--bg-backdrop) 0 0 / var(--backdrop-size) no-repeat' },
-];
 
 type Props = {
   /** Resolves when the scene behind the preloader can be shown. */

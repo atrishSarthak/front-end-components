@@ -1,0 +1,57 @@
+/*
+ * Scene 3: the gift box (placeholder). Painted with the page's own backdrop, so the
+ * sweep's last panel (the same backdrop) hands over with no seam. The stage stays pinned
+ * while the sweep uncovers it.
+ */
+.gift {
+  position: relative;
+  z-index: var(--z-scene);
+  /* One screen, plus the sweep's hold and leave (SWEEP_SCROLL), plus a little rest. */
+  height: calc(100svh + 150svh + 40svh);
+  background: var(--color-red-deep) var(--bg-backdrop) fixed 0 0 / var(--backdrop-size) no-repeat;
+}
+
+/* With the sweep: tucked under the booth's last screen, hidden until the panels cover it. */
+.gift[data-sweep] {
+  margin-top: -100svh;
+}
+
+.gift[data-sweep='hidden'] {
+  visibility: hidden;
+}
+
+.gift__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.gift__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--color-gold);
+}
+
+.gift__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 7vw, 96px);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+  color: var(--color-ivory);
+}
+
+.gift__note {
+  margin: 0;
+  font-size: 15px;
+  color: rgb(255 245 229 / 0.7);
+}

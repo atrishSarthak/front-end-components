@@ -43,5 +43,6 @@
   --z-snow-front: 3;
   --z-grain: 4;
   --z-ui: 100;
+  --z-sweep: 400;   /* the colour sweep between scenes */
   --z-preloader: 500;
 }

@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { SWEEP_DELAYS, SWEEP_DURATION } from './panels';
 import { drawSticker, initialPose, type StickerPose } from './sticker';
 
 /** Seconds on the intro timeline. Values are the original experiment's. */
@@ -12,7 +13,6 @@ export const TIMING = {
   done: 6.07,
 } as const;
 
-const SWEEP_DELAYS = [0, 0.099, 0.17, 0.285, 0.373, 0.434, 0.539];
 
 type Elements = {
   box: HTMLElement;
@@ -66,7 +66,7 @@ export function buildIntro({ box, sticker, strips, panels }: Elements, { beforeS
 
   panels.forEach((panel, index) => {
     const at = TIMING.sweep + SWEEP_DELAYS[index];
-    const motion = { duration: 1.05 + index * 0.019, ease: 'power3.inOut' };
+    const motion = { duration: SWEEP_DURATION + index * 0.019, ease: 'power3.inOut' };
     intro.to(panel, { yPercent: -100, ...motion }, at);
     // A panel's glow moves the opposite way in step, so it stays fixed on screen while the
     // curve wipes across it. A dark gradient sliding over the screen makes its colour steps

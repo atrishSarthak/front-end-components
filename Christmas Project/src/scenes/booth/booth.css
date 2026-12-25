@@ -12,7 +12,8 @@
 
   position: relative;
   z-index: var(--z-scene);
-  height: 820svh;
+  /* The beats, plus a 160svh tail after the film (see TAIL in BoothScene.tsx). */
+  height: calc(820svh + 160svh);
   background: var(--velvet-deep);
   /* The curtain wall sits in front of the page above it. */
   box-shadow: 0 -30px 70px rgb(32 2 9 / 0.5);
@@ -223,7 +224,7 @@
 
 @media (max-width: 760px) {
   .booth {
-    height: 700svh;
+    height: calc(700svh + 160svh);
   }
 
   .booth__curtain {
