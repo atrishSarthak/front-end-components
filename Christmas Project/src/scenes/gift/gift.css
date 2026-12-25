@@ -30,9 +30,10 @@
   /* The tree (its art is 0.837 as wide as tall) and the gift at its foot. */
   --tree-h: 84vh;
   --tree-w: calc(var(--tree-h) * 0.837);
-  --box-x: calc(1.5vw + var(--tree-w) * 0.63);
-  --box-y: calc(100% - 12.5vh);
-  --room-scale: 0.44;
+  /* Beside the tree and a step behind it: its near corner tucked behind the lowest branches. */
+  --box-x: calc(1.5vw + var(--tree-w) * 1.02);
+  --box-y: calc(100% - 15vh);
+  --room-scale: 0.5;
 
   position: sticky;
   top: 0;
@@ -65,17 +66,21 @@
   bottom: 6.5vh;
   height: 84vh;
   z-index: 1;
+  /* The gift sits partly behind it: clicks go through the branches to the gift. */
+  pointer-events: none;
 }
 
 /* Where the gift sits on the floor: a tight dark contact, and a softer shadow cast
    away from the tree's lights, onto the boards. */
 .gift__floor-shadow {
   position: absolute;
-  z-index: 3;
-  left: calc(var(--box-x) - 168px);
-  top: calc(var(--box-y) + 14px);
-  width: 390px;
-  height: 58px;
+  /* Behind the tree with the gift (the tree's z 1). */
+  z-index: 0;
+  left: calc(var(--box-x) - 192px);
+  top: calc(var(--box-y) + 16px);
+  width: 445px;
+  height: 64px;
+  transition: opacity 0.4s, scale 0.4s;
   border-radius: 50%;
   background:
     radial-gradient(closest-side, rgb(8 1 2 / 0.95), rgb(8 1 2 / 0.75) 60%, rgb(8 1 2 / 0)),
@@ -133,27 +138,6 @@
   text-shadow: 0 2px 18px rgb(20 2 6 / 0.55);
 }
 
-.gift__hint {
-  position: absolute;
-  z-index: 5;
-  /* Up and to the right of the gift, its arrow curling down to it. */
-  left: calc(1.5vw + var(--tree-w) + 4px);
-  top: calc(var(--box-y) - 150px);
-  font-size: 30px;
-  animation: gift-hint 2.8s ease-in-out infinite;
-}
-
-.gift__hint .hand-note__arrow {
-  width: 74px;
-  height: 60px;
-  margin-top: 70px;
-}
-
-@keyframes gift-hint {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 1; }
-}
-
 /* Opened: a way to put it all back, top right, its arrow pointing back toward the tree. */
 .gift__close {
   position: absolute;
@@ -165,10 +149,10 @@
 
 /* ---- The box (see GiftBox.tsx) --------------------------------------------------- */
 
-/* At the foot of the tree, in front of its lowest branches. opening.ts moves it to the middle. */
+/* Beside the tree, behind its lowest branches. opening.ts moves it to the middle (in front). */
 .giftbox-anchor {
   position: absolute;
-  z-index: 4;
+  z-index: 0;
   left: var(--box-x);
   top: var(--box-y);
   width: var(--w);
@@ -179,6 +163,140 @@
   transform: scale(var(--room-scale));
   /* The room's light on it: 1 under the tree, 0 once open (opening.ts). */
   --warm: 1;
+  transition: translate 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Opening, open: in front of the tree and the blurred room. */
+.gift:not([data-view='room']) .giftbox-anchor {
+  z-index: 4;
+}
+
+/* Hover, under the tree: the gift lifts a little off the floor and its lid rises a touch,
+   as if it could be opened; its shadow tightens and fades. */
+.gift[data-view='room'] {
+  .giftbox-anchor:has(.giftbox__hit:hover) {
+    translate: 0 -7px;
+  }
+
+  .giftbox__lid {
+    transition: translate 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .giftbox-anchor:has(.giftbox__hit:hover) .giftbox__lid {
+    translate: 0 0 14px;
+  }
+
+  .gift__pin:has(.giftbox__hit:hover) .gift__floor-shadow {
+    opacity: 0.7;
+    scale: 0.93;
+  }
+}
+
+/* ---- Arriving: a spotlight on the gift, and a cue to click it -------------------------- */
+
+/* The room dims around the gift (a soft pool of light stays on it). */
+.gift__spot {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(var(--box-x) + 28px) calc(var(--box-y) - 20px), transparent 0, transparent 150px, rgb(16 2 6 / 0.5) 330px, rgb(16 2 6 / 0.62));
+  opacity: 0;
+  transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Above the gift: a pointer that taps, with a ripple, and the words. */
+.gift__cue {
+  position: absolute;
+  z-index: 5;
+  /* The turned box looks centred a little right of its anchor point. */
+  left: calc(var(--box-x) + 28px);
+  top: calc(var(--box-y) - 265px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ivory);
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 10px;
+  transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1), translate 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.gift[data-cue] .gift__spot,
+.gift[data-cue] .gift__cue {
+  opacity: 1;
+}
+
+.gift[data-cue] .gift__cue {
+  translate: -50% 0;
+}
+
+/* While the visitor is on the gift, the room lightens back a little (they've found it). */
+.gift[data-cue] .gift__pin:has(.giftbox__hit:hover) .gift__spot {
+  opacity: 0.6;
+}
+
+.gift__cue-label {
+  font: 500 11px / 1 var(--font-sans);
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px rgb(16 2 6 / 0.8);
+}
+
+.gift__cue-tap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  animation: gift-cue-tap 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+  /* The ripple where the pointer taps. */
+  &::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 1.5px solid #eac796;
+    border-radius: 50%;
+    opacity: 0;
+    animation: gift-cue-ripple 1.8s ease-out infinite;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--color-ivory);
+    stroke: rgb(40 5 12 / 0.6);
+    stroke-width: 1;
+    filter: drop-shadow(0 2px 6px rgb(16 2 6 / 0.6));
+  }
+}
+
+/* Down to the gift and press (a little smaller), then back. */
+@keyframes gift-cue-tap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(6px) scale(1); }
+  45% { transform: translateY(6px) scale(0.88); }
+  60% { transform: translateY(4px) scale(1); }
+}
+
+@keyframes gift-cue-ripple {
+  0%, 40% { opacity: 0; scale: 0.4; }
+  48% { opacity: 0.9; scale: 0.6; }
+  90%, 100% { opacity: 0; scale: 2.6; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift__cue-tap,
+  .gift__cue-tap::before {
+    animation: none;
+  }
 }
 
 .giftbox-tilt,
@@ -582,8 +700,3 @@
   background: #eac796;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .gift__hint {
-    animation: none;
-  }
-}

@@ -70,7 +70,7 @@ export function buildOpening(scope: HTMLElement, { onOpened, onClosed }: Hooks) 
 
   const tl = gsap.timeline({ paused: true, onComplete: onOpened, onReverseComplete: onClosed });
 
-  tl.to(q('.gift__intro, .gift__hint'), { autoAlpha: 0, duration: 0.35, ease: 'power1.out' }, 0)
+  tl.to(q('.gift__intro'), { autoAlpha: 0, duration: 0.35, ease: 'power1.out' }, 0)
     .fromTo(q('.gift__veil'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, 0.1)
     // The lift: up off the floor, and back down as it lands in the middle.
     .to(q('.giftbox'), { z: 46, duration: 0.45, ease: 'power2.out' }, 0)

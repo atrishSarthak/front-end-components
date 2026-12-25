@@ -25,7 +25,8 @@ export const site = {
   gift: {
     eyebrow: 'ONE MORE THING',
     title: 'Something under the tree is for you',
-    hint: 'open me',
+    /** The cue over the gift when the room comes into view. */
+    cue: 'Click to open',
     openLabel: 'Open the gift',
     close: 'put it all back under the tree',
     closeLabel: 'Put everything back in the box, under the tree',

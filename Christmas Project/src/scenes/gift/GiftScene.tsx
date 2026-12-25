@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { HandNote } from '@/components/HandNote';
 import { SweepPanels, sweepTimeline } from '@/components/SceneSweep';
 import { site } from '@/config/site';
@@ -14,6 +15,9 @@ import './gift.css';
 /** room: the gift under the tree. open: opened in the middle of the screen. Screens: full-screen pages. */
 type View = 'room' | 'opening' | 'open' | 'photos' | 'letter';
 type Screen = 'photos' | 'letter';
+
+/** After the sweep starts uncovering the room (it takes about a second), the cue comes in this much later. */
+const ARRIVE_CUE_MS = 1600;
 
 type Props = {
   /** The gift has the visitor's attention (anything but the room): the page's snow steps aside. */
@@ -48,6 +52,25 @@ export function GiftScene({ onFocusChange }: Props) {
     lockScroll(focus);
   }, [focus]);
   useEffect(() => () => lockScroll(false), []);
+
+  // The cue: once the sweep from the booth has uncovered the room (or she is back in the room
+  // after closing the gift), a moment later; gone as soon as the gift starts to open.
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    const trigger = ScrollTrigger.create({
+      trigger: '.booth',
+      start: 'bottom bottom',
+      onEnter: () => setArrived(true),
+      onLeaveBack: () => setArrived(false),
+    });
+    return () => trigger.kill();
+  }, []);
+  const [cue, setCue] = useState(false);
+  useEffect(() => {
+    if (!arrived || view !== 'room') return setCue(false);
+    const timer = window.setTimeout(() => setCue(true), ARRIVE_CUE_MS);
+    return () => window.clearTimeout(timer);
+  }, [arrived, view]);
 
   // The opening, built once against the box's elements; positions are measured on each play.
   useLayoutEffect(() => {
@@ -169,7 +192,14 @@ export function GiftScene({ onFocusChange }: Props) {
   };
 
   return (
-    <section ref={section} className="gift" aria-labelledby="gift-title" data-view={view} data-settled={settled && screen ? '' : undefined}>
+    <section
+      ref={section}
+      className="gift"
+      aria-labelledby="gift-title"
+      data-view={view}
+      data-cue={cue ? '' : undefined}
+      data-settled={settled && screen ? '' : undefined}
+    >
       <div ref={pin} className="gift__pin" onClick={() => focused && setFocused(null)}>
         <div className="gift__room">
           <DecoratedTree className="gift__tree" paused={focus} />
@@ -187,9 +217,16 @@ export function GiftScene({ onFocusChange }: Props) {
 
         <GiftBox onOpen={open} onChoose={choose} open={view === 'open'} focused={focused} />
 
-        <HandNote className="gift__hint" arrow="before" arrowTurn={200} onClick={open}>
-          {site.gift.hint}
-        </HandNote>
+        {/* Arriving in the room: the room dims around the gift and a cue says to click it. */}
+        <div className="gift__spot" aria-hidden="true" />
+        <div className="gift__cue" aria-hidden="true">
+          <span className="gift__cue-tap">
+            <svg viewBox="0 0 24 24">
+              <path d="M7.5 3.5v13.2l3.1-3 2.2 5.1 2.4-1-2.2-5h4.4z" />
+            </svg>
+          </span>
+          <span className="gift__cue-label">{site.gift.cue}</span>
+        </div>
 
         <HandNote className="gift__close" arrow="before" arrowFlip arrowTurn={-20} onClick={close} label={site.gift.closeLabel}>
           {site.gift.close}
