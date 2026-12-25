@@ -5,18 +5,21 @@ import { scrollPageTo } from '@/lib/smoothScroll';
 import './snowScroll.css';
 
 /** The snowball's diameter, px (keep in step with --ball in snowScroll.css). */
-const BALL = 16;
+const BALL = 20;
 /** The ball follows the page on a spring: it rolls on a little after the page stops, then settles. */
 const PULL = 0.09;
 const DAMPING = 0.78;
 /** Puffs of snow while it rolls: at most one per this many ms, only above this speed (px a frame). */
 const PUFF_EVERY = 55;
 const PUFF_SPEED = 0.6;
+/** After the page has been still this long (ms), a note by the ball says there's more below. */
+const NUDGE_AFTER = 2600;
 
 /**
  * The page's scrollbar, as a progress bar: a snowball rolls down a faint track on the
  * right as the page scrolls, leaving a trail of snow behind it (the part already seen) and
  * small puffs while it moves. Drag it, or click the track, to go somewhere.
+ * When she stops partway, a note appears by the ball after a moment: keep scrolling.
  * Hidden under the preloader and while the page is held still (the opened gift's screens).
  */
 export function SnowScroll() {
@@ -25,6 +28,7 @@ export function SnowScroll() {
   const roll = useRef<HTMLSpanElement>(null);
   const trail = useRef<HTMLDivElement>(null);
   const puffs = useRef<HTMLDivElement>(null);
+  const nudge = useRef<HTMLSpanElement>(null);
   const dragging = useRef(false);
 
   // Specks of snow along the trail, placed once.
@@ -32,9 +36,9 @@ export function SnowScroll() {
     () =>
       Array.from({ length: 70 }, (_, i) => ({
         top: (i + Math.random()) / 70,
-        left: 50 + (Math.random() - 0.5) * 70,
-        size: 1.4 + Math.random() * 2.4,
-        opacity: 0.3 + Math.random() * 0.55,
+        left: 50 + (Math.random() - 0.5) * 80,
+        size: 1.8 + Math.random() * 2.8,
+        opacity: 0.5 + Math.random() * 0.5,
       })),
     [],
   );
@@ -45,17 +49,35 @@ export function SnowScroll() {
     let velocity = 0;
     let lastPuff = 0;
     let shownState = '';
+    let lastTarget = -1;
+    let stillSince = performance.now();
+    let nudging = false;
+    const setNudge = (on: boolean) => {
+      if (on === nudging) return;
+      nudging = on;
+      nudge.current!.dataset.shown = String(on);
+    };
 
     const tick = () => {
       const el = root.current!;
       const held = document.documentElement.style.overflow === 'hidden';
       const state = held ? 'held' : 'live';
       if (state !== shownState) el.dataset.state = shownState = state;
-      if (held) return;
+      if (held) return setNudge(false);
 
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const room = el.clientHeight - BALL;
       const target = max > 0 ? (window.scrollY / max) * room : 0;
+
+      // Still for a while, past the first view (it has a cue of its own) and not at the end: nudge.
+      const now = performance.now();
+      if (Math.abs(target - lastTarget) > 0.3) {
+        lastTarget = target;
+        stillSince = now;
+        setNudge(false);
+      } else if (now - stillSince > NUDGE_AFTER) {
+        setNudge(window.scrollY > window.innerHeight * 0.5 && window.scrollY < max - 40);
+      }
       if (reduced) {
         velocity = target - y;
         y = target;
@@ -74,7 +96,6 @@ export function SnowScroll() {
       // The snow it has left behind: the track down to the ball's centre.
       trail.current!.style.clipPath = `inset(0 0 ${Math.max(0, room - y + BALL / 2)}px 0)`;
 
-      const now = performance.now();
       if (!reduced && Math.abs(velocity) > PUFF_SPEED && now - lastPuff > PUFF_EVERY) {
         lastPuff = now;
         puff(y, Math.sign(velocity));
@@ -131,6 +152,12 @@ export function SnowScroll() {
       <div ref={puffs} className="snow-scroll__puffs" />
       <div ref={ball} className="snow-scroll__ball">
         <span ref={roll} />
+        <span ref={nudge} className="snow-scroll__nudge" data-shown="false">
+          keep scrolling
+          <svg viewBox="0 0 12 18" aria-hidden="true">
+            <path d="M6 1v15M1.5 11.5 6 16l4.5-4.5" />
+          </svg>
+        </span>
       </div>
     </div>
   );
