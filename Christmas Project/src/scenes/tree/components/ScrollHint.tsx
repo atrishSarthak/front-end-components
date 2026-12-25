@@ -5,8 +5,8 @@ import './scrollHint.css';
 const DELAY = 2600;
 
 /**
- * A "scroll down" cue over the first view: the view dims a little, a shade rises from the
- * bottom, and a pill with a mouse whose wheel rolls down bobs gently. It appears only if the visitor hasn't
+ * A quiet "scroll down" cue over the first view: a shade rises from the bottom of the screen,
+ * with a mouse whose wheel rolls down, bobbing gently. It appears only if the visitor hasn't
  * scrolled a little after the scene lands, and leaves for good once they do.
  */
 export function ScrollHint({ enabled }: { enabled: boolean }) {
