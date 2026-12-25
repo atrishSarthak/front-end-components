@@ -3,8 +3,14 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { playSfx, preloadSfx } from '@/lib/sfx';
+
 import { drawAmbient, drawFrame, FRAME_COUNT, featherBand, type Frame, FrameSequence, frameAt, frameRect, pickFrameSet, restFrame } from './lib/frames';
 import './booth.css';
+
+const SHUTTER = '/assets/audio/shutter.m4a';
+/** The first bright frame of the flash. */
+const FLASH_FRAME = 226.5;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,6 +77,8 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
   const sequence = useRef<FrameSequence | null>(null);
   /** The film frame (fractional) the scroll position asks for. */
   const position = useRef(0);
+  const shutterArmed = useRef(true);
+  useEffect(() => preloadSfx(SHUTTER), []);
   const reduced = useReducedMotion();
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
@@ -293,7 +301,14 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           progress: 1,
           duration: BEATS.film[1] - BEATS.film[0],
           onUpdate: () => {
+            const was = position.current;
             position.current = frameAt(film.progress);
+            // The camera fires: a soft shutter as the film crosses into the flash (scrolling
+            // forward). Re-armed only once she has gone back a little, so a jiggle never repeats it.
+            if (was < FLASH_FRAME && position.current >= FLASH_FRAME && shutterArmed.current) {
+              shutterArmed.current = false;
+              playSfx(SHUTTER, 0.32);
+            } else if (position.current < FLASH_FRAME - 8) shutterArmed.current = true;
           },
         },
         BEATS.film[0],
