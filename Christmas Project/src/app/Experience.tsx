@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
+import { Music } from '@/components/Music';
 import { SceneSweep } from '@/components/SceneSweep';
 import { ScrollHint } from '@/components/ScrollHint';
 import { SnowFall } from '@/components/SnowFall';
@@ -77,6 +78,7 @@ export function Experience() {
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene onFocusChange={setGiftFocus} />
       <SnowScroll />
+      <Music />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

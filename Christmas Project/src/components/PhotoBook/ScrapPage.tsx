@@ -32,7 +32,6 @@ export function ScrapPage({ spread, index, stamp }: Props) {
           <span>No. {String(index + 1).padStart(2, '0')}</span>
         </span>
         <span className="pb-ticket__note">{spread.note}</span>
-        <span className="pb-ticket__foot">— for you</span>
       </span>
 
       <span className="pb-date" style={{ rotate: `${index % 2 ? -6 : 5}deg` }}>

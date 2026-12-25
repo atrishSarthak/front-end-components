@@ -28,7 +28,7 @@ type Half =
   | { kind: 'endpaper' }
   | { kind: 'title' }
   | { kind: 'scrap'; spread: BookSpread; index: number }
-  | { kind: 'photo'; src: string };
+  | { kind: 'photo'; src: string; stickers?: BookSpread['stickers'] };
 type Page = { left: Half; right: Half };
 type Turn = { from: number; to: number; duration: number; ease: string };
 
@@ -65,7 +65,7 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
     { left: { kind: 'endpaper' }, right: { kind: 'title' } },
     ...spreads.map((spread, index): Page => ({
       left: { kind: 'scrap', spread, index },
-      right: { kind: 'photo', src: spread.photo },
+      right: { kind: 'photo', src: spread.photo, stickers: spread.photoStickers },
     })),
   ];
   const last = pages.length - 1;
@@ -176,6 +176,16 @@ export function PhotoBook({ cover, title, subtitle, stamp, spreads, autoOpen = t
         return (
           <span className="pb-photo-page">
             <img className="pb-photo" src={h.src} alt="" draggable={false} />
+            {h.stickers?.map((s, i) => (
+              <img
+                key={i}
+                className="pb-sticker"
+                src={s.src}
+                alt=""
+                draggable={false}
+                style={{ left: `${s.x}%`, top: `${s.y}%`, width: `${s.size}%`, rotate: `${s.rotate}deg` }}
+              />
+            ))}
           </span>
         );
     }
