@@ -250,7 +250,8 @@
   margin: 0;
   padding: 0 24px;
   text-align: center;
-  font: italic 400 clamp(30px, 4.1vw, 66px) / 1.14 var(--font-serif);
+  font: italic 400 clamp(40px, 5vw, 84px) / 1.12 var(--font-serif);
+  text-wrap: balance;
   color: #f3dcae;
   text-shadow: 0 2px 18px rgb(20 0 5 / 0.8), 0 0 50px rgb(20 0 5 / 0.5);
   pointer-events: none;
