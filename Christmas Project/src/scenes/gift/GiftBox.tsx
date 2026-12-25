@@ -22,7 +22,7 @@ const SIDES = ['front', 'right', 'back', 'left'] as const;
  * > box (its turn on the floor; the floor is the box's own plane, its height is +z).
  */
 export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
-  const { items } = site.gift;
+  const { items, actions } = site.gift;
   return (
     <div className="giftbox-anchor" data-open={open || undefined} data-focused={focused ?? undefined}>
       <div className="giftbox-tilt">
@@ -51,6 +51,7 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
               </span>
               <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
                 {items.book}
+                <span className="gift-item__action">{actions.book}</span>
               </HandNote>
             </span>
           </button>
@@ -70,6 +71,7 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
               <img className="gift-bouquet" src="/assets/gift/bouquet.webp" alt="" draggable={false} />
               <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
                 {items.bouquet}
+                <span className="gift-item__action">{actions.bouquet}</span>
               </HandNote>
             </span>
           </button>
@@ -89,6 +91,7 @@ export function GiftBox({ onOpen, onChoose, open, focused }: Props) {
               </span>
               <HandNote className="gift-item__label" arrow="before" arrowFlip arrowTurn={-38}>
                 {items.letter}
+                <span className="gift-item__action">{actions.letter}</span>
               </HandNote>
             </span>
           </button>

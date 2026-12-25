@@ -427,6 +427,19 @@
   opacity: 0.92;
 }
 
+/* Under the note: what clicking does, smaller and quieter. */
+.gift-item__action {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.66em;
+  opacity: 0.72;
+  transition: opacity 0.3s;
+}
+
+[data-open] .gift-item:not(:disabled):hover .gift-item__action {
+  opacity: 1;
+}
+
 [data-focused] .gift-item__label {
   opacity: 0;
 }

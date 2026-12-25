@@ -34,9 +34,15 @@ export const site = {
     /** Pressed into the envelope's flap (on the gift's envelope and the letter's). */
     envelope: 'For you',
     items: {
-      book: 'our photo book',
+      book: 'the photo book',
       bouquet: 'flowers, for you',
-      letter: 'a letter, for you',
+      letter: 'a letter too',
+    },
+    /** The small line under each thing's note, once it is out. */
+    actions: {
+      book: 'click to open',
+      bouquet: 'click to see',
+      letter: 'click to open',
     },
     /** The screens' names, for screen readers. */
     screens: {

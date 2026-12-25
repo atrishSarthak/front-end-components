@@ -47,8 +47,8 @@ type Hooks = { onOpened: () => void; onClosed: () => void };
 /**
  * The gift's opening, as one paused timeline (reversed to put it all back):
  * a little lift, then the box glides to the middle of the screen as the view turns to
- * look straight down on it, and the room blurs; the lid lifts, then is set down beside
- * the box; the three things inside rise out one after another and line up on the left.
+ * look straight down on it, and the room blurs; the lid lifts, is carried clear and laid
+ * beside the box; the three things inside rise out one at a time and line up on the left.
  */
 export function buildOpening(scope: HTMLElement, { onOpened, onClosed }: Hooks) {
   const q = gsap.utils.selector(scope);
@@ -65,7 +65,8 @@ export function buildOpening(scope: HTMLElement, { onOpened, onClosed }: Hooks) 
     };
   };
 
-  gsap.set(ITEMS.map(item), { xPercent: -50, yPercent: -50, x: 0, y: 0, z: H - 60, scale: 0.55, autoAlpha: 0 });
+  // Waiting in the tissue, one above the other (never at the same depth, so they never flicker).
+  ITEMS.forEach((id, i) => gsap.set(item(id), { xPercent: -50, yPercent: -50, x: 0, y: 0, z: H - 50 - i * 14, scale: 0.55, autoAlpha: 0 }));
   gsap.set(q('.gift__close'), { autoAlpha: 0 });
 
   const tl = gsap.timeline({ paused: true, onComplete: onOpened, onReverseComplete: onClosed });
@@ -85,19 +86,25 @@ export function buildOpening(scope: HTMLElement, { onOpened, onClosed }: Hooks) 
     .fromTo(anchor, { '--warm': 1 }, { '--warm': 0, duration: 1.2, ease: 'power2.inOut' }, 0.25)
     .to(q('.gift__floor-shadow'), { autoAlpha: 0, duration: 0.3 }, 0);
 
-  // The lid: lifted straight up, tipped a touch, then set down beside the box, tucked under its corner.
+  // The lid: lifted straight up and tipped a touch, carried clear of the box while still up
+  // (so it never passes through the box's walls), then laid flat on the floor beside it.
   const lid = q('.giftbox__lid');
-  tl.to(lid, { z: 95, rotationX: 7, duration: 0.5, ease: 'power2.out' }, 1.65)
-    .to(lid, { x: W * 0.86, y: W * 0.14, z: RIM - H - 2, rotationX: 0, rotation: 9, duration: 0.95, ease: 'power3.inOut' }, 2.1);
+  tl.to(lid, { z: 110, rotationX: 6, duration: 0.5, ease: 'power2.out' }, 1.65)
+    .to(lid, { x: W * 1.06, y: W * 0.06, rotation: 7, duration: 0.6, ease: 'power2.inOut' }, 2.1)
+    .to(lid, { z: RIM - H, rotationX: 0, duration: 0.45, ease: 'power2.in' }, 2.55)
+    // Landing: a tiny settle.
+    .to(lid, { z: RIM - H + 4, duration: 0.1, ease: 'power1.out' }, 3.0)
+    .to(lid, { z: RIM - H, duration: 0.16, ease: 'power1.in' }, 3.1);
 
-  // The things inside, one after another: up out of the tissue, then over to their place.
+  // The things inside, one at a time: each rises clear of the rim and is on its way to its
+  // place before the next one comes up from beneath it, so they never cross or overlap.
   ITEMS.forEach((id, i) => {
-    const at = 2.55 + i * 0.2;
+    const at = 2.75 + i * 0.7;
     const el = item(id);
     const to = (key: 'x' | 'y' | 'z' | 'rotation') => () => layout(scope).settled[id][key] as number;
-    tl.to(el, { autoAlpha: 1, duration: 0.25, ease: 'none' }, at)
-      .to(el, { z: H + 230, y: -30, scale: 1, duration: 0.55, ease: 'power2.out' }, at)
-      .to(el, { x: to('x'), y: to('y'), z: to('z'), rotation: to('rotation'), duration: 0.9, ease: 'power3.inOut' }, at + 0.5);
+    tl.to(el, { autoAlpha: 1, duration: 0.2, ease: 'none' }, at)
+      .to(el, { z: H + 210, y: -24, scale: 1, duration: 0.5, ease: 'power2.out' }, at)
+      .to(el, { x: to('x'), y: to('y'), z: to('z'), rotation: to('rotation'), duration: 0.85, ease: 'power3.inOut' }, at + 0.4);
   });
 
   tl.to(q('.gift__close'), { autoAlpha: 1, duration: 0.4 }, '>-0.2');
