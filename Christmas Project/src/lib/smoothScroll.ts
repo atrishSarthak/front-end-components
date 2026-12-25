@@ -54,3 +54,9 @@ export function smoothScrollElement(wrapper: HTMLElement, events: HTMLElement = 
     instance.destroy();
   };
 }
+
+/** Scrolls the page to `y`: smoothly through Lenis when it runs (gliding at `lerp`), else at once. */
+export function scrollPageTo(y: number, lerp = 0.18) {
+  if (lenis) lenis.scrollTo(y, { lerp });
+  else window.scrollTo({ top: y, behavior: 'instant' });
+}

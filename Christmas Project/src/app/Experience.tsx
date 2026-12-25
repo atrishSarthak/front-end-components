@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Atmosphere } from '@/components/Atmosphere';
 import { SceneSweep } from '@/components/SceneSweep';
 import { SnowFall } from '@/components/SnowFall';
+import { SnowScroll } from '@/components/SnowScroll';
 import { preloadFonts, preloadImages } from '@/lib/preload';
 import { startSmoothScroll } from '@/lib/smoothScroll';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
@@ -72,6 +73,7 @@ export function Experience() {
       <BoothScene enabled={ready} onFilmChange={setFilm} />
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene onFocusChange={setGiftFocus} />
+      <SnowScroll />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>
   );

@@ -17,8 +17,8 @@ export const site = {
     eyebrow: 'A LITTLE MEMORY',
     /** Revealed one line at a time on the closed curtains, word by word. */
     lines: ["It's not just about the tree.", "It's also about saving the good parts,"],
-    /** The sentence's last line: it arrives once the curtains are open, over the film's first frames. */
-    inside: 'maybe a vintage photo booth could help.',
+    /** The sentence's end, in two lines: it arrives once the curtains are open, over the film's first frames. */
+    inside: ['maybe a vintage photo booth', 'could help.'],
     /** Describes the film for screen readers. */
     filmAlt: 'Two friends in Santa hats step up to a vintage Christmas photo booth, put an arm around each other and the flash goes off.',
   },

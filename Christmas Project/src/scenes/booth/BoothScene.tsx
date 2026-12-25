@@ -271,7 +271,7 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
       // Inside the booth: the sentence's last line, over the film's first frames, then away.
       const [insideIn, insideOut] = BEATS.inside;
       timeline.fromTo('.booth__inside', { opacity: 0 }, { opacity: 1, duration: 0.02 }, insideIn);
-      reveal(scene.querySelector<HTMLElement>('.booth__inside [data-line]')!, insideIn, 0.08);
+      gsap.utils.toArray<HTMLElement>('.booth__inside [data-line]', scene).forEach((line, i) => reveal(line, insideIn + i * 0.045, 0.06));
       timeline.to('.booth__inside', { opacity: 0, y: -30, filter: 'blur(10px)', duration: insideOut[1] - insideOut[0], ease: 'power1.in' }, insideOut[0]);
 
       const [openStart, openEnd] = BEATS.open;
@@ -347,7 +347,11 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
 
         {/* The sentence ends inside the booth: over the film, once the curtains are open. */}
         <p className="booth__inside">
-          <span data-line>{words(site.booth.inside)}</span>
+          {site.booth.inside.map((line) => (
+            <span key={line} data-line>
+              {words(line)}
+            </span>
+          ))}
         </p>
       </div>
     </section>
