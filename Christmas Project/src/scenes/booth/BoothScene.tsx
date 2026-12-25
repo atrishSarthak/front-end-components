@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '@/config/site';
@@ -25,6 +25,8 @@ const BEATS = {
   open: [0.32, 0.54],
   /** Starts once the curtains are fully open, so the two never share a frame's work. */
   film: [0.56, 1],
+  /** The last line, over the film: words arrive from the first, the line leaves (out) a while after. */
+  inside: [0.575, [0.76, 0.81]],
 } as const;
 
 /**
@@ -32,6 +34,18 @@ const BEATS = {
  * short hold before the colour sweep takes it away. booth.css adds the same 20svh.
  */
 const TAIL = 0.2;
+
+/** A line split into words, each in its own mask (the reveal lifts them out one by one). */
+function words(line: string) {
+  return line.split(' ').map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="booth__word">
+        <span>{word}</span>
+      </span>
+    </Fragment>
+  ));
+}
 
 /** For reduced motion: one still from the moment they pose together. */
 const STILL_FRAME = 186;
@@ -232,15 +246,33 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
         },
       });
 
+      // Each word rises out of its own mask, from a soft blur into focus, a beat after the one before.
+      const reveal = (line: HTMLElement, start: number, duration: number) => {
+        const inner = line.querySelectorAll('.booth__word > span');
+        const each = duration / (inner.length + 2);
+        timeline.fromTo(
+          inner,
+          { yPercent: 110, rotation: 4, opacity: 0, filter: 'blur(8px)' },
+          { yPercent: 0, rotation: 0, opacity: 1, filter: 'blur(0px)', duration: each * 3, ease: 'power3.out', stagger: each },
+          start,
+        );
+      };
+
       const [copyStart, copyEnd] = BEATS.copy;
       const lines = gsap.utils.toArray<HTMLElement>('.booth__copy [data-line]', scene);
-      const step = (copyEnd - copyStart) / lines.length;
-      lines.forEach((line, i) => {
-        timeline.fromTo(line, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: step * 0.8, ease: 'power2.out' }, copyStart + i * step);
-      });
-      timeline.fromTo('.booth__eyebrow', { opacity: 0 }, { opacity: 1, duration: step * 0.6 }, copyStart);
+      const step = (copyEnd - copyStart - 0.03) / lines.length;
+      // The label opens out into its spacing as it fades in.
+      timeline.fromTo('.booth__eyebrow', { opacity: 0, letterSpacing: '0.7em', filter: 'blur(4px)' }, { opacity: 1, letterSpacing: '0.34em', filter: 'blur(0px)', duration: 0.05, ease: 'power2.out' }, copyStart);
+      lines.forEach((line, i) => reveal(line, copyStart + 0.03 + i * step, step));
 
-      timeline.to('.booth__copy', { opacity: 0, y: -40, duration: BEATS.copyOut[1] - BEATS.copyOut[0], ease: 'power1.in' }, BEATS.copyOut[0]);
+      // The curtain copy drifts up and out of focus as the curtains begin to part.
+      timeline.to('.booth__copy', { opacity: 0, y: -50, filter: 'blur(10px)', duration: BEATS.copyOut[1] - BEATS.copyOut[0], ease: 'power1.in' }, BEATS.copyOut[0]);
+
+      // Inside the booth: the sentence's last line, over the film's first frames, then away.
+      const [insideIn, insideOut] = BEATS.inside;
+      timeline.fromTo('.booth__inside', { opacity: 0 }, { opacity: 1, duration: 0.02 }, insideIn);
+      reveal(scene.querySelector<HTMLElement>('.booth__inside [data-line]')!, insideIn, 0.08);
+      timeline.to('.booth__inside', { opacity: 0, y: -30, filter: 'blur(10px)', duration: insideOut[1] - insideOut[0], ease: 'power1.in' }, insideOut[0]);
 
       const [openStart, openEnd] = BEATS.open;
       const open = openEnd - openStart;
@@ -305,13 +337,18 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
         <div className="booth__copy">
           <p className="booth__eyebrow">{site.booth.eyebrow}</p>
           <h2 id="booth-copy">
-            {site.booth.lines.map((line, i) => (
-              <span key={line} data-line className={i === site.booth.lines.length - 1 ? 'is-accent' : undefined}>
-                {line}
+            {site.booth.lines.map((line) => (
+              <span key={line} data-line>
+                {words(line)}
               </span>
             ))}
           </h2>
         </div>
+
+        {/* The sentence ends inside the booth: over the film, once the curtains are open. */}
+        <p className="booth__inside">
+          <span data-line>{words(site.booth.inside)}</span>
+        </p>
       </div>
     </section>
   );

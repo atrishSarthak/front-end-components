@@ -228,13 +228,46 @@
   display: block;
 }
 
-.booth__copy .is-accent {
-  font-style: italic;
+/* A word in its mask: the mask is padded so ascenders, descenders and the italic's lean
+   aren't clipped once the word has risen into place. */
+.booth__word {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.14em 0.06em 0.2em;
+  margin: -0.14em -0.06em -0.2em;
+  vertical-align: top;
+
+  > span {
+    display: inline-block;
+    transform-origin: 0 100%;
+  }
+}
+
+/* The sentence's last line, inside the booth (over the film's first frames), in the accent. */
+.booth__inside {
+  position: absolute;
+  inset: auto 0 11%;
+  margin: 0;
+  padding: 0 24px;
+  text-align: center;
+  font: italic 400 clamp(30px, 4.1vw, 66px) / 1.14 var(--font-serif);
   color: #f3dcae;
+  text-shadow: 0 2px 18px rgb(20 0 5 / 0.8), 0 0 50px rgb(20 0 5 / 0.5);
+  pointer-events: none;
+
+  /* A soft pool of shade behind the words, so they read over the film. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -60% 18%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(20 2 6 / 0.55), transparent);
+  }
 }
 
 /* Hidden until the scroll reveals them (see BoothScene); visible without JS animation. */
-.booth:not([data-static]) [data-line],
+.booth:not([data-static]) .booth__word > span,
+.booth:not([data-static]) .booth__inside,
 .booth:not([data-static]) .booth__eyebrow {
   opacity: 0;
 }
