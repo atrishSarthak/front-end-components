@@ -194,6 +194,24 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
     const span = 1 - (TAIL * window.innerHeight) / Math.max(scene.offsetHeight - window.innerHeight, 1);
     const at = (beat: number) => beat * span;
 
+    // The cloth answers the scroll: the hems lag behind the movement (more the faster it is)
+    // and, once it stops, spring back with a soft wobble, like heavy fabric on a rod.
+    const [leftFabric, rightFabric] = gsap.utils.toArray<HTMLElement>('.booth__fabric', scene);
+    const ease = 'elastic.out(1, 0.32)';
+    const leftSkew = gsap.quickTo(leftFabric, 'skewX', { duration: 1.6, ease });
+    const rightSkew = gsap.quickTo(rightFabric, 'skewX', { duration: 1.6, ease });
+    let rest = 0;
+    const lean = (angle: number) => {
+      // Moving down, the left panel draws left: its hem trails to the right (and the right's to the left).
+      leftSkew(angle);
+      rightSkew(-angle);
+    };
+    const swing = (velocity: number) => {
+      lean(gsap.utils.clamp(-2.4, 2.4, velocity / 900));
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => lean(0), 140);
+    };
+
     const ctx = gsap.context(() => {
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -203,9 +221,13 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           end: 'bottom bottom',
           scrub: 1,
           onUpdate: (self) => {
+            swing(self.getVelocity());
             // Off once the scene is over (the sweep takes it away), so the snow comes back.
             const now = self.progress > at(BEATS.open[0] + 0.04) && self.progress < 1;
-            if (now !== showingFilm) filmChange.current((showingFilm = now));
+            if (now !== showingFilm) {
+              filmChange.current((showingFilm = now));
+              scene.querySelector('.booth__pin')!.toggleAttribute('data-film', now);
+            }
           },
         },
       });
@@ -222,11 +244,12 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
 
       const [openStart, openEnd] = BEATS.open;
       const open = openEnd - openStart;
-      // Panels gather (their folds bunch up) and draw off to the sides, the valance rises,
+      // Panels gather (their folds bunch up) and draw off to the sides (their hems trailing, see
+      // swing below), the valance rises,
       // and the booth comes up out of the dark. The film itself is never scaled.
       timeline
-        .to('.booth__curtain--left', { scaleX: 0.18, xPercent: -105, duration: open, ease: 'power2.inOut' }, openStart)
-        .to('.booth__curtain--right', { scaleX: 0.18, xPercent: 105, duration: open, ease: 'power2.inOut' }, openStart)
+        .to('.booth__curtain--left', { scaleX: 0.5, xPercent: -105, duration: open, ease: 'power2.inOut' }, openStart)
+        .to('.booth__curtain--right', { scaleX: 0.5, xPercent: 105, duration: open, ease: 'power2.inOut' }, openStart)
         .to('.booth__valance', { yPercent: -110, duration: open * 0.7, ease: 'power2.in' }, openStart + open * 0.3)
         .to('.booth__spotlight', { opacity: 0, duration: open * 0.5 }, openStart)
         .fromTo('.booth__shade', { opacity: 0.72 }, { opacity: 0, duration: open, ease: 'power1.out' }, openStart);
@@ -248,6 +271,9 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
     }, scene);
 
     return () => {
+      window.clearTimeout(rest);
+      gsap.killTweensOf([leftFabric, rightFabric]);
+      gsap.set([leftFabric, rightFabric], { clearProps: 'transform' });
       ctx.revert();
       if (showingFilm) filmChange.current(false);
     };
@@ -266,8 +292,12 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
         <div className="booth__shade" aria-hidden="true" />
 
         <div className="booth__curtains" aria-hidden="true">
-          <div className="booth__curtain booth__curtain--left" />
-          <div className="booth__curtain booth__curtain--right" />
+          <div className="booth__curtain booth__curtain--left">
+            <div className="booth__fabric" />
+          </div>
+          <div className="booth__curtain booth__curtain--right">
+            <div className="booth__fabric" />
+          </div>
           <div className="booth__valance" />
           <div className="booth__spotlight" />
         </div>
