@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SWEEP_SCROLL } from '@/components/SceneSweep';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { drawAmbient, drawFrame, FRAME_COUNT, featherBand, type Frame, FrameSequence, frameAt, frameRect, pickFrameSet, restFrame } from './lib/frames';
@@ -29,10 +28,10 @@ const BEATS = {
 } as const;
 
 /**
- * After the flash the scene stays pinned for this much more scroll (screen heights): a
- * short hold, then the colour sweep rises over it. booth.css adds the same 160svh.
+ * After the flash the scene stays pinned for this much more scroll (screen heights), a
+ * short hold before the colour sweep takes it away. booth.css adds the same 20svh.
  */
-const TAIL = 0.3 + SWEEP_SCROLL.rise;
+const TAIL = 0.2;
 
 /** For reduced motion: one still from the moment they pose together. */
 const STILL_FRAME = 186;
@@ -129,6 +128,9 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
     };
 
     const tick = (_time: number, deltaMs: number) => {
+      // The colour sweep is carrying the stage off (or back): hold the picture still, as
+      // repainting it under the sweep's moving curved edge costs frames. It catches up after.
+      if (root.current?.dataset.sweep) return;
       const target = position.current;
       stillFor = Math.abs(target - lastTarget) < STILL_SPEED ? stillFor + deltaMs : 0;
       lastTarget = target;
@@ -201,7 +203,7 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
           end: 'bottom bottom',
           scrub: 1,
           onUpdate: (self) => {
-            // Off once the scene has scrolled away (under the sweep), so the snow comes back.
+            // Off once the scene is over (the sweep takes it away), so the snow comes back.
             const now = self.progress > at(BEATS.open[0] + 0.04) && self.progress < 1;
             if (now !== showingFilm) filmChange.current((showingFilm = now));
           },

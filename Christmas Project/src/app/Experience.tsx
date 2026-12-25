@@ -67,7 +67,7 @@ export function Experience() {
       <SnowFall paused={!snowing || film} />
       <TreeScene settled={effects} />
       <BoothScene enabled={ready} onFilmChange={setFilm} />
-      <SceneSweep from=".booth" to=".gift" />
+      <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>

@@ -1,6 +1,6 @@
 /*
  * The colour sweep: the preloader plays it on a clock, the booth-to-gift transition
- * (components/SceneSweep) plays it on the scroll. One list, so the two always match.
+ * (components/SceneSweep) plays it when the booth film ends. One list, so the two always match.
  */
 
 /**

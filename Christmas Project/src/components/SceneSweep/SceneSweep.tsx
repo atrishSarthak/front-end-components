@@ -7,30 +7,26 @@ import './sceneSweep.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Scroll (in screen heights) for the panels to rise and cover the screen, to rest there a
- * moment, and to carry on up and uncover the next scene. gift.css sizes its scene to match.
- */
-export const SWEEP_SCROLL = { rise: 1.3, hold: 0.2, leave: 1.3 } as const;
-
 type Props = {
-  /** The scene being left: the panels have covered the screen as its end reaches the bottom. */
+  /** The scene being left. Its end reaching the bottom of the screen starts the sweep. */
   from: string;
+  /** The element of `from` that peels away first (its CSS handles [data-sweep] on `from`). */
+  sheet: string;
   /**
-   * The scene being entered. It is tucked under the last screen of `from` (its CSS does
-   * that for [data-sweep]) and stays hidden until the panels cover the screen, so the
-   * hand-over needs no scroll of its own; the panels then uncover it, pinned at the top.
+   * The scene being entered. Its CSS tucks it under the last screen of `from` (for
+   * [data-sweep]) and below it, so the sweep only has to uncover it.
    */
   to: string;
 };
 
 /**
- * The preloader's colour sweep, played by the scroll between two scenes. The panels rise
- * from below, deepest colour first, until the green sheet covers the screen; then they
- * carry on up in the preloader's own order, uncovering the next scene. Scrolling back
- * plays it in reverse.
+ * The preloader's colour sweep between two scenes, at the preloader's own speed. The
+ * scene being left is the first sheet, as the green sticker sheet is in the preloader:
+ * it peels up with the curved edge, the colour panels follow in the preloader's order,
+ * and the last one uncovers the next scene. Scrolling back above the point plays it in
+ * reverse and returns the scene.
  */
-export function SceneSweep({ from, to }: Props) {
+export function SceneSweep({ from, sheet, to }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -40,69 +36,75 @@ export function SceneSweep({ from, to }: Props) {
     // Looked up on the page: inside the context below, a selector would only search the sweep.
     const fromScene = document.querySelector<HTMLElement>(from);
     const toScene = document.querySelector<HTMLElement>(to);
-    if (!fromScene || !toScene) return;
-    const cover = (covered: boolean) => (toScene.dataset.sweep = covered ? 'shown' : 'hidden');
-    cover(false);
-    const panels = gsap.utils.toArray<HTMLElement>('.scene-sweep__panel', element);
-    const height = () => window.innerHeight;
-    // The preloader's sweep, its seconds rescaled to this scroll.
-    const span = SWEEP_DELAYS[SWEEP_DELAYS.length - 1] + SWEEP_DURATION + (panels.length - 1) * 0.019;
-    const leaveAt = SWEEP_SCROLL.rise + SWEEP_SCROLL.hold;
-    const total = leaveAt + SWEEP_SCROLL.leave;
+    const sheetElement = fromScene?.querySelector<HTMLElement>(sheet);
+    if (!fromScene || !toScene || !sheetElement) return;
+    toScene.dataset.sweep = '';
 
     const ctx = gsap.context(() => {
-      const timeline = gsap.timeline({
-        defaults: { ease: 'power3.inOut' },
-        scrollTrigger: {
-          trigger: fromScene,
-          start: () => `bottom-=${height() * SWEEP_SCROLL.rise} bottom`,
-          endTrigger: toScene,
-          end: () => `top+=${height() * (SWEEP_SCROLL.hold + SWEEP_SCROLL.leave)} top`,
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-        // Off screen (before and after), the panels are not drawn at all.
-        onUpdate: () => {
-          const progress = timeline.progress();
-          element.toggleAttribute('data-active', progress > 0 && progress < 1);
-          // Swap scenes only behind a full cover (the panels follow this same progress).
-          cover(progress * total >= SWEEP_SCROLL.rise);
+      const panels = gsap.utils.toArray<HTMLElement>('.scene-sweep__panel', element);
+      const ease = 'power3.inOut';
+      const sweep = gsap.timeline({
+        paused: true,
+        onComplete: () => element.removeAttribute('data-active'),
+        onReverseComplete: () => {
+          // Back where it was: the scene's stage returns to the page.
+          delete fromScene.dataset.sweep;
+          gsap.set(sheetElement, { clearProps: 'top,transform,--sweep-curve' });
+          element.removeAttribute('data-active');
         },
       });
 
-      panels.forEach((panel, index) => {
-        const duration = (SWEEP_DURATION + index * 0.019) / span;
-        // Rising: the last panel arrives first, the green sheet (on top) last.
-        const riseDelay = SWEEP_DELAYS[panels.length - 1 - index] / span;
-        timeline.fromTo(
-          panel,
-          { y: () => panel.offsetHeight },
-          { y: 0, duration: duration * SWEEP_SCROLL.rise, immediateRender: true },
-          riseDelay * SWEEP_SCROLL.rise,
-        );
-        // Leaving: exactly the preloader's order and stagger.
-        const at = leaveAt + (SWEEP_DELAYS[index] / span) * SWEEP_SCROLL.leave;
-        const motion = { duration: duration * SWEEP_SCROLL.leave };
-        timeline.to(panel, { y: () => -panel.offsetHeight, ...motion }, at);
-        // As in the preloader: a glow moves the other way in step, so it stays put on screen.
+      // The sheet: as the preloader's first panel. Its curve deepens as it lifts.
+      sweep
+        .to(sheetElement, { yPercent: -100, duration: SWEEP_DURATION, ease }, 0)
+        .fromTo(sheetElement, { '--sweep-curve': '0px' }, { '--sweep-curve': () => `${window.innerWidth * 0.10336}px`, duration: SWEEP_DURATION * 0.45, ease: 'power2.out' }, 0);
+
+      // The rest of the preloader's panels, its timings exactly.
+      panels.forEach((panel, i) => {
+        const index = i + 1;
+        const at = SWEEP_DELAYS[index];
+        const motion = { duration: SWEEP_DURATION + index * 0.019, ease };
+        sweep.to(panel, { yPercent: -100, ...motion }, at);
+        // A glow moves the other way in step, so it stays put on screen (as in the preloader).
         const glow = panel.querySelector<HTMLElement>('.scene-sweep__glow');
-        if (glow) timeline.to(glow, { y: () => panel.offsetHeight, ...motion }, at);
+        if (glow) sweep.to(glow, { yPercent: 100, ...motion }, at);
       });
-      // The rise and leave are each scaled to their share; pad to the full length.
-      timeline.set({}, {}, total);
+
+      ScrollTrigger.create({
+        trigger: fromScene,
+        start: 'bottom bottom',
+        endTrigger: toScene,
+        end: 'bottom bottom',
+        onEnter: () => {
+          if (!fromScene.dataset.sweep) {
+            // Hold the stage exactly where the scroll left it, then lift it from there.
+            const top = sheetElement.getBoundingClientRect().top;
+            fromScene.dataset.sweep = 'on';
+            gsap.set(sheetElement, { top });
+          }
+          element.setAttribute('data-active', '');
+          sweep.play();
+        },
+        onLeaveBack: () => {
+          element.setAttribute('data-active', '');
+          sweep.reverse();
+        },
+      });
     }, element);
 
     return () => {
       ctx.revert();
+      delete fromScene.dataset.sweep;
       delete toScene.dataset.sweep;
     };
-  }, [from, to, reduced]);
+  }, [from, sheet, to, reduced]);
 
   if (reduced) return null;
 
+  // The first of the preloader's panels is the sheet; here the scene itself plays that part.
   return (
     <div ref={root} className="scene-sweep" aria-hidden="true">
-      {SWEEP_PANELS.map(({ color, glow }, index) => (
+      {SWEEP_PANELS.slice(1).map(({ color, glow }, index) => (
         <div key={index} className="scene-sweep__panel" style={{ zIndex: SWEEP_PANELS.length - index, background: color }}>
           {glow && <div className="scene-sweep__glow" style={{ background: glow }} />}
         </div>

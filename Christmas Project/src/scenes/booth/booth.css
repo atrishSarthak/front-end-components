@@ -12,8 +12,8 @@
 
   position: relative;
   z-index: var(--z-scene);
-  /* The beats, plus a 160svh tail after the film (see TAIL in BoothScene.tsx). */
-  height: calc(820svh + 160svh);
+  /* The beats, plus a short tail after the film (see TAIL in BoothScene.tsx). */
+  height: calc(820svh + 20svh);
   background: var(--velvet-deep);
   /* The curtain wall sits in front of the page above it. */
   box-shadow: 0 -30px 70px rgb(32 2 9 / 0.5);
@@ -192,6 +192,31 @@
   opacity: 0;
 }
 
+/* ---- The colour sweep (components/SceneSweep) ------------------------------ */
+
+/*
+ * The film is the sweep's first sheet, as the green sticker sheet is in the preloader:
+ * the stage is held on screen (fixed, where it was), above the sweep's panels, and peels
+ * up with the curved edge, which deepens as it lifts (--sweep-curve).
+ */
+.booth[data-sweep] {
+  z-index: calc(var(--z-sweep) + 1);
+  background: none;
+  box-shadow: none;
+}
+
+.booth[data-sweep] .booth__pin {
+  --sweep-curve: 0px;
+  position: fixed;
+  left: 0;
+  width: 100%;
+  will-change: transform;
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1456 150.5' preserveAspectRatio='none'%3E%3Cpath d='M1456 0C801.9 272 212.833 113.333 0 0Z'/%3E%3C/svg%3E");
+  mask-size: 100% calc(100% - var(--sweep-curve) + 1px), 100% var(--sweep-curve);
+  mask-position: 0 0, 0 100%;
+  mask-repeat: no-repeat;
+}
+
 /* ---- Reduced motion: a still scene, no scrubbing ---------------------------- */
 
 .booth[data-static] {
@@ -224,7 +249,7 @@
 
 @media (max-width: 760px) {
   .booth {
-    height: calc(700svh + 160svh);
+    height: calc(700svh + 20svh);
   }
 
   .booth__curtain {

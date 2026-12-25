@@ -1,1 +1,1 @@
-export { SceneSweep, SWEEP_SCROLL } from './SceneSweep';
+export { SceneSweep } from './SceneSweep';
