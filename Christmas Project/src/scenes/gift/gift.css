@@ -206,6 +206,11 @@
   transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+/* Phones have their own (below). */
+.gift .gift__cue--phone {
+  display: none;
+}
+
 /* Up and to the right of the gift, handwritten, its arrow curling down to it. */
 .gift__cue {
   position: absolute;
@@ -670,6 +675,10 @@
   animation: gift-letter-in 0.7s var(--ease-out) both;
 }
 
+@keyframes gift-screen-in {
+  from { opacity: 0; }
+}
+
 @keyframes gift-letter-in {
   from { opacity: 0; transform: translateY(14px); }
 }
@@ -746,10 +755,24 @@
     font-size: 26px;
   }
 
-  /* Above the gift, its arrow curling down to it. */
-  .gift__cue {
-    left: calc(var(--box-x) - 190px);
-    top: calc(var(--box-y) - 230px);
+  .gift .gift__cue--wide {
+    display: none;
+  }
+
+  /* Up and to the left of the gift, its arrow curling down to it. */
+  .gift .gift__cue--phone {
+    display: inline-flex;
+    left: 22px;
+    top: calc(var(--box-y) - 250px);
+
+    .hand-note__arrow {
+      margin-top: 90px;
+    }
+  }
+
+  /* Its screens fade in (no colour sweep on phones: GiftScene). */
+  .gift-screen {
+    animation: gift-screen-in 0.45s ease-out both;
   }
 
   /* No live blur here: on iPhones a backdrop-filter can draw over the 3D gift. The room is

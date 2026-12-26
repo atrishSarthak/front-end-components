@@ -747,9 +747,17 @@
     overflow-x: clip;
   }
 
-  /* The bottom shelf is gone: the tree can take the room it left. */
+  /* The bottom shelf is gone: the tree can take the room it left, larger and standing on
+     the floor (a little wider than the screen is fine: its tips are clipped). */
   .tree-scene .tree-stage {
-    width: min(100%, calc((100svh - 330px) * 0.837));
+    width: min(112vw, calc((100svh - 250px) * 0.837));
+    max-width: none;
+    margin-left: 50%;
+    translate: -50% 0;
+  }
+
+  .tree-scene .tree-column {
+    margin-top: var(--tree-drop, 7svh);
   }
 
   .tree-scene .side-drawer {

@@ -33,3 +33,14 @@ export function track(event: string, props?: Record<string, unknown>, onlyOnce =
   }
   posthog.capture(event, props);
 }
+
+// Anything that breaks on her device is recorded too (what, and where), a few times at most.
+if (key && typeof window !== 'undefined') {
+  let errors = 0;
+  const report = (message: string, where?: string) => {
+    if (errors++ >= 8) return;
+    posthog.capture('js_error', { message: message.slice(0, 300), where, width: innerWidth, height: innerHeight });
+  };
+  window.addEventListener('error', (e) => report(String(e.message), `${e.filename}:${e.lineno}:${e.colno}`));
+  window.addEventListener('unhandledrejection', (e) => report(String((e.reason as Error)?.stack ?? e.reason)));
+}

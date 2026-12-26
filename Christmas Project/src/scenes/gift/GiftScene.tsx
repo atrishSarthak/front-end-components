@@ -44,6 +44,11 @@ export function GiftScene({ onFocusChange }: Props) {
   const [settled, setSettled] = useState(false);
   const busy = useRef(false);
   const reduced = useReducedMotion();
+  // Phones (gift.css has the same breakpoint): the screens come up without the colour sweep,
+  // as with reduced motion. The sweep carries the whole 3D gift under a moving mask, which
+  // left phones on a red band.
+  const [phone] = useState(() => window.matchMedia('(max-width: 760px)').matches);
+  const plain = reduced || phone;
 
   const focus = view !== 'room';
   const focusChange = useRef(onFocusChange);
@@ -139,7 +144,7 @@ export function GiftScene({ onFocusChange }: Props) {
     // The gift is back in place underneath; the screen peels away over it.
     gsap.set(element, { clearProps: 'transform,--sweep-curve' });
     element.removeAttribute('data-sweep-sheet');
-    if (reduced) {
+    if (plain) {
       setScreen(null);
       setView('open');
       busy.current = false;
@@ -161,7 +166,7 @@ export function GiftScene({ onFocusChange }: Props) {
   useEffect(() => {
     if (!screen || view !== screen) return;
     const element = pin.current!;
-    if (reduced) {
+    if (plain) {
       busy.current = false;
       setSettled(true);
       return;
@@ -177,7 +182,7 @@ export function GiftScene({ onFocusChange }: Props) {
     });
     sweep.play();
     return () => void sweep.kill();
-  }, [screen, view, reduced]);
+  }, [screen, view, plain]);
 
   // Escape: put the bouquet back, or close the gift.
   useEffect(() => {
@@ -225,7 +230,11 @@ export function GiftScene({ onFocusChange }: Props) {
 
         {/* Arriving in the room: the room dims around the gift and a cue says to click it. */}
         <div className="gift__spot" aria-hidden="true" />
-        <HandNote className="gift__cue" arrow="before" arrowTurn={200} onClick={open}>
+        <HandNote className="gift__cue gift__cue--wide" arrow="before" arrowTurn={200} onClick={open}>
+          {site.gift.cue}
+        </HandNote>
+        {/* Phones: above and to the left of the gift, the arrow curling down to it (gift.css shows one or the other). */}
+        <HandNote className="gift__cue gift__cue--phone" arrow="after" arrowTurn={105} onClick={open}>
           {site.gift.cue}
         </HandNote>
 
