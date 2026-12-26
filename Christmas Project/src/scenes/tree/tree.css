@@ -729,3 +729,142 @@
   68% {rotate:calc(var(--wind-flutter)*.4)}
   86% {rotate:calc(var(--wind-flutter)*-.8)}
 }
+
+/* ---- Phones: the ornaments in a drawer at the right edge ---------------------------------
+   Only below 761px (larger screens keep their two shelves; the drawer is not drawn there). */
+.tree-scene .side-drawer {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .tree-scene .mobile-drawer {
+    display: none;
+  }
+
+  /* The closed drawer waits just past the right edge: never widen the page for it (a phone
+     would zoom the whole page out to fit). */
+  .tree-scene {
+    overflow-x: clip;
+  }
+
+  /* The bottom shelf is gone: the tree can take the room it left. */
+  .tree-scene .tree-stage {
+    width: min(100%, calc((100svh - 330px) * 0.837));
+  }
+
+  .tree-scene .side-drawer {
+    --panel: 168px;
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 6;
+    width: var(--panel);
+    height: 100svh;
+    transform: translateX(var(--panel));
+    transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .tree-scene .side-drawer[data-open] {
+    transform: none;
+  }
+
+  /* Its handle: a tab on the screen's right edge, half way down. */
+  .side-drawer__handle {
+    position: absolute;
+    top: 50%;
+    right: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 46px;
+    padding: 12px 0 11px;
+    translate: 0 -50%;
+    border: 1px solid rgb(234 199 150 / 0.5);
+    border-right: 0;
+    border-radius: 14px 0 0 14px;
+    background: rgb(74 10 25 / 0.94);
+    color: #eac796;
+    font: italic 14px/1 var(--font-serif);
+    box-shadow: -6px 0 18px rgb(20 2 6 / 0.35);
+    cursor: pointer;
+
+    img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+  }
+
+  .side-drawer__panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 70px 10px 20px;
+    border-left: 1px solid rgb(234 199 150 / 0.35);
+    background: rgb(74 10 25 / 0.96);
+    box-shadow: -10px 0 30px rgb(20 2 6 / 0.4);
+
+    p {
+      margin: 6px 0 2px;
+      font: italic 17px/1 var(--font-serif);
+      color: #eac796;
+      text-align: center;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .asset {
+      height: 72px;
+      padding: 4px 2px;
+      /* A press can carry the ornament straight onto the tree. */
+      touch-action: none;
+    }
+
+    .asset img {
+      width: 44px;
+      height: 44px;
+    }
+
+    .asset span {
+      font-size: 7px;
+      margin-top: 3px;
+    }
+  }
+
+  /* The cue: the same words as the laptop shelf, handwritten, pointing at the handle. */
+  .side-drawer__cue {
+    position: absolute;
+    top: calc(50% - 100px);
+    right: calc(100% + 30px);
+    font-size: 24px;
+    line-height: 1.15;
+    text-align: right;
+    color: #f3dcb4;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s var(--ease-out, ease);
+
+    .hand-note__arrow {
+      width: 56px;
+      margin-top: 60px;
+    }
+  }
+
+  .side-drawer[data-cue] .side-drawer__cue {
+    opacity: 1;
+    animation: tree-cue-note 2.4s ease-in-out infinite;
+  }
+
+  .side-drawer[data-cue] .side-drawer__handle {
+    box-shadow: -6px 0 18px rgb(20 2 6 / 0.35), 0 0 22px rgb(255 214 150 / 0.45);
+  }
+}

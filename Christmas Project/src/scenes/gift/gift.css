@@ -748,21 +748,21 @@
 
   /* Above the gift, its arrow curling down to it. */
   .gift__cue {
-    left: calc(var(--box-x) - 150px);
-    top: calc(var(--box-y) - 200px);
-    font-size: 24px;
+    left: calc(var(--box-x) - 190px);
+    top: calc(var(--box-y) - 230px);
+  }
 
-    .hand-note__arrow {
-      width: 56px;
-      height: 46px;
-      margin-top: 52px;
-    }
+  /* No live blur here: on iPhones a backdrop-filter can draw over the 3D gift. The room is
+     already blurred in this picture, and covers the tree. */
+  .gift__veil {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(rgb(22 2 7 / 0.55), rgb(22 2 7 / 0.55)), #1c0306 url('/assets/gift/room-blur.jpg') 50% 50% / cover no-repeat;
   }
 
   .gift__close {
     top: 70px;
-    right: 18px;
-    font-size: 20px;
+    right: 14px;
   }
 
   /* The things out of the box are drawn smaller here (opening.ts): their notes stay readable. */
@@ -774,7 +774,6 @@
   .gift-screen__back {
     top: 22px;
     left: 18px;
-    font-size: 20px;
   }
 }
 
@@ -787,11 +786,11 @@
     bottom: 104px;
     justify-content: center;
     text-align: center;
-    font-size: 18px;
+    font-size: 22px;
   }
 
   .gift-screen .gift-letter .li-stage-footer button,
   .gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer button {
-    font-size: 18px;
+    font-size: 22px;
   }
 }

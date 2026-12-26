@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion } from 'motion/react';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
+import { HandNote } from '@/components/HandNote';
 import { ScrollHint } from '@/components/ScrollHint';
 import { site } from '@/config/site';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -14,7 +15,6 @@ import './tree.css';
 import { track } from '@/lib/track';
 
 type Drag = { o: Ornament; el: HTMLElement; sx: number; sy: number; dx: number; dy: number; x: number; y: number; moved: boolean };
-type Tab = Asset['category'];
 
 type Props = {
   /** The preloader has fully left. Continuous effects (wind) wait for this, so the sweep stays smooth. */
@@ -48,8 +48,7 @@ export function TreeScene({ settled }: Props) {
       window.removeEventListener('scroll', scrolled);
     };
   }, [settled]);
-  const [tab, setTab] = useState<Tab>('baubles');
-  const [drawer, setDrawer] = useState(true);
+  const [drawer, setDrawer] = useState(false);
   const [message, setMessage] = useState('Pick a little magic. Make it yours.');
   const [ready, setReady] = useState(false);
 
@@ -190,6 +189,7 @@ export function TreeScene({ settled }: Props) {
     setSelected(null);
     keyPos.current = { x: 0.5, y: 0.45 };
     setCue(false);
+    setDrawer(false);
     setMessage(`${a.name} selected. Tap a branch, or use arrow keys and Enter.`);
     stage.current?.focus({ preventScroll: true });
   }
@@ -467,26 +467,28 @@ export function TreeScene({ settled }: Props) {
         </div>
       </main>
 
-      <section className={`mobile-drawer ${drawer ? 'expanded' : ''}`} aria-label="Decoration drawer">
-        <div className="drawer-tabs">
-          {(['baubles', 'ornaments'] as const).map((t) => (
-            <button
-              aria-pressed={tab === t}
-              key={t}
-              onClick={() => {
-                setTab(t);
-                setDrawer(true);
-              }}
-            >
-              {t}
-            </button>
-          ))}
-          <button aria-label={drawer ? 'Collapse decorations' : 'Expand decorations'} onClick={() => setDrawer(!drawer)}>
-            <ChevronDown size={17} style={{ transform: drawer ? '' : 'rotate(180deg)' }} />
-          </button>
+      {/* Phones: the ornaments in a drawer at the right edge, opened from its handle (CSS hides it on larger screens). */}
+      <div className="side-drawer" data-open={drawer || undefined} data-cue={(cue && !drawer) || undefined}>
+        <button type="button" className="side-drawer__handle" aria-expanded={drawer} aria-label={drawer ? 'Close the ornaments' : 'Open the ornaments'} onClick={() => {
+          setCue(false);
+          setDrawer(!drawer);
+        }}>
+          <ChevronLeft size={16} style={{ transform: drawer ? 'rotate(180deg)' : '' }} />
+          <img src={assets[0].src} alt="" draggable={false} />
+          <span>add</span>
+        </button>
+        <div className="side-drawer__panel">
+          <p>Baubles</p>
+          {palette('baubles')}
+          <p>Ornaments</p>
+          {palette('ornaments')}
         </div>
-        {drawer && <div className="drawer-content">{palette(tab)}</div>}
-      </section>
+        <HandNote className="side-drawer__cue" arrow="after" arrowTurn={30}>
+          add more sparkle
+          <br />
+          to the tree
+        </HandNote>
+      </div>
 
       {active && (
         <div

@@ -4,6 +4,9 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones: the address bar showing or hiding resizes the screen; re-measuring every scene
+// then (mid-scroll, or as the gift opens) jumps the page. Touch-only devices ignore it.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let lenis: Lenis | null = null;
 

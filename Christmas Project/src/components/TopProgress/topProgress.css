@@ -1,0 +1,36 @@
+.top-progress {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .top-progress {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-ui);
+    height: 3px;
+    background: rgb(234 199 150 / 0.16);
+    pointer-events: none;
+    transition: opacity 0.6s;
+  }
+
+  body:not([data-phase='ready']) .top-progress,
+  .top-progress[data-held] {
+    opacity: 0;
+  }
+
+  .top-progress__bar {
+    height: 100%;
+    background: linear-gradient(90deg, #c9973f, #f3dcb4);
+    box-shadow: 0 0 8px rgb(243 220 180 / 0.6);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  /* The snowball scrollbar is for larger screens. */
+  .snow-scroll {
+    display: none;
+  }
+}

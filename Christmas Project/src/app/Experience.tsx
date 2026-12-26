@@ -5,6 +5,7 @@ import { SceneSweep } from '@/components/SceneSweep';
 import { ScrollHint } from '@/components/ScrollHint';
 import { SnowFall } from '@/components/SnowFall';
 import { SnowScroll } from '@/components/SnowScroll';
+import { TopProgress } from '@/components/TopProgress';
 import { preloadFonts, preloadImages } from '@/lib/preload';
 import { startSmoothScroll } from '@/lib/smoothScroll';
 import { prefersReducedMotion } from '@/hooks/useReducedMotion';
@@ -80,6 +81,7 @@ export function Experience() {
       <SceneSweep from=".booth" sheet=".booth__pin" to=".gift" />
       <GiftScene onFocusChange={setGiftFocus} />
       <SnowScroll />
+      <TopProgress />
       <Music ready={phase === 'ready'} />
       {!ready && <Preloader sceneReady={sceneReady} onReveal={() => revealTreeScene().then(() => setEffects(true))} />}
     </>

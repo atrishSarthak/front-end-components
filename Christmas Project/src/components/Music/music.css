@@ -101,3 +101,10 @@ body:not([data-phase='ready']) .music {
 @keyframes music-cue-breathe {
   50% { translate: 0 -3px; }
 }
+
+/* Phones: the note nearer the switch, so all of it is on screen (same size as on a laptop). */
+@media (max-width: 760px) {
+  .music-cue__note {
+    right: 64px;
+  }
+}
