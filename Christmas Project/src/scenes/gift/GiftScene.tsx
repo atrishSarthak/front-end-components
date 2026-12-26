@@ -118,10 +118,15 @@ export function GiftScene({ onFocusChange }: Props) {
   // While the gift sits open, the letter (its code, three.js, and its paper) is fetched in idle time.
   useEffect(() => {
     if (view !== 'open') return;
-    const id = requestIdleCallback(() => void import('@/components/EnvelopeLetter').then((m) => m.preparePaperSurface()).catch(() => {}), {
-      timeout: 3000,
-    });
-    return () => cancelIdleCallback(id);
+    const prepare = () => void import('@/components/EnvelopeLetter').then((m) => m.preparePaperSurface()).catch(() => {});
+    // Safari (every browser on an iPhone) has no requestIdleCallback: calling it there threw,
+    // and the page went blank as a gift was chosen. A short timer instead.
+    if (typeof window.requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(prepare, 1200);
+      return () => window.clearTimeout(timer);
+    }
+    const id = window.requestIdleCallback(prepare, { timeout: 3000 });
+    return () => window.cancelIdleCallback(id);
   }, [view]);
 
   const go = (next: Screen) => {

@@ -712,7 +712,14 @@
    Only below 761px: the laptop layout above is untouched. The tree stands smaller in the
    middle and the gift sits in front of it at its foot, so it is on screen to be tapped. */
 @media (max-width: 760px) {
+  /* The room is as tall as what is on screen right now: when the browser's bars slide away the
+     screen grows, and a 100svh room left a strip of the page's own red under it. */
+  .gift {
+    height: calc(100lvh + 60svh);
+  }
+
   .gift__pin {
+    height: 100dvh;
     --tree-h: 56svh;
     --box-x: 66vw;
     --box-y: calc(100% - 13svh);
