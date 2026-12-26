@@ -175,8 +175,13 @@ export function BoothScene({ enabled, onFilmChange }: Props) {
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      element.width = Math.round(element.clientWidth * ratio);
-      element.height = Math.round(element.clientHeight * ratio);
+      const w = Math.round(element.clientWidth * ratio);
+      const h = Math.round(element.clientHeight * ratio);
+      // Phones send resizes as their browser bars slide; setting a canvas's size clears it
+      // (a flash of the background) even when the size is the same. Only a real change redraws.
+      if (w === element.width && h === element.height && layers[0].width === w) return;
+      element.width = w;
+      element.height = h;
       ctx.imageSmoothingQuality = 'high';
       for (const layer of layers) {
         layer.width = element.width;

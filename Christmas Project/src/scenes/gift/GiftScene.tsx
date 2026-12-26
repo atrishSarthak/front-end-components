@@ -244,7 +244,8 @@ export function GiftScene({ onFocusChange }: Props) {
         </HandNote>
 
         <HandNote className="gift__close" arrow="before" arrowFlip arrowTurn={-20} onClick={close} label={site.gift.closeLabel}>
-          {site.gift.close}
+          <span className="gift__close-long">{site.gift.close}</span>
+          <span className="gift__close-short">{site.gift.closeShort}</span>
         </HandNote>
       </div>
 

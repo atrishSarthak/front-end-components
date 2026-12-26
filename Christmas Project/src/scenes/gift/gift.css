@@ -138,6 +138,11 @@
   text-shadow: 0 2px 18px rgb(20 2 6 / 0.55);
 }
 
+/* Phones say it shorter (below). */
+.gift__close-short {
+  display: none;
+}
+
 /* Opened: a way to put it all back, top right, its arrow pointing back toward the tree. */
 .gift__close {
   position: absolute;
@@ -790,9 +795,20 @@
     background: linear-gradient(rgb(22 2 7 / 0.55), rgb(22 2 7 / 0.55)), #1c0306 url('/assets/gift/room-blur.jpg') 50% 50% / cover no-repeat;
   }
 
+  /* Short, small, and in the top-left corner, clear of the box and its lid. */
   .gift__close {
-    top: 70px;
-    right: 14px;
+    top: 22px;
+    right: auto;
+    left: 18px;
+    font-size: 20px;
+  }
+
+  .gift__close .gift__close-long {
+    display: none;
+  }
+
+  .gift__close .gift__close-short {
+    display: inline;
   }
 
   /* The things out of the box are drawn smaller here (opening.ts): their notes stay readable. */
@@ -845,4 +861,20 @@
     flex-wrap: wrap;
     gap: 10px 18px;
   }
+}
+
+/* The letter screen: only "open the letter", in the middle ("skip" is not offered). */
+.gift-screen .gift-letter .li-stage-footer .li-skip {
+  display: none;
+}
+
+.gift-screen .gift-letter .li-stage-footer,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+  justify-content: center;
+}
+
+/* Above the shared scroll cue, which has the bottom centre. */
+.gift-screen .gift-letter .li-stage-footer,
+.gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+  bottom: 112px;
 }

@@ -336,4 +336,10 @@
     height: calc(700svh + 45svh);
   }
 
+  /* As tall as the screen at its tallest (browser bars hidden), and steady: a 100svh stage
+     left a strip of the page under it that flickered as the bars slid in and out. */
+  .booth__pin {
+    height: 100lvh;
+  }
+
 }

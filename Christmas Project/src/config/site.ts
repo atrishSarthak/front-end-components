@@ -29,6 +29,8 @@ export const site = {
     cue: 'click to open',
     openLabel: 'Open the gift',
     close: 'put it all back under the tree',
+    /** Phones: the same, shorter. */
+    closeShort: 'put it back',
     closeLabel: 'Put everything back in the box, under the tree',
     back: 'back to the gift',
     /** Pressed into the envelope's flap (on the gift's envelope and the letter's). */
