@@ -55,6 +55,8 @@ export const site = {
         unwrap: 'scroll slowly to untie it',
         open: 'scroll slowly to open it',
         skip: 'skip to the letter',
+        /** Plays the opening slowly, as a slow scroll would. */
+        play: 'open the letter',
         replay: 'read it again from the start',
         /** The scroll cue over the letter screen. */
         scroll: 'scroll to open it',

@@ -41,7 +41,7 @@ export const GiftScreen = forwardRef<HTMLDivElement, Props>(function GiftScreen(
   useEffect(() => {
     const box = scroller.current;
     if (kind !== 'letter' || !box) return;
-    const check = () => box.scrollTop + box.clientHeight >= box.scrollHeight * 0.92 && track('letter_unfolded', undefined, true);
+    const check = () => box.scrollTop + box.clientHeight >= box.scrollHeight * 0.85 && track('letter_unfolded', undefined, true);
     box.addEventListener('scroll', check, { passive: true });
     return () => box.removeEventListener('scroll', check);
   }, [kind]);

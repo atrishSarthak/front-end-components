@@ -29,6 +29,7 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
   const cue = $(".li-scroll-cue");
   const skip = $(".li-skip");
   const replay = $(".li-replay");
+  const play = $(".li-play");
 
   const letter = createLetterOverlay(stage, letterImage, onContextLost);
   let ribbon: ReturnType<typeof createRibbonOverlay> | null = null;
@@ -106,6 +107,8 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
     const skipOpacity = 1 - smooth([STAGES.firstFold[1] - 0.08, STAGES.firstFold[1]], p);
     skip.style.opacity = String(skipOpacity);
     skip.style.visibility = skipOpacity ? "" : "hidden";
+    play.style.opacity = String(playing ? 0 : skipOpacity);
+    play.style.visibility = skipOpacity && !playing ? "" : "hidden";
     section.dataset.complete = String(p >= STAGES.read[1]);
     section.dataset.stageProgress = overall.toFixed(4);
   }
@@ -124,9 +127,41 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
     target.scrollTo({ top: start + unit * scrollClock(overall), behavior: "smooth" });
   }
   const onSkip = () => goTo(toOverallClock(STAGES.secondFold[1] + 0.01));
+
+  // "Open the letter": the scroll glides on its own from wherever it is to the unfolded letter,
+  // slowly (as a slow scroll would play it: untie, open, take the letter out, unfold). A wheel,
+  // a touch or a key stops it where it is.
+  let playing = 0;
+  const PLAY_MS = 8500;
+  const stopPlay = () => {
+    if (!playing) return;
+    cancelAnimationFrame(playing);
+    playing = 0;
+    schedule();
+  };
+  const onPlay = () => {
+    stopPlay();
+    const from = scrollTop();
+    const to = start + unit * scrollClock(toOverallClock(STAGES.secondFold[1] + 0.01));
+    if (to <= from + 1) return;
+    const duration = PLAY_MS * Math.min(1, (to - from) / Math.max(1, to - start));
+    const began = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - began) / duration);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      target.scrollTo({ top: from + (to - from) * eased, behavior: "instant" as ScrollBehavior });
+      playing = t < 1 ? requestAnimationFrame(step) : 0;
+      if (!playing) schedule();
+    };
+    playing = requestAnimationFrame(step);
+    schedule();
+  };
+  const interrupts = ["wheel", "touchstart", "keydown"] as const;
   const onReplay = () => goTo(0);
 
   skip.addEventListener("click", onSkip);
+  play.addEventListener("click", onPlay);
+  for (const e of interrupts) window.addEventListener(e, stopPlay, { passive: true });
   replay.addEventListener("click", onReplay);
   target.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", measure, { passive: true });
@@ -141,6 +176,9 @@ export function mountSequence(section: HTMLElement, { letterImage, onContextLost
     target.removeEventListener("scroll", schedule);
     window.removeEventListener("resize", measure);
     skip.removeEventListener("click", onSkip);
+    play.removeEventListener("click", onPlay);
+    for (const e of interrupts) window.removeEventListener(e, stopPlay);
+    stopPlay();
     replay.removeEventListener("click", onReplay);
     ribbon?.dispose();
     letter.dispose();

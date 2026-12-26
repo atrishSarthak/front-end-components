@@ -426,3 +426,7 @@
 .li-opening[data-li-theme="dark"] button:focus-visible {
   outline-color:#d4bd96;
 }
+
+.li-opening[data-complete="true"] .li-play {
+  display:none;
+}

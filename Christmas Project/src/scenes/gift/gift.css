@@ -824,3 +824,25 @@
     font-size: 22px;
   }
 }
+
+/* "Open the letter": a gold-outlined pill, the clear way in (the skip link stays beside it). */
+.gift-screen .gift-letter .li-stage-footer .li-play {
+  padding: 10px 22px;
+  border: 1px solid rgb(234 199 150 / 0.6);
+  border-radius: 999px;
+  background: rgb(40 5 12 / 0.45);
+  color: #f3dcb4;
+  transition: opacity 0.4s, background 0.3s;
+}
+
+.gift-screen .gift-letter .li-stage-footer .li-play:hover {
+  background: rgb(70 10 22 / 0.6);
+}
+
+@media (max-width: 760px) {
+  .gift-screen .gift-letter .li-stage-footer,
+  .gift-screen .gift-letter.li-opening[data-li-theme='dark'] .li-stage-footer {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+}

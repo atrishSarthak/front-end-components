@@ -23,13 +23,14 @@ export type EnvelopeLetterProps = {
   /** The scrolling element the sequence follows, if not the window (it must be the section's scroll container). */
   scroller?: RefObject<HTMLElement | null>;
   /** The stage's prompts. */
-  labels?: { unwrap: string; open: string; skip: string; replay: string };
+  labels?: { unwrap: string; open: string; skip: string; replay: string; play?: string };
 };
 
 const LABELS = {
   unwrap: "Scroll slowly to unwrap",
   open: "Scroll slowly to open",
   skip: "Read the letter",
+  play: "Open the letter",
   replay: "Experience it again",
 };
 
@@ -116,6 +117,8 @@ export function EnvelopeLetter({
             {labels.open}
             <span className="li-cue-line" aria-hidden="true"><i /></span>
           </span>
+          {/* Plays the whole opening slowly, as a slow scroll would (mountSequence). */}
+          <button className="li-play" type="button">{labels.play ?? LABELS.play}</button>
           <button className="li-skip" type="button">{labels.skip}</button>
           <button className="li-replay" type="button">{labels.replay}</button>
         </div>
